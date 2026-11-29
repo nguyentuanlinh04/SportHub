@@ -136,6 +136,15 @@ public class OwnerComplexManager {
         return false;
     }
 
+    public boolean updateHours(String complexName, String hours) {
+        OwnerComplex complex = getComplexByName(complexName);
+        if (complex != null) {
+            complex.setHours(hours);
+            return true;
+        }
+        return false;
+    }
+
     public int getTotalCount() {
         return complexList.size();
     }

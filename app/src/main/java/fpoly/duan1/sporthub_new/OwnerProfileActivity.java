@@ -523,11 +523,11 @@ public class OwnerProfileActivity extends AppCompatActivity {
 
     private void updateBillingUI() {
         if (isYearlySelected) {
-            tabCycleYearly.setBackgroundResource(R.drawable.bg_profile_btn_dark);
-            tabCycleYearly.setTextColor(Color.WHITE);
+            tabCycleYearly.setBackgroundResource(R.drawable.bg_profile_tab_selected);
+            tabCycleYearly.setTextColor(Color.parseColor("#111827"));
 
             tabCycleMonthly.setBackground(null);
-            tabCycleMonthly.setTextColor(Color.parseColor("#9CA3AF"));
+            tabCycleMonthly.setTextColor(Color.parseColor("#6B7280"));
 
             tvPriceBasic.setText("239.200đ");
             tvBillingDescBasic.setText("Thanh toán 2.870.400đ mỗi năm");
@@ -538,11 +538,11 @@ public class OwnerProfileActivity extends AppCompatActivity {
             tvPriceEnterprise.setText("1.279.200đ");
             tvBillingDescEnterprise.setText("Thanh toán 15.350.400đ mỗi năm");
         } else {
-            tabCycleMonthly.setBackgroundResource(R.drawable.bg_profile_btn_dark);
-            tabCycleMonthly.setTextColor(Color.WHITE);
+            tabCycleMonthly.setBackgroundResource(R.drawable.bg_profile_tab_selected);
+            tabCycleMonthly.setTextColor(Color.parseColor("#111827"));
 
             tabCycleYearly.setBackground(null);
-            tabCycleYearly.setTextColor(Color.parseColor("#9CA3AF"));
+            tabCycleYearly.setTextColor(Color.parseColor("#6B7280"));
 
             tvPriceBasic.setText("299.000đ");
             tvBillingDescBasic.setText("Thanh toán 299.000đ mỗi tháng");

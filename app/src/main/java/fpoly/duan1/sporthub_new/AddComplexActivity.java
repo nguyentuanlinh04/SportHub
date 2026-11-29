@@ -3,7 +3,17 @@ package fpoly.duan1.sporthub_new;
 import android.Manifest;
 import android.app.Dialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -13,6 +23,9 @@ import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -455,17 +468,47 @@ public class AddComplexActivity extends AppCompatActivity {
     }
 
     private void setupTimePickers() {
-        tvOpenTime.setOnClickListener(v -> showTimePicker(5, 30, (view, hourOfDay, minute) -> {
-            tvOpenTime.setText(String.format(Locale.getDefault(), "🕒  %02d:%02d", hourOfDay, minute));
-        }));
+        tvOpenTime.setOnClickListener(v -> {
+            int[] hm = parseHourMinute(tvOpenTime.getText().toString(), 5, 30);
+            showTimePicker(hm[0], hm[1], (view, hourOfDay, minute) -> {
+                tvOpenTime.setText(String.format(Locale.getDefault(), "🕒  %02d:%02d", hourOfDay, minute));
+            });
+        });
 
-        tvCloseTime.setOnClickListener(v -> showTimePicker(23, 30, (view, hourOfDay, minute) -> {
-            tvCloseTime.setText(String.format(Locale.getDefault(), "🕒  %02d:%02d", hourOfDay, minute));
-        }));
+        tvCloseTime.setOnClickListener(v -> {
+            int[] hm = parseHourMinute(tvCloseTime.getText().toString(), 23, 30);
+            showTimePicker(hm[0], hm[1], (view, hourOfDay, minute) -> {
+                tvCloseTime.setText(String.format(Locale.getDefault(), "🕒  %02d:%02d", hourOfDay, minute));
+            });
+        });
+    }
+
+    private int[] parseHourMinute(String timeStr, int defH, int defM) {
+        try {
+            String clean = timeStr.replace("🕒", "").trim();
+            String[] parts = clean.split(":");
+            return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
+        } catch (Exception e) {
+            return new int[]{defH, defM};
+        }
     }
 
     private void showTimePicker(int defaultHour, int defaultMinute, TimePickerDialog.OnTimeSetListener listener) {
-        new TimePickerDialog(this, listener, defaultHour, defaultMinute, true).show();
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setHour(defaultHour)
+                .setMinute(defaultMinute)
+                .setTitleText("Set time")
+                .setInputMode(MaterialTimePicker.INPUT_MODE_KEYBOARD)
+                .build();
+
+        picker.addOnPositiveButtonClickListener(v -> {
+            if (listener != null) {
+                listener.onTimeSet(null, picker.getHour(), picker.getMinute());
+            }
+        });
+
+        picker.show(getSupportFragmentManager(), "MATERIAL_TIME_PICKER");
     }
 
     private void setupStatusRadio() {
@@ -496,9 +539,12 @@ public class AddComplexActivity extends AppCompatActivity {
         }
         findViewById(R.id.btnCancelAddComplex).setOnClickListener(v -> finish());
 
-        findViewById(R.id.btnSelectMapLocation).setOnClickListener(v -> {
-            Toast.makeText(this, "Đã ghim vị trí tọa độ cơ sở trên bản đồ!", Toast.LENGTH_SHORT).show();
-        });
+        View.OnClickListener openMapDialogListener = v -> showPinMapDialog();
+        findViewById(R.id.btnSelectMapLocation).setOnClickListener(openMapDialogListener);
+        View layoutMapPreview = findViewById(R.id.layoutMapPreviewContainer);
+        if (layoutMapPreview != null) {
+            layoutMapPreview.setOnClickListener(openMapDialogListener);
+        }
 
         findViewById(R.id.btnSubmitCreateComplex).setOnClickListener(v -> {
             String name = edtComplexName.getText().toString().trim();

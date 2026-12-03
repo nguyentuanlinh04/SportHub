@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import fpoly.duan1.sporthub_new.NotificationActivity;
 import fpoly.duan1.sporthub_new.PitchDetailActivity;
 import fpoly.duan1.sporthub_new.R;
@@ -101,6 +102,19 @@ public class HomeFragment extends Fragment {
         } else {
             tvLocation.setText(savedLoc);
         }
+
+        View view = getView();
+        if (view != null) {
+            TextView tvGreeting = view.findViewById(R.id.tvGreeting);
+            if (tvGreeting != null) {
+                fpoly.duan1.sporthub_new.model.User user = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(requireContext());
+                String name = fpoly.duan1.sporthub_new.utils.UserProfileManager.getInstance().getFullName(requireContext());
+                if (user != null && user.getFullName() != null && !user.getFullName().isEmpty()) {
+                    name = user.getFullName();
+                }
+                tvGreeting.setText("Xin chào, " + name);
+            }
+        }
     }
 
     private void setupFilterChips() {
@@ -120,47 +134,7 @@ public class HomeFragment extends Fragment {
 
     private void setupPitchList() {
         fullPitchList.clear();
-        // Item 1
-        fullPitchList.add(new PitchComplex(
-                "p1",
-                "Cụm sân Thắng Long",
-                "0,8 km · 12 Trần Thái Tông",
-                4.8,
-                126,
-                Arrays.asList("Sân 5", "Sân 7", "Đèn LED"),
-                "250.000đ",
-                "Còn trống",
-                true
-        ));
-
-        // Item 2
-        fullPitchList.add(new PitchComplex(
-                "p2",
-                "Sân bóng Mai Dịch",
-                "2,3 km · 45 Hồ Tùng Mậu",
-                4.5,
-                84,
-                Arrays.asList("Sân 5", "Sân 11"),
-                "200.000đ",
-                "Sắp hết giờ",
-                false
-        ));
-
-        // Item 3
-        fullPitchList.add(new PitchComplex(
-                "p3",
-                "Cụm sân Cầu Giấy Sport",
-                "3,1 km · 101 Xuân Thủy",
-                4.9,
-                210,
-                Arrays.asList("Sân 7", "Sân 11", "Đèn LED"),
-                "300.000đ",
-                "Còn trống",
-                true
-        ));
-
         displayPitchList.clear();
-        displayPitchList.addAll(fullPitchList);
 
         pitchAdapter = new PitchAdapter(requireContext(), displayPitchList, pitch -> {
             Intent intent = new Intent(requireContext(), PitchDetailActivity.class);
@@ -175,6 +149,31 @@ public class HomeFragment extends Fragment {
 
         rvPitches.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvPitches.setAdapter(pitchAdapter);
+
+        loadLiveActiveComplexes();
+    }
+
+    private void loadLiveActiveComplexes() {
+        FirebaseComplexHelper.getLiveActiveComplexes(complexes -> {
+            if (!isAdded() || getContext() == null) return;
+            fullPitchList.clear();
+            if (complexes != null && !complexes.isEmpty()) {
+                fullPitchList.addAll(complexes);
+            } else {
+                fullPitchList.add(new PitchComplex(
+                        "p1",
+                        "Cụm sân Thăng Long",
+                        "0,8 km · 12 Trần Thái Tông",
+                        4.8,
+                        126,
+                        Arrays.asList("Sân 5", "Sân 7", "Đèn LED"),
+                        "250.000đ",
+                        "Còn trống",
+                        true
+                ));
+            }
+            filterPitchList();
+        });
     }
 
     private void setupSearchAndFilter() {

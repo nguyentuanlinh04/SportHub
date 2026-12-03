@@ -3,9 +3,12 @@ package fpoly.duan1.sporthub_new.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseUserHelper;
+import fpoly.duan1.sporthub_new.model.User;
+
 public class UserProfileManager {
 
-    private static final String PREF_NAME = "sporthub_user_profile_pref";
+    private static final String PREF_NAME_BASE = "sporthub_user_profile_pref_";
     private static final String KEY_NAME = "user_full_name";
     private static final String KEY_PHONE = "user_phone_number";
     private static final String KEY_ADDRESS = "user_address";
@@ -23,23 +26,31 @@ public class UserProfileManager {
     }
 
     private SharedPreferences getPrefs(Context context) {
-        return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        User user = FirebaseUserHelper.getLoggedInUser(context);
+        String phone = (user != null && user.getPhoneNumber() != null && !user.getPhoneNumber().isEmpty()) ? user.getPhoneNumber().replaceAll("[^a-zA-Z0-9]", "") : "default_user";
+        return context.getSharedPreferences(PREF_NAME_BASE + phone, Context.MODE_PRIVATE);
     }
 
     public String getFullName(Context context) {
-        return getPrefs(context).getString(KEY_NAME, "Minh");
+        User user = FirebaseUserHelper.getLoggedInUser(context);
+        String defaultName = (user != null && user.getFullName() != null && !user.getFullName().isEmpty()) ? user.getFullName() : "Khách hàng";
+        return getPrefs(context).getString(KEY_NAME, defaultName);
     }
 
     public String getPhoneNumber(Context context) {
-        return getPrefs(context).getString(KEY_PHONE, "+84 912 345 678");
+        User user = FirebaseUserHelper.getLoggedInUser(context);
+        String defaultPhone = (user != null && user.getPhoneNumber() != null && !user.getPhoneNumber().isEmpty()) ? user.getPhoneNumber() : "+84 912 345 678";
+        return getPrefs(context).getString(KEY_PHONE, defaultPhone);
     }
 
     public String getAddress(Context context) {
-        return getPrefs(context).getString(KEY_ADDRESS, "Cầu Giấy, Hà Nội");
+        User user = FirebaseUserHelper.getLoggedInUser(context);
+        String defaultAddress = (user != null && user.getAddress() != null && !user.getAddress().isEmpty()) ? user.getAddress() : "Cầu Giấy, Hà Nội";
+        return getPrefs(context).getString(KEY_ADDRESS, defaultAddress);
     }
 
     public String getEmail(Context context) {
-        return getPrefs(context).getString(KEY_EMAIL, "minh.nguyen@gmail.com");
+        return getPrefs(context).getString(KEY_EMAIL, "khachhang@sporthub.com");
     }
 
     public void updateProfile(Context context, String name, String phone, String address, String email) {

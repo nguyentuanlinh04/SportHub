@@ -39,6 +39,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.io.File;
 import java.util.ArrayList;
+
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -591,13 +593,24 @@ public class AddComplexActivity extends AppCompatActivity {
                     true,
                     currentLatitude,
                     currentLongitude,
-                    currentCoordinatesStr
+                    currentCoordinatesStr,
+                    "0888888888"
             );
+            newComplex.setSubPitches(new ArrayList<>());
+            newComplex.setSubPitchesCount(0);
 
-            fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().addComplex(newComplex);
+            FirebaseComplexHelper.saveOrUpdateComplex(newComplex, new FirebaseComplexHelper.OnActionListener() {
+                @Override
+                public void onSuccess(String message) {
+                    Toast.makeText(AddComplexActivity.this, "Tạo cụm sân \"" + name + "\" thành công lên Firebase!", Toast.LENGTH_LONG).show();
+                    finish();
+                }
 
-            Toast.makeText(this, "Tạo cụm sân \"" + name + "\" thành công!", Toast.LENGTH_LONG).show();
-            finish();
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(AddComplexActivity.this, "Lỗi lưu Firebase: " + error, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 

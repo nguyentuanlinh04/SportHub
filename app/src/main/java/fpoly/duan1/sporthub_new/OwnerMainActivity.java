@@ -4,8 +4,6 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -19,10 +17,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import fpoly.duan1.sporthub_new.helper.OwnerComplexManager;
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import fpoly.duan1.sporthub_new.model.OwnerComplex;
 
 public class OwnerMainActivity extends AppCompatActivity {
@@ -38,6 +37,7 @@ public class OwnerMainActivity extends AppCompatActivity {
     private LinearLayout containerComplexCards;
 
     private String currentFilter = "ALL"; // ALL, ACTIVE, PAUSED
+    private final List<OwnerComplex> liveComplexList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +60,18 @@ public class OwnerMainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        renderComplexCards();
+        loadLiveComplexes();
+    }
+
+    private void loadLiveComplexes() {
+        FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+            if (isFinishing() || isDestroyed()) return;
+            liveComplexList.clear();
+            if (list != null) {
+                liveComplexList.addAll(list);
+            }
+            renderComplexCards();
+        });
     }
 
     private void initViews() {
@@ -124,16 +135,22 @@ public class OwnerMainActivity extends AppCompatActivity {
         if (containerComplexCards == null) return;
         containerComplexCards.removeAllViews();
 
-        OwnerComplexManager manager = OwnerComplexManager.getInstance();
-        List<OwnerComplex> list = manager.getComplexList();
-
         int countShown = 0;
+        int totalCount = liveComplexList.size();
+        int activeCount = 0;
+        int totalSubPitches = 0;
+        int pausedCount = 0;
 
-        for (OwnerComplex c : list) {
+        for (OwnerComplex c : liveComplexList) {
+            boolean isActive = "ACTIVE".equalsIgnoreCase(c.getStatus());
+            if (isActive) activeCount++;
+            else pausedCount++;
+            totalSubPitches += c.getSubPitchesCount();
+
             boolean shouldShow = true;
-            if ("ACTIVE".equals(currentFilter) && !"ACTIVE".equalsIgnoreCase(c.getStatus())) {
+            if ("ACTIVE".equals(currentFilter) && !isActive) {
                 shouldShow = false;
-            } else if ("PAUSED".equals(currentFilter) && !"PAUSED".equalsIgnoreCase(c.getStatus())) {
+            } else if ("PAUSED".equals(currentFilter) && isActive) {
                 shouldShow = false;
             }
 
@@ -156,7 +173,7 @@ public class OwnerMainActivity extends AppCompatActivity {
             if (tvHours != null) tvHours.setText(c.getHours());
 
             if (tvStatusBadge != null) {
-                if ("ACTIVE".equalsIgnoreCase(c.getStatus())) {
+                if (isActive) {
                     tvStatusBadge.setText("Hoạt động");
                     tvStatusBadge.setBackgroundResource(R.drawable.bg_owner_status_active);
                     tvStatusBadge.setTextColor(Color.parseColor("#166534"));
@@ -208,23 +225,23 @@ public class OwnerMainActivity extends AppCompatActivity {
 
         // Cập nhật số liệu thống kê
         if (tvTotalComplexes != null) {
-            tvTotalComplexes.setText(String.valueOf(manager.getTotalCount()));
+            tvTotalComplexes.setText(String.valueOf(totalCount));
         }
         if (tvActiveComplexes != null) {
-            tvActiveComplexes.setText(String.valueOf(manager.getActiveCount()));
+            tvActiveComplexes.setText(String.valueOf(activeCount));
         }
         if (tvSubPitchesCount != null) {
-            tvSubPitchesCount.setText(String.valueOf(manager.getTotalSubPitches()));
+            tvSubPitchesCount.setText(String.valueOf(totalSubPitches));
         }
 
         if (chipFilterAll != null) {
-            chipFilterAll.setText(String.format(Locale.getDefault(), "Tất cả (%d)", manager.getTotalCount()));
+            chipFilterAll.setText(String.format(Locale.getDefault(), "Tất cả (%d)", totalCount));
         }
         if (chipFilterActive != null) {
-            chipFilterActive.setText(String.format(Locale.getDefault(), "Hoạt động (%d)", manager.getActiveCount()));
+            chipFilterActive.setText(String.format(Locale.getDefault(), "Hoạt động (%d)", activeCount));
         }
         if (chipFilterPaused != null) {
-            chipFilterPaused.setText(String.format(Locale.getDefault(), "Tạm ngưng (%d)", manager.getPausedCount()));
+            chipFilterPaused.setText(String.format(Locale.getDefault(), "Tạm ngưng (%d)", pausedCount));
         }
 
         if (tvComplexCountHeader != null) {
@@ -261,11 +278,19 @@ public class OwnerMainActivity extends AppCompatActivity {
     private void confirmDeleteComplex(OwnerComplex c) {
         new AlertDialog.Builder(this)
                 .setTitle("Xác nhận xóa cụm sân")
-                .setMessage("Bạn có chắc chắn muốn xóa cụm sân \"" + c.getName() + "\" không?\n\nToàn bộ thông tin cơ sở và các sân con thuộc cụm này sẽ bị xóa khỏi hệ thống.")
+                .setMessage("Bạn có chắc chắn muốn xóa cụm sân \"" + c.getName() + "\" không?\n\nToàn bộ thông tin cơ sở và các sân con thuộc cụm này sẽ bị xóa khỏi Firebase.")
                 .setPositiveButton("Xóa cụm sân", (dialog, which) -> {
-                    OwnerComplexManager.getInstance().deleteComplex(c);
-                    renderComplexCards();
-                    Toast.makeText(this, "Đã xóa cụm sân \"" + c.getName() + "\" thành công!", Toast.LENGTH_SHORT).show();
+                    FirebaseComplexHelper.deleteComplex(c.getId(), new FirebaseComplexHelper.OnActionListener() {
+                        @Override
+                        public void onSuccess(String message) {
+                            Toast.makeText(OwnerMainActivity.this, "Đã xóa cụm sân \"" + c.getName() + "\" thành công!", Toast.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public void onError(String error) {
+                            Toast.makeText(OwnerMainActivity.this, "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show();
+                        }
+                    });
                 })
                 .setNegativeButton("Hủy", null)
                 .show();

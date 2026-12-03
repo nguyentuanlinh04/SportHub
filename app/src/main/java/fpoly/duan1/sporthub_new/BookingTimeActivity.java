@@ -21,14 +21,19 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import fpoly.duan1.sporthub_new.adapter.AddonServiceAdapter;
 import fpoly.duan1.sporthub_new.adapter.DateAdapter;
 import fpoly.duan1.sporthub_new.adapter.FilterChipAdapter;
 import fpoly.duan1.sporthub_new.adapter.TimeSlotAdapter;
+import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import fpoly.duan1.sporthub_new.model.AddonServiceItem;
+import fpoly.duan1.sporthub_new.model.BookingItem;
 import fpoly.duan1.sporthub_new.model.DateItem;
 import fpoly.duan1.sporthub_new.model.FilterChip;
+import fpoly.duan1.sporthub_new.model.SubPitch;
 import fpoly.duan1.sporthub_new.model.TimeSlotItem;
 
 public class BookingTimeActivity extends AppCompatActivity {
@@ -52,7 +57,8 @@ public class BookingTimeActivity extends AppCompatActivity {
     private final List<AddonServiceItem> addonList = new ArrayList<>();
 
     private final Calendar currentCalendar = Calendar.getInstance();
-    private String pitchName = "Cụm sân Thắng Long";
+    private String pitchName = "Cụm sân Thăng Long";
+    private String complexId = "thang_long";
     private String selectedSubPitch = "Sân 5-A";
 
     @Override
@@ -100,6 +106,11 @@ public class BookingTimeActivity extends AppCompatActivity {
     private void extractIntentData() {
         Intent intent = getIntent();
         if (intent != null) {
+            String pId = intent.getStringExtra("pitch_id");
+            if (pId != null && !pId.isEmpty()) {
+                complexId = pId;
+            }
+
             String name = intent.getStringExtra("pitch_name");
             if (name != null && !name.isEmpty()) {
                 pitchName = name;
@@ -121,6 +132,7 @@ public class BookingTimeActivity extends AppCompatActivity {
                 currentCalendar.set(Calendar.DAY_OF_MONTH, day);
                 updateMonthYearHeader();
                 rebuildDateListForCalendar(currentCalendar);
+                loadBookedSlotsForCurrentSelection();
             } catch (Exception ignored) {}
         });
 
@@ -139,14 +151,12 @@ public class BookingTimeActivity extends AppCompatActivity {
         int targetMonth = targetCal.get(Calendar.MONTH);
         int targetDay = targetCal.get(Calendar.DAY_OF_MONTH);
 
-        // Đưa lịch về Thứ 2 của tuần chứa ngày targetCal
-        int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK); // 1 = Sunday, 2 = Monday ... 7 = Saturday
+        int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
         int daysFromMonday = (dayOfWeek == Calendar.SUNDAY) ? 6 : (dayOfWeek - Calendar.MONDAY);
         cal.add(Calendar.DAY_OF_MONTH, -daysFromMonday);
 
         String[] vietnameseDays = {"CN", "T2", "T3", "T4", "T5", "T6", "T7"};
 
-        // Tạo 7 ngày liên tiếp từ Thứ 2 đến Chủ Nhật khớp 100% lịch thực tế
         for (int i = 0; i < 7; i++) {
             int dow = cal.get(Calendar.DAY_OF_WEEK);
             String dayLabel = vietnameseDays[dow - 1];
@@ -169,36 +179,79 @@ public class BookingTimeActivity extends AppCompatActivity {
 
     private void setupSubPitches() {
         pitchChips.clear();
-        pitchChips.add(new FilterChip("Sân 5-A", true, true));
-        pitchChips.add(new FilterChip("Sân 5-B", false, true));
-        pitchChips.add(new FilterChip("Sân 7-1", false, true));
-        pitchChips.add(new FilterChip("Sân 11", false, true));
 
-        pitchChipAdapter = new FilterChipAdapter(this, pitchChips, (chip, position) -> {
-            selectedSubPitch = chip.getTitle();
-            calculateTotalPrice();
+        FirebaseComplexHelper.getLiveSubPitches(complexId, subPitches -> {
+            if (isFinishing() || isDestroyed()) return;
+            pitchChips.clear();
+            if (subPitches != null && !subPitches.isEmpty()) {
+                for (int i = 0; i < subPitches.size(); i++) {
+                    SubPitch sp = subPitches.get(i);
+                    pitchChips.add(new FilterChip(sp.getName(), i == 0, true));
+                }
+                if (!pitchChips.isEmpty()) {
+                    selectedSubPitch = pitchChips.get(0).getTitle();
+                }
+            } else {
+                pitchChips.add(new FilterChip("Sân chính", true, true));
+                selectedSubPitch = "Sân chính";
+            }
+
+            pitchChipAdapter = new FilterChipAdapter(this, pitchChips, (chip, position) -> {
+                selectedSubPitch = chip.getTitle();
+                loadBookedSlotsForCurrentSelection();
+                calculateTotalPrice();
+            });
+
+            rvSubPitches.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+            rvSubPitches.setAdapter(pitchChipAdapter);
+
+            loadBookedSlotsForCurrentSelection();
         });
+    }
 
-        rvSubPitches.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        rvSubPitches.setAdapter(pitchChipAdapter);
+    private void loadBookedSlotsForCurrentSelection() {
+        int day = currentCalendar.get(Calendar.DAY_OF_MONTH);
+        int month = currentCalendar.get(Calendar.MONTH) + 1;
+        int year = currentCalendar.get(Calendar.YEAR);
+        String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", day, month, year);
+
+        FirebaseBookingHelper.getLiveBookedSlots(complexId, selectedSubPitch, dateStr, bookedSlots -> {
+            if (isFinishing() || isDestroyed()) return;
+            setupTimeSlotsWithBooked(bookedSlots);
+        });
     }
 
     private void setupTimeSlots() {
+        loadBookedSlotsForCurrentSelection();
+    }
+
+    private void setupTimeSlotsWithBooked(Set<String> bookedSlots) {
         timeSlotList.clear();
-        timeSlotList.add(new TimeSlotItem("s1", "08:00", "200k", 200000, TimeSlotItem.STATUS_AVAILABLE));
-        timeSlotList.add(new TimeSlotItem("s2", "15:00", "200k", 200000, TimeSlotItem.STATUS_AVAILABLE));
-        timeSlotList.add(new TimeSlotItem("s3", "16:30", "250k", 250000, TimeSlotItem.STATUS_AVAILABLE));
-        timeSlotList.add(new TimeSlotItem("s4", "18:00", "Đã đặt", 0, TimeSlotItem.STATUS_BOOKED));
-        timeSlotList.add(new TimeSlotItem("s5", "19:30", "350k", 350000, TimeSlotItem.STATUS_SELECTED));
-        timeSlotList.add(new TimeSlotItem("s6", "21:00", "350k", 350000, TimeSlotItem.STATUS_SELECTED));
-        timeSlotList.add(new TimeSlotItem("s7", "22:30", "350k", 350000, TimeSlotItem.STATUS_AVAILABLE));
-        timeSlotList.add(new TimeSlotItem("s8", "23:00", "Đã đặt", 0, TimeSlotItem.STATUS_BOOKED));
+        String[] slots = {"08:00", "15:00", "16:30", "18:00", "19:30", "21:00", "22:30", "23:00"};
+        long[] prices = {200000, 200000, 250000, 250000, 350000, 350000, 350000, 350000};
 
-        timeSlotAdapter = new TimeSlotAdapter(this, timeSlotList, (item, position) ->
-                calculateTotalPrice()
-        );
+        for (int i = 0; i < slots.length; i++) {
+            String timeStr = slots[i];
+            long price = prices[i];
+            String priceLabel = (price / 1000) + "k";
 
-        rvTimeSlots.setAdapter(timeSlotAdapter);
+            int status = TimeSlotItem.STATUS_AVAILABLE;
+            if (bookedSlots != null && (bookedSlots.contains(timeStr) || bookedSlots.contains(timeStr + " - " + timeStr))) {
+                status = TimeSlotItem.STATUS_BOOKED;
+            }
+
+            timeSlotList.add(new TimeSlotItem("s" + (i + 1), timeStr, status == TimeSlotItem.STATUS_BOOKED ? "Đã đặt" : priceLabel, price, status));
+        }
+
+        if (timeSlotAdapter == null) {
+            timeSlotAdapter = new TimeSlotAdapter(this, timeSlotList, (item, position) ->
+                    calculateTotalPrice()
+            );
+            rvTimeSlots.setAdapter(timeSlotAdapter);
+        } else {
+            timeSlotAdapter.notifyDataSetChanged();
+        }
+        calculateTotalPrice();
     }
 
     private void setupAddons() {
@@ -223,17 +276,48 @@ public class BookingTimeActivity extends AppCompatActivity {
             currentCalendar.add(Calendar.MONTH, -1);
             updateMonthYearHeader();
             rebuildDateListForCalendar(currentCalendar);
+            loadBookedSlotsForCurrentSelection();
         });
 
         btnNextMonth.setOnClickListener(v -> {
             currentCalendar.add(Calendar.MONTH, 1);
             updateMonthYearHeader();
             rebuildDateListForCalendar(currentCalendar);
+            loadBookedSlotsForCurrentSelection();
         });
 
         btnOpenCalendar.setOnClickListener(v -> showDatePickerDialog());
 
         btnContinue.setOnClickListener(v -> {
+            String complexKey = complexId;
+            int day = currentCalendar.get(Calendar.DAY_OF_MONTH);
+            int month = currentCalendar.get(Calendar.MONTH) + 1;
+            int year = currentCalendar.get(Calendar.YEAR);
+            String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", day, month, year);
+
+            for (TimeSlotItem slot : timeSlotList) {
+                if (slot.getStatus() == TimeSlotItem.STATUS_SELECTED) {
+                    BookingItem booking = new BookingItem();
+                    booking.setId("bk_" + System.currentTimeMillis() + "_" + Math.random());
+                    booking.setPitchName(pitchName);
+                    booking.setSubTitle("Sắp tới");
+                    booking.setStatusText("Đã cọc");
+                    booking.setDateText(dateStr);
+                    booking.setTimeText(slot.getTimeStr());
+                    booking.setDepositText("Đã cọc");
+                    booking.setRemainingFee("Còn lại");
+                    booking.setTotalPrice(tvTotalPrice.getText().toString());
+                    booking.setStatusCode(0);
+                    booking.setComplexId(complexKey);
+                    booking.setSubPitchName(selectedSubPitch);
+                    booking.setDateStr(dateStr);
+                    booking.setTimeSlotStr(slot.getTimeStr());
+                    booking.setCustomerPhone("0777777777");
+
+                    FirebaseBookingHelper.createBooking(booking, null);
+                }
+            }
+
             Intent intent = new Intent(BookingTimeActivity.this, PaymentConfirmationActivity.class);
             intent.putExtra("pitch_name", pitchName);
             intent.putExtra("sub_pitch", selectedSubPitch);
@@ -252,6 +336,7 @@ public class BookingTimeActivity extends AppCompatActivity {
                     currentCalendar.set(selectedYear, selectedMonth, selectedDay);
                     updateMonthYearHeader();
                     rebuildDateListForCalendar(currentCalendar);
+                    loadBookedSlotsForCurrentSelection();
                 },
                 year,
                 month,

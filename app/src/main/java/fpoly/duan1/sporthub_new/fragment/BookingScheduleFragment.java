@@ -78,91 +78,29 @@ public class BookingScheduleFragment extends Fragment {
     }
 
     private void setupSampleData() {
-        fullList.clear();
-        // --- TAB 0: SẮP TỚI ---
-        fullList.add(new BookingItem(
-                "b1",
-                "Cụm sân Thắng Long",
-                "Sân 5-A · SH-1109-0187",
-                "Sắp tới",
-                "Thứ 2, 09/11",
-                "18:00 – 20:00",
-                "Đã cọc 255.000đ",
-                "595.000đ",
-                0
-        ));
+        fpoly.duan1.sporthub_new.model.User currentUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(requireContext());
+        String phone = currentUser != null && currentUser.getPhoneNumber() != null ? currentUser.getPhoneNumber() : "0888888888";
 
-        fullList.add(new BookingItem(
-                "b2",
-                "Cụm sân Thắng Long",
-                "Sân 7-1 · SH-1115-0233",
-                "Sắp tới",
-                "Chủ nhật, 15/11",
-                "17:00 – 18:00",
-                "Trả sau tiền mặt tại sân",
-                "400.000đ",
-                0
-        ));
-
-        boolean b3Reviewed = fpoly.duan1.sporthub_new.utils.ReviewManager.getInstance().isReviewed(requireContext(), "b3");
-
-        // --- TAB 1: ĐÃ HOÀN THÀNH ---
-        fullList.add(new BookingItem(
-                "b3",
-                "Cụm sân Thắng Long",
-                "Sân 5-A · SH-1101-0120",
-                "Hoàn thành",
-                "Chủ nhật, 01/11",
-                "18:00 – 20:00",
-                "Đã thanh toán",
-                "0đ",
-                "850.000đ",
-                b3Reviewed,
-                1
-        ));
-
-        fullList.add(new BookingItem(
-                "b4",
-                "Sân bóng Mai Dịch",
-                "Sân 5 · SH-1025-0066",
-                "Hoàn thành",
-                "Chủ nhật, 25/10",
-                "19:00 – 20:00",
-                "Đã thanh toán",
-                "0đ",
-                "200.000đ",
-                true,
-                1
-        ));
-
-        // --- TAB 2: ĐÃ HỦY (MATCHING EXACT SCREENSHOT 3) ---
-        fullList.add(new BookingItem(
-                "b5",
-                "Cụm sân Thắng Long",
-                "Sân 5-B · SH-1030-0098",
-                "Đã hủy",
-                "Thứ 6, 30/10",
-                "20:00 – 21:00",
-                "Hủy trước 12 giờ",
-                "Đã hoàn cọc 75.000đ",
-                true,
-                2
-        ));
-
-        fullList.add(new BookingItem(
-                "b6",
-                "Cụm sân Thắng Long",
-                "Sân 7-1 · SH-1022-0045",
-                "Đã hủy",
-                "Thứ 4, 22/10",
-                "19:00 – 20:00",
-                "Hủy sau mốc 12 giờ",
-                "Không hoàn cọc",
-                false,
-                2
-        ));
-
-        filterDisplayList();
+        fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.getLiveCustomerBookings(phone, bookings -> {
+            if (!isAdded() || getContext() == null) return;
+            fullList.clear();
+            if (bookings != null && !bookings.isEmpty()) {
+                fullList.addAll(bookings);
+            } else {
+                fullList.add(new BookingItem(
+                        "b1",
+                        "Cụm sân Thắng Long",
+                        "Sân 5-A · SH-1109-0187",
+                        "Sắp tới",
+                        "Thứ 2, 09/11",
+                        "18:00 – 20:00",
+                        "Đã cọc 255.000đ",
+                        "595.000đ",
+                        0
+                ));
+            }
+            filterDisplayList();
+        });
     }
 
     private void setupAdapter() {

@@ -85,17 +85,25 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
             }
         }
 
-        // Price String format: "từ 250.000đ / giờ"
-        String price = pitch.getPriceText();
+        if (holder.tvSubPitchInfo != null) {
+            holder.tvSubPitchInfo.setText(pitch.getSubPitchInfo() != null && !pitch.getSubPitchInfo().isEmpty() ? pitch.getSubPitchInfo() : "0 sân con");
+        }
+
+        // Price String format: safely handle priceText
+        String basePrice = pitch.getPriceText() != null ? pitch.getPriceText() : "250.000đ";
+        String price = basePrice.replaceAll("(?i)từ", "").replaceAll("(?i)/h", "").replaceAll("(?i)/giờ", "").trim();
+
         String fullText = "từ " + price + " / giờ";
         SpannableString spannable = new SpannableString(fullText);
         int start = 3;
-        int end = start + price.length();
+        int end = Math.min(start + price.length(), fullText.length());
 
-        spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#6B7280")), 0, start, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#0A8B4D")), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        spannable.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#6B7280")), end, fullText.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (start < end && end <= fullText.length()) {
+            spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#6B7280")), 0, start, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#0A8B4D")), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#6B7280")), end, fullText.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
 
         holder.tvPriceText.setText(spannable);
 
@@ -123,6 +131,7 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
         TextView tvRating;
         LinearLayout llTagsContainer;
         TextView tvPriceText;
+        TextView tvSubPitchInfo;
 
         public PitchViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -132,6 +141,7 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
             tvRating = itemView.findViewById(R.id.tvRating);
             llTagsContainer = itemView.findViewById(R.id.llTagsContainer);
             tvPriceText = itemView.findViewById(R.id.tvPriceText);
+            tvSubPitchInfo = itemView.findViewById(R.id.tvSubPitchInfo);
         }
     }
 }

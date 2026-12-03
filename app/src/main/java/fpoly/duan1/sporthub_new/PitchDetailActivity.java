@@ -3,6 +3,7 @@ package fpoly.duan1.sporthub_new;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,8 +16,11 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import fpoly.duan1.sporthub_new.model.PitchComplex;
+import fpoly.duan1.sporthub_new.model.SubPitch;
 import fpoly.duan1.sporthub_new.utils.FavoriteManager;
 
 public class PitchDetailActivity extends AppCompatActivity {
@@ -29,6 +33,7 @@ public class PitchDetailActivity extends AppCompatActivity {
     private boolean isFavorite = false;
     private String pitchName = "Cụm sân Thắng Long";
     private String pitchAddressText = "12 Trần Thái Tông, Cầu Giấy, Hà Nội";
+    private String complexId = "thang_long";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +49,7 @@ public class PitchDetailActivity extends AppCompatActivity {
 
         initViews();
         extractIntentData();
+        loadLiveCustomerSubPitches();
         setupListeners();
     }
 
@@ -66,6 +72,11 @@ public class PitchDetailActivity extends AppCompatActivity {
     private void extractIntentData() {
         Intent intent = getIntent();
         if (intent != null) {
+            String pId = intent.getStringExtra("pitch_id");
+            if (pId != null && !pId.isEmpty()) {
+                complexId = pId;
+            }
+
             String name = intent.getStringExtra("pitch_name");
             if (name != null && !name.isEmpty()) {
                 pitchName = name;
@@ -125,8 +136,39 @@ public class PitchDetailActivity extends AppCompatActivity {
 
         btnSelectBookingTime.setOnClickListener(v -> {
             Intent intent = new Intent(PitchDetailActivity.this, BookingTimeActivity.class);
+            intent.putExtra("pitch_id", complexId);
             intent.putExtra("pitch_name", pitchName);
             startActivity(intent);
+        });
+    }
+
+    private void loadLiveCustomerSubPitches() {
+        android.widget.LinearLayout containerSubPitchesCustomer = findViewById(R.id.containerSubPitchesCustomer);
+        fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveSubPitches(complexId, subPitches -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (containerSubPitchesCustomer != null) {
+                containerSubPitchesCustomer.removeAllViews();
+                if (subPitches != null && !subPitches.isEmpty()) {
+                    for (fpoly.duan1.sporthub_new.model.SubPitch sp : subPitches) {
+                        View card = getLayoutInflater().inflate(R.layout.item_customer_sub_pitch_card, containerSubPitchesCustomer, false);
+                        TextView tvTitle = card.findViewById(R.id.tvCustomerPitchTitle);
+                        TextView tvSpec = card.findViewById(R.id.tvCustomerPitchSpec);
+                        TextView tvPrice = card.findViewById(R.id.tvCustomerPitchPrice);
+
+                        if (tvTitle != null) tvTitle.setText(sp.getName());
+                        if (tvSpec != null) tvSpec.setText(sp.getSpecs() != null && !sp.getSpecs().isEmpty() ? sp.getSpecs() : (sp.getType() + " · Cỏ tiêu chuẩn FIFA"));
+                        if (tvPrice != null) tvPrice.setText(String.format(Locale.GERMANY, "%,dđ/giờ", sp.getPricePerHour()));
+
+                        containerSubPitchesCustomer.addView(card);
+                    }
+                } else {
+                    TextView tvEmpty = new TextView(this);
+                    tvEmpty.setText("Chưa có sân con nào trong cụm này.");
+                    tvEmpty.setTextColor(getResources().getColor(R.color.text_sub));
+                    tvEmpty.setPadding(0, 16, 0, 16);
+                    containerSubPitchesCustomer.addView(tvEmpty);
+                }
+            }
         });
     }
 }

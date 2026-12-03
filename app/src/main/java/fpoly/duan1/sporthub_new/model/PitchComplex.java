@@ -13,8 +13,13 @@ public class PitchComplex {
     private String statusText;
     private boolean isAvailable; // true: Còn trống, false: Sắp hết giờ
     private boolean isFavorite;
+    private String subPitchInfo;
 
     public PitchComplex(String id, String name, String distanceAndAddress, double rating, int reviewCount, List<String> tags, String priceText, String statusText, boolean isAvailable) {
+        this(id, name, distanceAndAddress, rating, reviewCount, tags, priceText, statusText, isAvailable, "");
+    }
+
+    public PitchComplex(String id, String name, String distanceAndAddress, double rating, int reviewCount, List<String> tags, String priceText, String statusText, boolean isAvailable, String subPitchInfo) {
         this.id = id;
         this.name = name;
         this.distanceAndAddress = distanceAndAddress;
@@ -24,6 +29,7 @@ public class PitchComplex {
         this.priceText = priceText;
         this.statusText = statusText;
         this.isAvailable = isAvailable;
+        this.subPitchInfo = subPitchInfo;
     }
 
     public boolean isFavorite() {
@@ -68,5 +74,13 @@ public class PitchComplex {
 
     public boolean isAvailable() {
         return isAvailable;
+    }
+
+    public String getSubPitchInfo() {
+        return subPitchInfo;
+    }
+
+    public void setSubPitchInfo(String subPitchInfo) {
+        this.subPitchInfo = subPitchInfo;
     }
 }

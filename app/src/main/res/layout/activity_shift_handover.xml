@@ -197,7 +197,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_chevron_left"
+                android:src="@drawable/ic_staff_chevron_left"
                 app:tint="#111827" />
         </FrameLayout>
 
@@ -661,7 +661,7 @@
                         <ImageView
                             android:layout_width="16dp"
                             android:layout_height="16dp"
-                            android:src="@drawable/ic_chevron_down"
+                            android:src="@drawable/ic_staff_chevron_down"
                             app:tint="#6B7280" />
                     </LinearLayout>
 

@@ -30,6 +30,11 @@ public class ShiftReportActivity extends AppCompatActivity {
             return insets;
         });
 
+        TextView tvShiftReportSubtitle = findViewById(R.id.tv_shift_report_subtitle);
+        if (tvShiftReportSubtitle != null) {
+            tvShiftReportSubtitle.setText(fpoly.duan1.sporthub_new.helper.StaffDataStore.getStaffName() + " · Ca chiều 14:00 – 22:00 · 08/11/2026");
+        }
+
         // Setup Bottom Navigation
         BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation_report);
         if (bottomNav != null) {

@@ -110,6 +110,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tvOrderCode"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -293,6 +294,7 @@
                     android:padding="12dp">
 
                     <TextView
+                        android:id="@+id/tvSuccessNotice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="2dp"

@@ -29,7 +29,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:contentDescription="Quay lại"
-                android:src="@drawable/ic_chevron_left" />
+                android:src="@drawable/ic_staff_chevron_left" />
         </FrameLayout>
 
         <LinearLayout
@@ -40,6 +40,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvOrderDetailsCode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="SH-1108-0152"
@@ -48,6 +49,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvOrderDetailsSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -797,6 +799,7 @@
                 android:textSize="11sp" />
 
             <TextView
+                android:id="@+id/tvRemainingCollectedBottom"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="655.000đ"

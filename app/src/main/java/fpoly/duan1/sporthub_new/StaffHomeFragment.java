@@ -23,19 +23,25 @@ public class StaffHomeFragment extends Fragment {
     private TextView tvStatPlayingCount;
     private TextView tvStatWaitingCount;
     private TextView tvDebtAmount;
+    private TextView tvDebtSubtitle;
     private TextView tvUpcomingBadge;
     private Button btnCheckInNow;
     private TextView tvFacilityName;
+    private TextView tvGreeting;
+    private View viewNotificationBadge;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_staff_home, container, false);
 
+        tvGreeting = view.findViewById(R.id.tv_greeting);
+        viewNotificationBadge = view.findViewById(R.id.view_notification_badge);
         tvStatTotalCount = view.findViewById(R.id.tv_stat_total_count);
         tvStatPlayingCount = view.findViewById(R.id.tv_stat_playing_count);
         tvStatWaitingCount = view.findViewById(R.id.tv_stat_waiting_count);
         tvDebtAmount = view.findViewById(R.id.tv_debt_amount);
+        tvDebtSubtitle = view.findViewById(R.id.tv_debt_subtitle);
         tvUpcomingBadge = view.findViewById(R.id.tv_upcoming_badge);
         btnCheckInNow = view.findViewById(R.id.btn_check_in_now);
         tvFacilityName = view.findViewById(R.id.tv_facility_name);
@@ -57,8 +63,8 @@ public class StaffHomeFragment extends Fragment {
         FrameLayout btnNotification = view.findViewById(R.id.btn_notification);
         if (btnNotification != null) {
             btnNotification.setOnClickListener(v -> {
-                if (getActivity() instanceof MainActivity) {
-                    ((MainActivity) getActivity()).loadFragment(new StaffNotificationsFragment());
+                if (getActivity() instanceof StaffMainActivity) {
+                    ((StaffMainActivity) getActivity()).loadFragment(new StaffNotificationsFragment());
                 }
             });
         }
@@ -67,9 +73,9 @@ public class StaffHomeFragment extends Fragment {
         View btnHandover = view.findViewById(R.id.btn_handover_shift);
         if (btnHandover != null) {
             btnHandover.setOnClickListener(v -> {
-                if (getActivity() instanceof MainActivity) {
-                    ((MainActivity) getActivity()).loadFragment(new StaffShiftFragment());
-                    ((MainActivity) getActivity()).updateBottomNavSelection(R.id.nav_shift);
+                if (getActivity() instanceof StaffMainActivity) {
+                    ((StaffMainActivity) getActivity()).loadFragment(new StaffShiftFragment());
+                    ((StaffMainActivity) getActivity()).updateBottomNavSelection(R.id.nav_shift);
                 }
             });
         }
@@ -85,9 +91,9 @@ public class StaffHomeFragment extends Fragment {
         View actionQr = view.findViewById(R.id.action_qr);
         if (actionQr != null) {
             actionQr.setOnClickListener(v -> {
-                if (getActivity() instanceof MainActivity) {
-                    ((MainActivity) getActivity()).loadFragment(new StaffQrFragment());
-                    ((MainActivity) getActivity()).updateBottomNavSelection(R.id.nav_qr);
+                if (getActivity() instanceof StaffMainActivity) {
+                    ((StaffMainActivity) getActivity()).loadFragment(new StaffQrFragment());
+                    ((StaffMainActivity) getActivity()).updateBottomNavSelection(R.id.nav_qr);
                 }
             });
         }
@@ -134,9 +140,9 @@ public class StaffHomeFragment extends Fragment {
 
         // Click stat cards to open schedule
         View.OnClickListener goToSchedule = v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).loadFragment(new StaffScheduleFragment());
-                ((MainActivity) getActivity()).updateBottomNavSelection(R.id.nav_schedule);
+            if (getActivity() instanceof StaffMainActivity) {
+                ((StaffMainActivity) getActivity()).loadFragment(new StaffScheduleFragment());
+                ((StaffMainActivity) getActivity()).updateBottomNavSelection(R.id.nav_schedule);
             }
         };
         View cardTotal = view.findViewById(R.id.card_stat_total);
@@ -160,6 +166,12 @@ public class StaffHomeFragment extends Fragment {
     }
 
     private void updateUI() {
+        if (tvGreeting != null) {
+            tvGreeting.setText("Xin chào, " + StaffDataStore.getStaffName());
+        }
+        if (viewNotificationBadge != null) {
+            viewNotificationBadge.setVisibility(StaffDataStore.getUnreadNotificationCount() > 0 ? View.VISIBLE : View.GONE);
+        }
         if (tvStatTotalCount != null) {
             tvStatTotalCount.setText(String.valueOf(StaffDataStore.getTotalOrders()));
         }
@@ -171,6 +183,9 @@ public class StaffHomeFragment extends Fragment {
         }
         if (tvDebtAmount != null) {
             tvDebtAmount.setText(String.format(java.util.Locale.GERMANY, "%,dđ", StaffDataStore.getDebtAmount()));
+        }
+        if (tvDebtSubtitle != null) {
+            tvDebtSubtitle.setText("Công nợ cần thu tại sân · " + StaffDataStore.getDebtOrdersCount() + " đơn");
         }
 
         if (StaffDataStore.isCheckedIn()) {

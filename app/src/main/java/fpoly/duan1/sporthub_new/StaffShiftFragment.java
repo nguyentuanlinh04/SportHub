@@ -42,14 +42,8 @@ public class StaffShiftFragment extends Fragment {
         Button btnReceiveShift = view.findViewById(R.id.btn_receive_shift);
         if (btnReceiveShift != null) {
             btnReceiveShift.setOnClickListener(v -> {
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Nhận ca & Đối soát quỹ")
-                        .setMessage("Quỹ tiền mặt đầu ca: 1.500.000đ\nTrang thiết bị: Đầy đủ\nTrạng thái sân: Sẵn sàng\n\nBạn có xác nhận nhận ca trực?")
-                        .setPositiveButton("Xác nhận", (dialog, which) -> {
-                            Toast.makeText(getContext(), "Đã xác nhận nhận ca và đối soát quỹ thành công!", Toast.LENGTH_SHORT).show();
-                        })
-                        .setNegativeButton("Hủy", null)
-                        .show();
+                Intent intent = new Intent(getActivity(), ReceiveShiftFundActivity.class);
+                startActivity(intent);
             });
         }
 

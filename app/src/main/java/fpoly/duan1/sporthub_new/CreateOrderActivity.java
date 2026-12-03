@@ -33,6 +33,7 @@ public class CreateOrderActivity extends AppCompatActivity {
 
     private String selectedSource = "walk_in";
     private String selectedCourt = "Sân 5-B";
+    private int selectedPrice = 270000;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -113,16 +114,53 @@ public class CreateOrderActivity extends AppCompatActivity {
             btnSubmitOrder.setOnClickListener(v -> {
                 String name = edtCustomerName != null ? edtCustomerName.getText().toString().trim() : "";
                 String phone = edtCustomerPhone != null ? edtCustomerPhone.getText().toString().trim() : "";
+                String note = edtNote != null ? edtNote.getText().toString().trim() : "";
 
                 if (name.isEmpty() || phone.isEmpty()) {
                     Toast.makeText(this, "Vui lòng nhập tên và số điện thoại khách hàng", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
-                StaffDataStore.addNewOrder();
-                Toast.makeText(this, "Tạo đơn đặt sân thành công!", Toast.LENGTH_SHORT).show();
+                String date = (tvBookingDate != null && !tvBookingDate.getText().toString().trim().isEmpty())
+                        ? tvBookingDate.getText().toString().trim()
+                        : "08/11/2026";
+                String timeSlot = (tvBookingTime != null && !tvBookingTime.getText().toString().trim().isEmpty())
+                        ? tvBookingTime.getText().toString().trim()
+                        : "20:00 – 21:00";
+
+                String[] timeParts = timeSlot.split("–|-");
+                String startTime = timeParts.length > 0 ? timeParts[0].trim() : "20:00";
+                String endTime = timeParts.length > 1 ? timeParts[1].trim() : "21:00";
+
+                String orderCode = StaffDataStore.generateOrderCode();
+                String sourceText = "walk_in".equals(selectedSource) ? "Tạo thủ công · Khách vãng lai" : "Hotline đặt trước";
+
+                fpoly.duan1.sporthub_new.model.BookingOrder newOrder = new fpoly.duan1.sporthub_new.model.BookingOrder(
+                        orderCode,
+                        name,
+                        phone,
+                        selectedCourt,
+                        timeSlot,
+                        startTime,
+                        endTime,
+                        date,
+                        selectedPrice,
+                        0,
+                        selectedPrice,
+                        "Chờ check-in",
+                        "Chưa thanh toán",
+                        "Trả sau tiền mặt",
+                        sourceText,
+                        note,
+                        StaffDataStore.getCurrentFacility(),
+                        true
+                );
+
+                StaffDataStore.addNewOrder(newOrder);
+                Toast.makeText(this, "Tạo đơn đặt sân " + orderCode + " thành công!", Toast.LENGTH_SHORT).show();
 
                 Intent intent = new Intent(CreateOrderActivity.this, OrderSuccessActivity.class);
+                intent.putExtra("EXTRA_ORDER_CODE", orderCode);
                 startActivity(intent);
                 finish();
             });
@@ -154,6 +192,7 @@ public class CreateOrderActivity extends AppCompatActivity {
 
     private void selectCourt(String court, int price) {
         selectedCourt = court;
+        selectedPrice = price;
 
         resetChip(chip5a);
         resetChip(chip5b);

@@ -92,6 +92,7 @@
                         android:background="@drawable/bg_avatar_circle">
 
                         <TextView
+                            android:id="@+id/tvAvatarLetter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
@@ -109,6 +110,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvProfileCardName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Minh"
@@ -117,6 +119,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvProfileCardPhone"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -125,6 +128,7 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvStaffCode"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"

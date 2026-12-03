@@ -23,6 +23,10 @@ public class StaffAccountFragment extends Fragment {
 
     private TextView tvBadgeFacility;
     private TextView tvFacilityNames;
+    private TextView tvStaffAvatar;
+    private TextView tvStaffName;
+    private TextView tvStaffPhone;
+    private TextView tvStaffRole;
 
     @Nullable
     @Override
@@ -31,7 +35,12 @@ public class StaffAccountFragment extends Fragment {
 
         tvBadgeFacility = view.findViewById(R.id.tv_badge_facility);
         tvFacilityNames = view.findViewById(R.id.tv_facility_names);
+        tvStaffAvatar = view.findViewById(R.id.tv_staff_avatar);
+        tvStaffName = view.findViewById(R.id.tv_staff_name);
+        tvStaffPhone = view.findViewById(R.id.tv_staff_phone);
+        tvStaffRole = view.findViewById(R.id.tv_staff_role);
 
+        refreshProfileUI();
         refreshFacilityUI();
 
         // Row 1: Chuyển vai trò
@@ -83,11 +92,8 @@ public class StaffAccountFragment extends Fragment {
         View rowSupport = view.findViewById(R.id.row_support);
         if (rowSupport != null) {
             rowSupport.setOnClickListener(v -> {
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Hỗ trợ & Hướng dẫn")
-                        .setMessage("Trung tâm trợ giúp SportHub:\n• Hotline hỗ trợ quản trị viên: 1900 6868\n• Email hỗ trợ: support@sporthub.vn\n• Quản lý trực tiếp: Nguyễn Văn Chủ Sân")
-                        .setPositiveButton("Đã hiểu", null)
-                        .show();
+                Intent intent = new Intent(getActivity(), StaffSupportActivity.class);
+                startActivity(intent);
             });
         }
 
@@ -95,7 +101,7 @@ public class StaffAccountFragment extends Fragment {
         MaterialButton btnEditProfile = view.findViewById(R.id.btn_edit_profile);
         if (btnEditProfile != null) {
             btnEditProfile.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), EditProfileActivity.class);
+                Intent intent = new Intent(getActivity(), StaffEditProfileActivity.class);
                 startActivity(intent);
             });
         }
@@ -120,6 +126,28 @@ public class StaffAccountFragment extends Fragment {
         }
 
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshProfileUI();
+        refreshFacilityUI();
+    }
+
+    private void refreshProfileUI() {
+        if (tvStaffAvatar != null) {
+            tvStaffAvatar.setText(StaffDataStore.getStaffAvatarInitial());
+        }
+        if (tvStaffName != null) {
+            tvStaffName.setText(StaffDataStore.getStaffName());
+        }
+        if (tvStaffPhone != null) {
+            tvStaffPhone.setText(StaffDataStore.getStaffPhone());
+        }
+        if (tvStaffRole != null) {
+            tvStaffRole.setText(StaffDataStore.getStaffRole());
+        }
     }
 
     private void refreshFacilityUI() {

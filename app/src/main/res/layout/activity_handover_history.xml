@@ -29,7 +29,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:contentDescription="Quay lại"
-                android:src="@drawable/ic_chevron_left" />
+                android:src="@drawable/ic_staff_chevron_left" />
         </FrameLayout>
 
         <LinearLayout

@@ -48,10 +48,13 @@
             android:name=".MainActivity"
             android:exported="false" />
         <activity
+            android:name=".StaffMainActivity"
+            android:exported="false" />
+        <activity
             android:name=".IncidentalServicesActivity"
             android:exported="false" />
         <activity
-            android:name=".EditProfileActivity"
+            android:name=".StaffEditProfileActivity"
             android:exported="false" />
         <activity
             android:name=".HandoverHistoryActivity"
@@ -85,6 +88,12 @@
             android:exported="false" />
         <activity
             android:name=".CourtIncidentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".StaffSupportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ReceiveShiftFundActivity"
             android:exported="false" />
     </application>
 

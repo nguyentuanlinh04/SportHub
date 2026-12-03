@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,6 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import java.util.Locale;
+
+import fpoly.duan1.sporthub_new.helper.StaffDataStore;
+import fpoly.duan1.sporthub_new.model.BookingOrder;
 
 public class OrderDetailsActivity extends AppCompatActivity {
 
@@ -32,6 +36,25 @@ public class OrderDetailsActivity extends AppCompatActivity {
         View btnBack = findViewById(R.id.btnBack);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
+        }
+
+        String orderCode = getIntent().getStringExtra("EXTRA_ORDER_CODE");
+        BookingOrder order = orderCode != null ? StaffDataStore.getOrderByCode(orderCode) : null;
+
+        TextView tvOrderDetailsCode = findViewById(R.id.tvOrderDetailsCode);
+        TextView tvOrderDetailsSubtitle = findViewById(R.id.tvOrderDetailsSubtitle);
+        TextView tvRemainingBottom = findViewById(R.id.tvRemainingCollectedBottom);
+
+        if (order != null) {
+            if (tvOrderDetailsCode != null) {
+                tvOrderDetailsCode.setText(order.getOrderCode());
+            }
+            if (tvOrderDetailsSubtitle != null) {
+                tvOrderDetailsSubtitle.setText(order.getCustomerName() + " · " + order.getCourt() + " · " + order.getTimeSlot() + " · " + order.getDate());
+            }
+            if (tvRemainingBottom != null) {
+                tvRemainingBottom.setText(String.format(Locale.GERMANY, "%,dđ", order.getRemainingAmount()));
+            }
         }
 
         TextView btnAddServiceInvoice = findViewById(R.id.btnAddServiceInvoice);
@@ -60,7 +83,8 @@ public class OrderDetailsActivity extends AppCompatActivity {
         Button btnConfirmCollected = findViewById(R.id.btnConfirmCollected);
         if (btnConfirmCollected != null) {
             btnConfirmCollected.setOnClickListener(v -> {
-                Toast.makeText(this, "Đã xác nhận thu thành công 655.000đ tại sân!", Toast.LENGTH_LONG).show();
+                String amountStr = (order != null) ? String.format(Locale.GERMANY, "%,dđ", order.getRemainingAmount()) : "655.000đ";
+                Toast.makeText(this, "Đã xác nhận thu thành công " + amountStr + " tại sân!", Toast.LENGTH_LONG).show();
                 finish();
             });
         }

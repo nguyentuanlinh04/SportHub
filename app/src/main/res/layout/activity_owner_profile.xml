@@ -11,7 +11,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true"
         android:overScrollMode="never">
 
@@ -1665,4 +1666,7 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <!-- OWNER BOTTOM NAVIGATION BAR -->
+    <include layout="@layout/layout_owner_bottom_nav" />
 </LinearLayout>

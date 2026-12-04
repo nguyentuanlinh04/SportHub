@@ -20,6 +20,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+
 public class OwnerStaffActivity extends AppCompatActivity {
 
     private String currentComplexName = "Cụm Sân Thăng Long";
@@ -32,11 +34,7 @@ public class OwnerStaffActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_owner_staff);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainOwnerStaff), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
-            return insets;
-        });
+        OwnerBottomNavHelper.applyInsetsAndDisableTransitions(this, R.id.mainOwnerStaff);
 
         initViews();
         setupStaffActions();
@@ -65,7 +63,7 @@ public class OwnerStaffActivity extends AppCompatActivity {
         if (badgeRoleStaff != null) {
             badgeRoleStaff.setOnClickListener(v -> {
                 Intent intent = new Intent(OwnerStaffActivity.this, OwnerProfileActivity.class);
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(OwnerStaffActivity.this, intent);
             });
         }
     }
@@ -439,30 +437,12 @@ public class OwnerStaffActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
-        findViewById(R.id.navStaffFacilities).setOnClickListener(v -> {
-            startActivity(new Intent(this, OwnerMainActivity.class));
-            finish();
-        });
-        findViewById(R.id.navStaffSchedule).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerScheduleActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
-        findViewById(R.id.navStaffTab).setOnClickListener(v -> {
-            // Đang ở tab Nhân sự
-        });
-        findViewById(R.id.navStaffFinance).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerFinanceActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
-        findViewById(R.id.navStaffReviews).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerReviewActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
+        OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_STAFF, () -> currentComplexName);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 }

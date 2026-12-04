@@ -45,6 +45,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvAddComplexTopSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -69,7 +70,8 @@
     <!-- SCROLLABLE FORM -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
@@ -82,6 +84,7 @@
 
             <!-- Title Section -->
             <TextView
+                android:id="@+id/tvAddComplexTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Thêm cụm sân"
@@ -90,6 +93,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvAddComplexSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
@@ -107,6 +111,7 @@
 
             <!-- Notice Box 1 -->
             <LinearLayout
+                android:id="@+id/layoutNoticeBeforeCreate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -930,6 +935,7 @@
 
             <!-- Notice Box 2 -->
             <LinearLayout
+                android:id="@+id/layoutNoticeAfterCreate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -995,5 +1001,8 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- OWNER BOTTOM NAVIGATION BAR -->
+    <include layout="@layout/layout_owner_bottom_nav" />
 
 </LinearLayout>

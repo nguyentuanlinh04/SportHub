@@ -27,6 +27,8 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.HashMap;
 import java.util.Map;
 
+import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+
 public class OwnerScheduleActivity extends AppCompatActivity {
 
     public static class SlotData {
@@ -82,11 +84,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_owner_schedule);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainOwnerSchedule), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
-            return insets;
-        });
+        OwnerBottomNavHelper.applyInsetsAndDisableTransitions(this, R.id.mainOwnerSchedule);
 
         initScheduleData();
         initViews();
@@ -197,7 +195,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         if (badgeRoleSchedule != null) {
             badgeRoleSchedule.setOnClickListener(v -> {
                 Intent intent = new Intent(OwnerScheduleActivity.this, OwnerProfileActivity.class);
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(OwnerScheduleActivity.this, intent);
             });
         }
     }
@@ -749,30 +747,12 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
-        findViewById(R.id.navScheduleFacilities).setOnClickListener(v -> {
-            startActivity(new Intent(this, OwnerMainActivity.class));
-            finish();
-        });
-        findViewById(R.id.navScheduleTab).setOnClickListener(v -> {
-            // Đang ở tab Lịch sân
-        });
-        findViewById(R.id.navScheduleStaff).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerStaffActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
-        findViewById(R.id.navScheduleFinance).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerFinanceActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
-        findViewById(R.id.navScheduleReviews).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerReviewActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
+        OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_SCHEDULE, () -> currentComplexName);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 }

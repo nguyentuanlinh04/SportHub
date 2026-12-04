@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,7 +23,9 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.List;
 import java.util.Locale;
 
+import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
 import fpoly.duan1.sporthub_new.helper.OwnerComplexManager;
+import fpoly.duan1.sporthub_new.helper.OwnerImageHelper;
 import fpoly.duan1.sporthub_new.model.OwnerComplex;
 
 public class OwnerMainActivity extends AppCompatActivity {
@@ -45,11 +48,7 @@ public class OwnerMainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_owner_main);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainOwner), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
-            return insets;
-        });
+        OwnerBottomNavHelper.applyInsetsAndDisableTransitions(this, R.id.mainOwner);
 
         initViews();
         setupFilters();
@@ -142,14 +141,31 @@ public class OwnerMainActivity extends AppCompatActivity {
 
             View cardView = getLayoutInflater().inflate(R.layout.item_owner_complex_card, containerComplexCards, false);
 
+            ImageView imgThumb = cardView.findViewById(R.id.imgComplexThumb);
             TextView tvName = cardView.findViewById(R.id.tvItemComplexName);
             TextView tvStatusBadge = cardView.findViewById(R.id.tvItemComplexStatusBadge);
             TextView tvSubBadge = cardView.findViewById(R.id.tvItemComplexSubBadge);
             TextView tvAddress = cardView.findViewById(R.id.tvItemComplexAddress);
             TextView tvHours = cardView.findViewById(R.id.tvItemComplexHours);
             TextView tvSubPitches = cardView.findViewById(R.id.tvItemComplexSubPitches);
+            View btnEdit = cardView.findViewById(R.id.btnItemEditComplex);
             View btnManage = cardView.findViewById(R.id.btnItemManageComplex);
             View btnDelete = cardView.findViewById(R.id.btnItemDeleteComplex);
+
+            if (imgThumb != null) {
+                String thumbUri = c.getAvatarUri();
+                if ((thumbUri == null || thumbUri.isEmpty())
+                        && c.getFacilityPhotoUris() != null
+                        && !c.getFacilityPhotoUris().isEmpty()) {
+                    thumbUri = c.getFacilityPhotoUris().get(0);
+                }
+                OwnerImageHelper.loadUriIntoImageView(
+                        imgThumb,
+                        thumbUri,
+                        R.drawable.ic_football_pitch_thumb,
+                        ImageView.ScaleType.FIT_CENTER
+                );
+            }
 
             if (tvName != null) tvName.setText(c.getName());
             if (tvAddress != null) tvAddress.setText(c.getAddress());
@@ -198,6 +214,15 @@ public class OwnerMainActivity extends AppCompatActivity {
                 btnManage.setOnClickListener(clickListener);
             }
 
+            // Sửa cụm sân
+            if (btnEdit != null) {
+                btnEdit.setOnClickListener(v -> {
+                    Intent intent = new Intent(OwnerMainActivity.this, AddComplexActivity.class);
+                    intent.putExtra("EDIT_COMPLEX_ID", c.getId());
+                    OwnerBottomNavHelper.startActivityNoAnim(OwnerMainActivity.this, intent);
+                });
+            }
+
             // Xóa cụm sân
             if (btnDelete != null) {
                 btnDelete.setOnClickListener(v -> confirmDeleteComplex(c));
@@ -237,8 +262,8 @@ public class OwnerMainActivity extends AppCompatActivity {
         View btnAddNewComplex = findViewById(R.id.btnAddNewComplex);
         if (btnAddNewComplex != null) {
             btnAddNewComplex.setOnClickListener(v -> {
-                android.content.Intent intent = new android.content.Intent(OwnerMainActivity.this, AddComplexActivity.class);
-                startActivity(intent);
+                Intent intent = new Intent(OwnerMainActivity.this, AddComplexActivity.class);
+                OwnerBottomNavHelper.startActivityNoAnim(OwnerMainActivity.this, intent);
             });
         }
 
@@ -247,7 +272,7 @@ public class OwnerMainActivity extends AppCompatActivity {
         if (badgeRoleOwner != null) {
             badgeRoleOwner.setOnClickListener(v -> {
                 Intent intent = new Intent(OwnerMainActivity.this, OwnerProfileActivity.class);
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(OwnerMainActivity.this, intent);
             });
         }
     }
@@ -255,7 +280,7 @@ public class OwnerMainActivity extends AppCompatActivity {
     private void openComplexDetail(String complexName) {
         Intent intent = new Intent(OwnerMainActivity.this, OwnerComplexDetailActivity.class);
         intent.putExtra("COMPLEX_NAME", complexName);
-        startActivity(intent);
+        OwnerBottomNavHelper.startActivityNoAnim(OwnerMainActivity.this, intent);
     }
 
     private void confirmDeleteComplex(OwnerComplex c) {
@@ -272,44 +297,6 @@ public class OwnerMainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
-        View navFacilities = findViewById(R.id.navFacilities);
-        View navSchedule = findViewById(R.id.navSchedule);
-        View navStaff = findViewById(R.id.navStaff);
-        View navFinance = findViewById(R.id.navFinance);
-        View navReviews = findViewById(R.id.navReviews);
-
-        if (navFacilities != null) {
-            navFacilities.setOnClickListener(v -> {
-                // Đang ở tab Cơ sở
-            });
-        }
-        if (navSchedule != null) {
-            navSchedule.setOnClickListener(v -> {
-                Intent intent = new Intent(OwnerMainActivity.this, OwnerScheduleActivity.class);
-                intent.putExtra("COMPLEX_NAME", "Tất cả các sân");
-                startActivity(intent);
-            });
-        }
-        if (navStaff != null) {
-            navStaff.setOnClickListener(v -> {
-                Intent intent = new Intent(OwnerMainActivity.this, OwnerStaffActivity.class);
-                intent.putExtra("COMPLEX_NAME", "Tất cả các sân");
-                startActivity(intent);
-            });
-        }
-        if (navFinance != null) {
-            navFinance.setOnClickListener(v -> {
-                Intent intent = new Intent(OwnerMainActivity.this, OwnerFinanceActivity.class);
-                intent.putExtra("COMPLEX_NAME", "Tất cả các sân");
-                startActivity(intent);
-            });
-        }
-        if (navReviews != null) {
-            navReviews.setOnClickListener(v -> {
-                Intent intent = new Intent(OwnerMainActivity.this, OwnerReviewActivity.class);
-                intent.putExtra("COMPLEX_NAME", "Tất cả các sân");
-                startActivity(intent);
-            });
-        }
+        OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_FACILITIES, "Tất cả các sân");
     }
 }

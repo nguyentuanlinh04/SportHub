@@ -22,6 +22,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     // 0: Khách hàng, 1: Chủ sân
     private int selectedRoleIndex = 0;
+    private boolean isOwnerRole = false;
 
     // Regex: Tối thiểu 8 ký tự, ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt
     private static final Pattern PASSWORD_PATTERN = Pattern.compile(
@@ -112,6 +113,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void updateRoleUI(int roleIndex) {
         this.selectedRoleIndex = roleIndex;
+        this.isOwnerRole = (roleIndex == 1);
 
         if (roleIndex == 1) {
             // Chủ sân

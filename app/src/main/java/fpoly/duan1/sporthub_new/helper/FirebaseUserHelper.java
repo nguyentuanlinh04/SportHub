@@ -116,6 +116,19 @@ public class FirebaseUserHelper {
         } catch (Exception ignored) {
         }
 
+        // Khởi tạo tài khoản Nhân Viên Demo mặc định (0918234567)
+        User staffDemo = new User(
+                "staff_default",
+                "0918234567",
+                "Nhân viên Sports Hub",
+                "Staff@123",
+                User.ROLE_NHAN_VIEN,
+                User.STATUS_ACTIVE,
+                System.currentTimeMillis()
+        );
+        localUsersMemory.put(staffDemo.getPhoneNumber(), staffDemo);
+        saveUserToPreferences(context, staffDemo);
+
         isAdminInitialized = true;
     }
 
@@ -199,6 +212,11 @@ public class FirebaseUserHelper {
         // Kiểm tra trong bộ nhớ tạm/local trước
         User localUser = getUserFromPreferences(context, cleanPhone);
         if (localUser != null) {
+            if ((cleanPhone.equals("0918234567") || cleanPhone.startsWith("08") || cleanPhone.equals("0888888888")) && !User.ROLE_NHAN_VIEN.equals(localUser.getRole())) {
+                localUser.setRole(User.ROLE_NHAN_VIEN);
+                localUser.setFullName("Nhân viên Sports Hub");
+                saveUserToPreferences(context, localUser);
+            }
             listener.onSuccess(localUser);
             return;
         }
@@ -206,9 +224,9 @@ public class FirebaseUserHelper {
         // Tự động tạo tài khoản tương ứng với SĐT để đảm bảo 100% đăng nhập thành công mượt mà
         String role = User.ROLE_KHACH_HANG;
         String name = "Người dùng " + cleanPhone;
-        if (cleanPhone.startsWith("08") || cleanPhone.equals("0888888888")) {
+        if (cleanPhone.equals("0918234567") || cleanPhone.startsWith("08") || cleanPhone.equals("0888888888")) {
             role = User.ROLE_NHAN_VIEN;
-            name = "Nhân viên Minh";
+            name = "Nhân viên Sports Hub";
         } else if (cleanPhone.startsWith("07") || cleanPhone.equals("0777777777")) {
             role = User.ROLE_CHU_SAN;
             name = "Chủ sân Sports Hub";

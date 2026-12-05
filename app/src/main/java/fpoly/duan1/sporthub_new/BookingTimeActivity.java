@@ -289,38 +289,65 @@ public class BookingTimeActivity extends AppCompatActivity {
         btnOpenCalendar.setOnClickListener(v -> showDatePickerDialog());
 
         btnContinue.setOnClickListener(v -> {
-            String complexKey = complexId;
-            int day = currentCalendar.get(Calendar.DAY_OF_MONTH);
-            int month = currentCalendar.get(Calendar.MONTH) + 1;
-            int year = currentCalendar.get(Calendar.YEAR);
-            String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", day, month, year);
+            long pitchTotal = 0;
+            String firstTime = "";
+            String lastTime = "";
+            boolean hasSelectedSlot = false;
 
             for (TimeSlotItem slot : timeSlotList) {
                 if (slot.getStatus() == TimeSlotItem.STATUS_SELECTED) {
-                    BookingItem booking = new BookingItem();
-                    booking.setId("bk_" + System.currentTimeMillis() + "_" + Math.random());
-                    booking.setPitchName(pitchName);
-                    booking.setSubTitle("Sắp tới");
-                    booking.setStatusText("Đã cọc");
-                    booking.setDateText(dateStr);
-                    booking.setTimeText(slot.getTimeStr());
-                    booking.setDepositText("Đã cọc");
-                    booking.setRemainingFee("Còn lại");
-                    booking.setTotalPrice(tvTotalPrice.getText().toString());
-                    booking.setStatusCode(0);
-                    booking.setComplexId(complexKey);
-                    booking.setSubPitchName(selectedSubPitch);
-                    booking.setDateStr(dateStr);
-                    booking.setTimeSlotStr(slot.getTimeStr());
-                    booking.setCustomerPhone("0777777777");
-
-                    FirebaseBookingHelper.createBooking(booking, null);
+                    hasSelectedSlot = true;
+                    pitchTotal += slot.getPriceValue();
+                    if (firstTime.isEmpty()) {
+                        firstTime = slot.getTimeStr();
+                    }
+                    lastTime = slot.getTimeStr();
                 }
             }
 
+            if (!hasSelectedSlot) {
+                Toast.makeText(this, "Vui lòng chọn ít nhất 1 khung giờ đặt sân!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            long addonsTotal = 0;
+            StringBuilder addonsSb = new StringBuilder();
+            for (AddonServiceItem addon : addonList) {
+                if (addon.getQuantity() > 0) {
+                    addonsTotal += addon.getUnitPrice() * addon.getQuantity();
+                    if (addonsSb.length() > 0) addonsSb.append(", ");
+                    addonsSb.append(addon.getTitle()).append(" × ").append(addon.getQuantity());
+                }
+            }
+            String addonsText = addonsSb.length() > 0 ? addonsSb.toString() : "Không có";
+
+            long grandTotal = pitchTotal + addonsTotal;
+            long depositAmount = Math.round(grandTotal * 0.3);
+            long remainingAmount = grandTotal - depositAmount;
+
+            int day = currentCalendar.get(Calendar.DAY_OF_MONTH);
+            int month = currentCalendar.get(Calendar.MONTH) + 1;
+            int year = currentCalendar.get(Calendar.YEAR);
+            int dayOfWeek = currentCalendar.get(Calendar.DAY_OF_WEEK);
+            String dayOfWeekStr = (dayOfWeek == Calendar.SUNDAY) ? "Chủ nhật" : "Thứ " + dayOfWeek;
+
+            String dateStr = dayOfWeekStr + ", " + String.format(Locale.getDefault(), "%02d/%02d/%d", day, month, year);
+            String timeStr = firstTime.equals(lastTime) ? firstTime : firstTime + " – " + lastTime;
+            String orderCode = fpoly.duan1.sporthub_new.utils.BookingCodeGenerator.generateUniqueBookingCode();
+
             Intent intent = new Intent(BookingTimeActivity.this, PaymentConfirmationActivity.class);
+            intent.putExtra("order_code", orderCode);
             intent.putExtra("pitch_name", pitchName);
             intent.putExtra("sub_pitch", selectedSubPitch);
+            intent.putExtra("date_text", dateStr);
+            intent.putExtra("time_text", timeStr);
+            intent.putExtra("pitch_total", pitchTotal);
+            intent.putExtra("addons_total", addonsTotal);
+            intent.putExtra("total_price", grandTotal);
+            intent.putExtra("deposit_amount", depositAmount);
+            intent.putExtra("remaining_amount", remainingAmount);
+            intent.putExtra("addons_text", addonsText);
+            intent.putExtra("complex_id", complexId);
             startActivity(intent);
         });
     }

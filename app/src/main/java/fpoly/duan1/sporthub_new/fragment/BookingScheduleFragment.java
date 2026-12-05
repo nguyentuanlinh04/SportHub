@@ -108,6 +108,7 @@ public class BookingScheduleFragment extends Fragment {
             @Override
             public void onViewQRClick(BookingItem item) {
                 Intent intent = new Intent(requireContext(), BookingTicketActivity.class);
+                intent.putExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM, item);
                 intent.putExtra("pitch_name", item.getPitchName());
                 intent.putExtra("booking_code", item.getSubTitle());
                 startActivity(intent);
@@ -116,6 +117,8 @@ public class BookingScheduleFragment extends Fragment {
             @Override
             public void onCancelClick(BookingItem item) {
                 Intent intent = new Intent(requireContext(), CancelBookingActivity.class);
+                intent.putExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM, item);
+                intent.putExtra("booking_id", item.getId());
                 intent.putExtra("pitch_name", item.getPitchName());
                 intent.putExtra("booking_code", item.getSubTitle());
                 startActivity(intent);

@@ -169,7 +169,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@null"
-                        android:hint="912 345 678"
+                        android:hint=""
                         android:inputType="phone"
                         android:paddingStart="12dp"
                         android:paddingEnd="16dp"
@@ -219,19 +219,32 @@
                     android:textSize="15sp"
                     app:layout_constraintTop_toBottomOf="@id/tvPasswordLabel" />
 
+                <!-- CheckBox Lưu đăng nhập -->
+                <CheckBox
+                    android:id="@+id/cbRememberMe"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:checked="true"
+                    android:text="Lưu đăng nhập"
+                    android:textColor="#333333"
+                    android:textSize="13sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/edtPassword" />
+
                 <!-- Nút Đăng nhập -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnLogin"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="16dp"
                     android:background="@drawable/bg_button_primary"
                     android:text="Đăng nhập"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    app:layout_constraintTop_toBottomOf="@id/edtPassword" />
+                    app:layout_constraintTop_toBottomOf="@id/cbRememberMe" />
 
                 <!-- Dòng chữ "hoặc" -->
                 <TextView

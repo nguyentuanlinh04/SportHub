@@ -65,26 +65,25 @@
     </LinearLayout>
 
     <!-- Scanner Viewfinder Area -->
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:layout_weight="1">
 
-        <FrameLayout
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:background="@drawable/bg_checkin_viewfinder" />
+        <com.journeyapps.barcodescanner.DecoratedBarcodeView
+            android:id="@+id/barcodeScannerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="16dp"
             android:text="Đưa mã QR của khách vào khung"
-            android:textColor="#D1D5DB"
+            android:textColor="#FFFFFF"
             android:textSize="13sp" />
-    </LinearLayout>
+    </FrameLayout>
 
     <!-- Bottom Sheet Card -->
     <androidx.cardview.widget.CardView

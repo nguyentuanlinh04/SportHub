@@ -173,6 +173,12 @@ public class StaffNotificationsFragment extends Fragment {
                         Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
                         intent.putExtra("order_code", notif.getRelatedOrderCode());
                         startActivity(intent);
+                    } else if ("HANDOVER_RECEIVE".equalsIgnoreCase(notif.getType())) {
+                        Intent intent = new Intent(getActivity(), ReceiveHandoverConfirmActivity.class);
+                        startActivity(intent);
+                    } else if ("HANDOVER_SEND".equalsIgnoreCase(notif.getType())) {
+                        Intent intent = new Intent(getActivity(), ShiftHandoverConfirmActivity.class);
+                        startActivity(intent);
                     } else if ("SHIFT".equalsIgnoreCase(notif.getType())) {
                         Intent intent = new Intent(getActivity(), ShiftReportActivity.class);
                         startActivity(intent);

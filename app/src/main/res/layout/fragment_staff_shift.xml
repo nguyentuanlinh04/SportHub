@@ -431,6 +431,20 @@
 
         <Button
             style="?attr/materialButtonOutlinedStyle"
+            android:id="@+id/btn_confirm_receive_handover"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="Xác nhận nhận bàn giao"
+            android:textColor="#0C4A2B"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:cornerRadius="24dp"
+            app:strokeColor="#0C4A2B"
+            app:strokeWidth="1.5dp" />
+
+        <Button
+            style="?attr/materialButtonOutlinedStyle"
             android:id="@+id/btn_view_handover_history"
             android:layout_width="match_parent"
             android:layout_height="48dp"

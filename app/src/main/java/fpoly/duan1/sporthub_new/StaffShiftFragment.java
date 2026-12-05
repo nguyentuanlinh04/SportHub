@@ -7,20 +7,21 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import fpoly.duan1.sporthub_new.helper.StaffDataStore;
+import fpoly.duan1.sporthub_new.model.ShiftHandoverState;
 
 public class StaffShiftFragment extends Fragment {
 
     private TextView tvShiftCheckins;
     private TextView tvShiftCollected;
     private TextView tvShiftManual;
+    private Button btnEndShiftReport;
+    private Button btnConfirmReceiveHandover;
 
     @Nullable
     @Override
@@ -31,11 +32,15 @@ public class StaffShiftFragment extends Fragment {
         tvShiftCollected = view.findViewById(R.id.tv_shift_collected);
         tvShiftManual = view.findViewById(R.id.tv_shift_manual);
 
-        Button btnEndShiftReport = view.findViewById(R.id.btn_end_shift_report);
+        btnEndShiftReport = view.findViewById(R.id.btn_end_shift_report);
         if (btnEndShiftReport != null) {
             btnEndShiftReport.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), ShiftHandoverActivity.class);
-                startActivity(intent);
+                String status = StaffDataStore.getShiftHandover().getStatus();
+                if (ShiftHandoverState.STATUS_DRAFT.equals(status)) {
+                    startActivity(new Intent(getActivity(), ShiftHandoverActivity.class));
+                } else {
+                    startActivity(new Intent(getActivity(), ShiftHandoverConfirmActivity.class));
+                }
             });
         }
 
@@ -43,6 +48,14 @@ public class StaffShiftFragment extends Fragment {
         if (btnReceiveShift != null) {
             btnReceiveShift.setOnClickListener(v -> {
                 Intent intent = new Intent(getActivity(), ReceiveShiftFundActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        btnConfirmReceiveHandover = view.findViewById(R.id.btn_confirm_receive_handover);
+        if (btnConfirmReceiveHandover != null) {
+            btnConfirmReceiveHandover.setOnClickListener(v -> {
+                Intent intent = new Intent(getActivity(), ReceiveHandoverConfirmActivity.class);
                 startActivity(intent);
             });
         }
@@ -68,6 +81,32 @@ public class StaffShiftFragment extends Fragment {
         }
         if (tvShiftManual != null) {
             tvShiftManual.setText(String.valueOf(StaffDataStore.getManualOrders()));
+        }
+
+        ShiftHandoverState handover = StaffDataStore.getShiftHandover();
+        String status = handover.getStatus();
+        String receiverShort = handover.getReceiverShortName();
+
+        if (btnEndShiftReport != null) {
+            if (ShiftHandoverState.STATUS_SENT.equals(status)) {
+                btnEndShiftReport.setText("Đã gửi bàn giao · Chờ " + receiverShort + " xác nhận");
+            } else if (ShiftHandoverState.STATUS_CONFIRMED.equals(status)) {
+                btnEndShiftReport.setText("Đã hoàn tất bàn giao ca");
+            } else if (ShiftHandoverState.STATUS_DISCREPANCY.equals(status)) {
+                btnEndShiftReport.setText("Bàn giao có chênh lệch · Xem chi tiết");
+            } else {
+                btnEndShiftReport.setText("Kết thúc ca & lập báo cáo");
+            }
+        }
+
+        if (btnConfirmReceiveHandover != null) {
+            if (ShiftHandoverState.STATUS_SENT.equals(status)) {
+                btnConfirmReceiveHandover.setText("Xác nhận nhận bàn giao (Chờ " + receiverShort + ")");
+            } else if (ShiftHandoverState.STATUS_CONFIRMED.equals(status)) {
+                btnConfirmReceiveHandover.setText("Xem xác nhận nhận bàn giao (Đã nhận)");
+            } else {
+                btnConfirmReceiveHandover.setText("Xác nhận nhận bàn giao");
+            }
         }
     }
 

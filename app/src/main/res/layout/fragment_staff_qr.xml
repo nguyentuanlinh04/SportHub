@@ -48,17 +48,12 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="16dp">
+        android:layout_weight="1">
 
-        <!-- Scanner Viewfinder Box -->
-        <ImageView
-            android:id="@+id/iv_viewfinder"
-            android:layout_width="230dp"
-            android:layout_height="230dp"
-            android:layout_gravity="center"
-            android:contentDescription="Khung quét QR"
-            android:src="@drawable/bg_qr_viewfinder_frame" />
+        <com.journeyapps.barcodescanner.DecoratedBarcodeView
+            android:id="@+id/barcodeScannerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         <!-- Warning Notice Banner -->
         <androidx.cardview.widget.CardView
@@ -66,7 +61,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:layout_marginBottom="8dp"
+            android:layout_margin="16dp"
+            android:visibility="gone"
             app:cardBackgroundColor="#FEE2E2"
             app:cardCornerRadius="16dp"
             app:cardElevation="2dp">

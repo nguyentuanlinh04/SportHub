@@ -19,11 +19,19 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import fpoly.duan1.sporthub_new.helper.StaffDataStore;
+import fpoly.duan1.sporthub_new.model.ShiftHandoverState;
+
 public class ShiftHandoverActivity extends AppCompatActivity {
 
     private boolean isCheck1 = true;
     private boolean isCheck2 = true;
     private boolean isCheck3 = true;
+    private long actualCashValue = 1325000;
+
+    private TextView tvReceiverName;
+    private EditText etActualCash;
+    private EditText etNote;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +45,9 @@ public class ShiftHandoverActivity extends AppCompatActivity {
             return insets;
         });
 
+        ShiftHandoverState state = StaffDataStore.getShiftHandover();
+        actualCashValue = state.getCashActual();
+
         View btnBack = findViewById(R.id.btnBack);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
@@ -44,17 +55,24 @@ public class ShiftHandoverActivity extends AppCompatActivity {
 
         // Receiver selection
         View btnSelectReceiver = findViewById(R.id.btnSelectReceiver);
-        TextView tvReceiverName = findViewById(R.id.tvReceiverName);
+        tvReceiverName = findViewById(R.id.tvReceiverName);
+        if (tvReceiverName != null) {
+            tvReceiverName.setText(state.getReceiverDisplayName());
+        }
         if (btnSelectReceiver != null && tvReceiverName != null) {
             btnSelectReceiver.setOnClickListener(v -> {
                 String[] receivers = {"Lan (minh họa)", "Hoàng (Nhân viên ca sáng)", "Tuấn (Nhân viên ca đêm)"};
                 new AlertDialog.Builder(this)
                         .setTitle("Chọn người nhận ca")
-                        .setItems(receivers, (dialog, which) -> {
-                            tvReceiverName.setText(receivers[which]);
-                        })
+                        .setItems(receivers, (dialog, which) -> tvReceiverName.setText(receivers[which]))
                         .show();
             });
+        }
+
+        // Note field synced with StaffDataStore
+        etNote = findViewById(R.id.etNote);
+        if (etNote != null && state.getNote() != null && !state.getNote().isEmpty()) {
+            etNote.setText(state.getNote());
         }
 
         // Checkboxes toggling
@@ -63,7 +81,7 @@ public class ShiftHandoverActivity extends AppCompatActivity {
         if (rowCheck1 != null && ivCheck1 != null) {
             rowCheck1.setOnClickListener(v -> {
                 isCheck1 = !isCheck1;
-                ivCheck1.setImageResource(isCheck1 ? R.drawable.ic_check_box_checked : R.drawable.ic_radio_unselected);
+                ivCheck1.setImageResource(isCheck1 ? R.drawable.ic_check_box_checked : R.drawable.ic_staff_checkbox_unchecked);
             });
         }
 
@@ -72,7 +90,7 @@ public class ShiftHandoverActivity extends AppCompatActivity {
         if (rowCheck2 != null && ivCheck2 != null) {
             rowCheck2.setOnClickListener(v -> {
                 isCheck2 = !isCheck2;
-                ivCheck2.setImageResource(isCheck2 ? R.drawable.ic_check_box_checked : R.drawable.ic_radio_unselected);
+                ivCheck2.setImageResource(isCheck2 ? R.drawable.ic_check_box_checked : R.drawable.ic_staff_checkbox_unchecked);
             });
         }
 
@@ -81,15 +99,18 @@ public class ShiftHandoverActivity extends AppCompatActivity {
         if (rowCheck3 != null && ivCheck3 != null) {
             rowCheck3.setOnClickListener(v -> {
                 isCheck3 = !isCheck3;
-                ivCheck3.setImageResource(isCheck3 ? R.drawable.ic_check_box_checked : R.drawable.ic_radio_unselected);
+                ivCheck3.setImageResource(isCheck3 ? R.drawable.ic_check_box_checked : R.drawable.ic_staff_checkbox_unchecked);
             });
         }
 
         // Cash counting dynamic calculation
-        EditText etActualCash = findViewById(R.id.etActualCash);
+        etActualCash = findViewById(R.id.etActualCash);
         TextView tvDifferenceValue = findViewById(R.id.tvDifferenceValue);
         LinearLayout boxDifference = findViewById(R.id.boxDifference);
         if (etActualCash != null && tvDifferenceValue != null && boxDifference != null) {
+            etActualCash.setText(ShiftHandoverState.formatMoney(actualCashValue));
+            updateDifferenceUi(actualCashValue, state.getCashExpected(), tvDifferenceValue, boxDifference);
+
             etActualCash.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -102,19 +123,8 @@ public class ShiftHandoverActivity extends AppCompatActivity {
                     String clean = s.toString().replaceAll("[^0-9]", "");
                     if (!clean.isEmpty()) {
                         try {
-                            long actual = Long.parseLong(clean);
-                            long expected = 1325000;
-                            long diff = actual - expected;
-                            if (diff == 0) {
-                                tvDifferenceValue.setText("0đ · Khớp");
-                                tvDifferenceValue.setTextColor(0xFF047857);
-                                boxDifference.setBackgroundResource(R.drawable.bg_badge_green_pill);
-                            } else {
-                                String diffStr = (diff > 0 ? "+" : "") + String.format("%,dđ", diff).replace(',', '.');
-                                tvDifferenceValue.setText(diffStr + " · Lệch");
-                                tvDifferenceValue.setTextColor(0xFFDC2626);
-                                boxDifference.setBackgroundResource(R.drawable.bg_box_peach_soft);
-                            }
+                            actualCashValue = Long.parseLong(clean);
+                            updateDifferenceUi(actualCashValue, state.getCashExpected(), tvDifferenceValue, boxDifference);
                         } catch (Exception ignored) {}
                     }
                 }
@@ -125,27 +135,43 @@ public class ShiftHandoverActivity extends AppCompatActivity {
         Button btnSaveDraft = findViewById(R.id.btnSaveDraft);
         if (btnSaveDraft != null) {
             btnSaveDraft.setOnClickListener(v -> {
+                syncDraftToStore();
                 Toast.makeText(this, "Đã lưu bản nháp bàn giao ca!", Toast.LENGTH_SHORT).show();
                 finish();
             });
         }
 
-        // Send handover button
+        // Send handover button -> Proceeds to Step 3: ShiftHandoverConfirmActivity
         Button btnSendHandover = findViewById(R.id.btnSendHandover);
         if (btnSendHandover != null) {
             btnSendHandover.setOnClickListener(v -> {
-                new AlertDialog.Builder(this)
-                        .setTitle("Xác nhận bàn giao")
-                        .setMessage("Bạn có chắc chắn muốn gửi báo cáo bàn giao ca cho người nhận?")
-                        .setPositiveButton("Gửi ngay", (dialog, which) -> {
-                            Toast.makeText(this, "Gửi bàn giao ca thành công! Chờ người nhận xác nhận.", Toast.LENGTH_LONG).show();
-                            Intent intent = new Intent(ShiftHandoverActivity.this, HandoverHistoryActivity.class);
-                            startActivity(intent);
-                            finish();
-                        })
-                        .setNegativeButton("Hủy", null)
-                        .show();
+                if (!isCheck1 || !isCheck2 || !isCheck3) {
+                    Toast.makeText(this, "Vui lòng hoàn tất các mục kiểm tra trước khi chuyển sang bước xác nhận.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                syncDraftToStore();
+                Intent intent = new Intent(ShiftHandoverActivity.this, ShiftHandoverConfirmActivity.class);
+                startActivity(intent);
             });
         }
+    }
+
+    private void updateDifferenceUi(long actual, long expected, TextView tvDifferenceValue, LinearLayout boxDifference) {
+        long diff = actual - expected;
+        if (diff == 0) {
+            tvDifferenceValue.setText("0đ · Khớp");
+            tvDifferenceValue.setTextColor(0xFF047857);
+            boxDifference.setBackgroundResource(R.drawable.bg_badge_green_pill);
+        } else {
+            tvDifferenceValue.setText(ShiftHandoverState.formatSignedMoney(diff) + " · Lệch");
+            tvDifferenceValue.setTextColor(0xFFDC2626);
+            boxDifference.setBackgroundResource(R.drawable.bg_box_peach_soft);
+        }
+    }
+
+    private void syncDraftToStore() {
+        String receiver = tvReceiverName != null ? tvReceiverName.getText().toString().trim() : "Lan (minh họa)";
+        String note = etNote != null ? etNote.getText().toString().trim() : "";
+        StaffDataStore.saveHandoverDraft(actualCashValue, receiver, "1 bóng cho thuê", note);
     }
 }

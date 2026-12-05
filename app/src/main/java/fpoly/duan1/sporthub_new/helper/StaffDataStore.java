@@ -1,11 +1,14 @@
 package fpoly.duan1.sporthub_new.helper;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 import fpoly.duan1.sporthub_new.R;
 import fpoly.duan1.sporthub_new.model.BookingOrder;
+import fpoly.duan1.sporthub_new.model.ShiftHandoverState;
 import fpoly.duan1.sporthub_new.model.StaffNotification;
 
 public class StaffDataStore {
@@ -34,6 +37,7 @@ public class StaffDataStore {
     private static final List<BookingOrder> bookingList = new ArrayList<>();
     private static final List<StaffNotification> notificationList = new ArrayList<>();
     private static BookingOrder latestCreatedOrder = null;
+    private static final ShiftHandoverState currentHandover = new ShiftHandoverState();
 
     static {
         initDefaultBookings();
@@ -385,5 +389,138 @@ public class StaffDataStore {
 
     public static void setIncidentalServiceAdded(long amount) {
         incidentalServiceAdded = amount;
+    }
+
+    // --- Shift Handover Synchronization ---
+    public static String getShortFacilityName() {
+        if (currentFacility == null || currentFacility.trim().isEmpty()) {
+            return "Thăng Long";
+        }
+        String trimmed = currentFacility.trim();
+        if (trimmed.startsWith("Cụm sân ")) {
+            return trimmed.substring("Cụm sân ".length()).trim();
+        }
+        return trimmed;
+    }
+
+    public static ShiftHandoverState getShiftHandover() {
+        return currentHandover;
+    }
+
+    public static void saveHandoverDraft(long actualCash, String receiverDisplay, String pendingTask, String note) {
+        currentHandover.setCashActual(actualCash);
+        currentHandover.setReceiverActualCash(actualCash);
+        if (receiverDisplay != null && !receiverDisplay.trim().isEmpty()) {
+            currentHandover.setReceiverDisplayName(receiverDisplay);
+        }
+        if (pendingTask != null && !pendingTask.trim().isEmpty()) {
+            currentHandover.setPendingTask(pendingTask);
+        }
+        if (note != null) {
+            currentHandover.setNote(note);
+        }
+        if (!ShiftHandoverState.STATUS_CONFIRMED.equals(currentHandover.getStatus())) {
+            currentHandover.setStatus(ShiftHandoverState.STATUS_DRAFT);
+        }
+    }
+
+    public static void sendShiftHandover() {
+        currentHandover.setStatus(ShiftHandoverState.STATUS_SENT);
+        currentHandover.setReceiverActualCash(currentHandover.getCashActual());
+        if (currentHandover.getSentTime() == null || currentHandover.getSentTime().isEmpty()) {
+            currentHandover.setSentTime("22:08");
+        }
+
+        String sender = getStaffName();
+        String receiverShort = currentHandover.getReceiverShortName();
+        String cashFormatted = ShiftHandoverState.formatMoney(currentHandover.getCashActual());
+
+        addNotification(new StaffNotification(
+                "notif_handover_send_" + System.currentTimeMillis(),
+                "Đã gửi bàn giao ca cho " + receiverShort,
+                sender + " gửi lúc " + currentHandover.getSentTime() + " · Tiền mặt " + cashFormatted + " · Chờ " + receiverShort + " xác nhận",
+                currentHandover.getSentTime(),
+                "HANDOVER_SEND",
+                false,
+                R.drawable.ic_staff_calendar_green,
+                R.drawable.bg_circle_green,
+                null
+        ));
+
+        addNotification(new StaffNotification(
+                "notif_handover_receive_" + System.currentTimeMillis(),
+                "Yêu cầu xác nhận nhận bàn giao",
+                receiverShort + " nhận từ " + sender + " · " + cashFormatted + " · " + currentHandover.getPendingTask(),
+                "Vừa xong",
+                "HANDOVER_RECEIVE",
+                false,
+                R.drawable.ic_report_blue,
+                R.drawable.bg_squircle_blue_soft,
+                null
+        ));
+    }
+
+    public static void remindHandoverReceiver() {
+        String sender = getStaffName();
+        String receiverShort = currentHandover.getReceiverShortName();
+        String now = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+        addNotification(new StaffNotification(
+                "notif_handover_remind_" + System.currentTimeMillis(),
+                "Đã gửi lời nhắc tới " + receiverShort,
+                sender + " nhắc " + receiverShort + " mở yêu cầu xác nhận nhận bàn giao (" + ShiftHandoverState.formatMoney(currentHandover.getCashActual()) + ")",
+                now,
+                "HANDOVER_RECEIVE",
+                false,
+                R.drawable.ic_clock_amber,
+                R.drawable.bg_circle_orange,
+                null
+        ));
+    }
+
+    public static void confirmReceiveHandover(long receiverCountedCash) {
+        currentHandover.setReceiverActualCash(receiverCountedCash);
+        currentHandover.setStatus(ShiftHandoverState.STATUS_CONFIRMED);
+        String now = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+        currentHandover.setConfirmedTime(now);
+
+        String sender = getStaffName();
+        String receiverShort = currentHandover.getReceiverShortName();
+        String cashFormatted = ShiftHandoverState.formatMoney(receiverCountedCash);
+
+        addNotification(new StaffNotification(
+                "notif_handover_confirmed_" + System.currentTimeMillis(),
+                receiverShort + " đã xác nhận nhận bàn giao",
+                "Hoàn tất bàn giao ca chiều từ " + sender + " · Tiền mặt " + cashFormatted + " · Đã gửi báo cáo cho Chủ sân.",
+                "Vừa xong",
+                "HANDOVER_SEND",
+                false,
+                R.drawable.ic_staff_calendar_green,
+                R.drawable.bg_circle_green,
+                null
+        ));
+    }
+
+    public static void reportHandoverDiscrepancy(long receiverCountedCash, String reason) {
+        currentHandover.setReceiverActualCash(receiverCountedCash);
+        currentHandover.setDiscrepancyReason(reason);
+        currentHandover.setStatus(ShiftHandoverState.STATUS_DISCREPANCY);
+
+        String sender = getStaffName();
+        String receiverShort = currentHandover.getReceiverShortName();
+        long diff = currentHandover.getReceiverDiscrepancy();
+        String diffText = ShiftHandoverState.formatSignedMoney(diff);
+        String notePart = (reason != null && !reason.trim().isEmpty()) ? " · Lý do: " + reason.trim() : "";
+
+        addNotification(new StaffNotification(
+                "notif_handover_discrepancy_" + System.currentTimeMillis(),
+                receiverShort + " báo chênh lệch bàn giao (" + diffText + ")",
+                "Bàn giao từ " + sender + " có chênh lệch tiền mặt" + notePart,
+                "Vừa xong",
+                "HANDOVER_SEND",
+                false,
+                R.drawable.ic_clock_amber,
+                R.drawable.bg_circle_orange,
+                null
+        ));
     }
 }

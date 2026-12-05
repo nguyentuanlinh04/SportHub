@@ -2,10 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Quyền truy cập Internet để kết nối cơ sở dữ liệu Firebase -->
+    <!-- Quyền truy cập Internet & Camera -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
@@ -50,6 +52,59 @@
             android:name=".MainActivity"
             android:exported="false" />
         <activity
+            android:name=".StaffMainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".IncidentalServicesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".StaffEditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HandoverHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CreateOrderActivity"
+            android:exported="false" />
+        <activity
+            android:name=".OrderSuccessActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ChangeTimeCourtActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CourtChangeSuccessActivity"
+            android:exported="false" />
+        <activity
+            android:name=".OrderDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CheckInScannerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ShiftReportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ShiftHandoverActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ShiftHandoverConfirmActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ReceiveHandoverConfirmActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CustomerLateActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CourtIncidentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".StaffSupportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ReceiveShiftFundActivity"
+            android:exported="false" />
             android:name=".MenuActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

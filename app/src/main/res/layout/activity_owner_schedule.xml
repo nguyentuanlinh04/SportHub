@@ -96,10 +96,15 @@
                 android:paddingVertical="12dp">
 
                 <LinearLayout
+                    android:id="@+id/layoutScheduleDateFilter"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:paddingVertical="2dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -108,14 +113,29 @@
                         android:textColor="@color/owner_text_sub"
                         android:textSize="11sp" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Thứ Hai, 09/11/2026"
-                        android:textColor="@color/owner_text_title"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvScheduleHeaderDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Thứ Bảy, 05/12/2026"
+                            android:textColor="@color/owner_text_title"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginStart="4dp"
+                            android:src="@drawable/ic_chevron_down"
+                            app:tint="@color/owner_text_sub" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <Button
@@ -125,20 +145,6 @@
                     android:background="@drawable/bg_owner_add_btn"
                     android:paddingHorizontal="12dp"
                     android:text="+ Đặt sân"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@null" />
-
-                <Button
-                    android:id="@+id/btnFixedBooking"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_btn_action_green"
-                    android:paddingHorizontal="12dp"
-                    android:text="Đặt cố định"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="12sp"

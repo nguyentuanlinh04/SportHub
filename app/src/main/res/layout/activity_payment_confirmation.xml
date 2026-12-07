@@ -116,19 +116,23 @@
                     android:layout_marginBottom="8dp">
 
                     <TextView
+                        android:id="@+id/tvPitchFeeTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
-                        android:text="Tiền sân (2 giờ, giờ vàng)"
+                        android:layout_toStartOf="@id/tvPitchFee"
+                        android:layout_marginEnd="12dp"
+                        android:text="Tiền thuê sân"
                         android:textColor="@color/text_sub"
                         android:textSize="13sp"
-                        tools:text="Tiền sân (2 giờ, giờ vàng)" />
+                        tools:text="Tiền thuê sân" />
 
                     <TextView
                         android:id="@+id/tvPitchFee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
+                        android:layout_alignParentTop="true"
                         android:text="700.000đ"
                         android:textColor="@color/text_title"
                         android:textSize="14sp"
@@ -137,52 +141,34 @@
                 </RelativeLayout>
 
                 <RelativeLayout
+                    android:id="@+id/layoutAddonsRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp">
 
                     <TextView
+                        android:id="@+id/tvAddonsTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
-                        android:text="Áo bib phân đội × 1"
+                        android:layout_toStartOf="@id/tvAddonsFee"
+                        android:layout_marginEnd="12dp"
+                        android:text="Dịch vụ đi kèm"
                         android:textColor="@color/text_sub"
                         android:textSize="13sp"
-                        tools:text="Áo bib phân đội × 1" />
+                        tools:text="Dịch vụ đi kèm" />
 
                     <TextView
+                        android:id="@+id/tvAddonsFee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:text="30.000đ"
+                        android:layout_alignParentTop="true"
+                        android:text="150.000đ"
                         android:textColor="@color/text_title"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        tools:text="30.000đ" />
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:text="Thùng nước giải khát × 1"
-                        android:textColor="@color/text_sub"
-                        android:textSize="13sp"
-                        tools:text="Thùng nước giải khát × 1" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:text="120.000đ"
-                        android:textColor="@color/text_title"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        tools:text="120.000đ" />
+                        tools:text="150.000đ" />
                 </RelativeLayout>
 
                 <View

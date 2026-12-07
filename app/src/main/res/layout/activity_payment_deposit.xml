@@ -157,7 +157,7 @@
             </RelativeLayout>
         </LinearLayout>
 
-        <!-- Segmented Method Tabs (Ngân hàng / Ví điện tử / QR) -->
+        <!-- Segmented Method Tabs (Ngân hàng / Ví điện tử) -->
         <LinearLayout
             android:id="@+id/llMethodTabs"
             android:layout_width="match_parent"
@@ -173,11 +173,12 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@android:color/transparent"
+                android:background="@drawable/bg_tab_selected"
                 android:gravity="center"
                 android:text="Ngân hàng"
-                android:textColor="@color/text_sub"
+                android:textColor="@color/text_title"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 tools:text="Ngân hàng" />
 
             <TextView
@@ -191,19 +192,6 @@
                 android:textColor="@color/text_sub"
                 android:textSize="13sp"
                 tools:text="Ví điện tử" />
-
-            <TextView
-                android:id="@+id/tvTabQR"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_tab_selected"
-                android:gravity="center"
-                android:text="QR"
-                android:textColor="@color/text_title"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                tools:text="QR" />
         </LinearLayout>
 
         <!-- QR Payment Card -->
@@ -221,15 +209,16 @@
                 android:layout_height="wrap_content">
 
                 <TextView
+                    android:id="@+id/tvQrCardTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:text="QR thanh toán minh họa"
+                    android:text="Mã VietQR thanh toán Napas 24/7"
                     android:textColor="@color/text_title"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    tools:text="QR thanh toán minh họa" />
+                    tools:text="Mã VietQR thanh toán Napas 24/7" />
 
                 <TextView
                     android:id="@+id/tvTimer"
@@ -247,16 +236,29 @@
                     tools:text="02:00" />
             </RelativeLayout>
 
-            <!-- Center QR Code Image -->
-            <ImageView
-                android:id="@+id/ivQRCode"
-                android:layout_width="200dp"
-                android:layout_height="200dp"
+            <!-- Center QR Code Image with Loading Progress -->
+            <FrameLayout
+                android:layout_width="220dp"
+                android:layout_height="220dp"
                 android:layout_gravity="center"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:contentDescription="QR Code"
-                android:src="@drawable/ic_qr_code_demo" />
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp">
+
+                <ProgressBar
+                    android:id="@+id/pbQrLoading"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/primary_green" />
+
+                <ImageView
+                    android:id="@+id/ivQRCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="VietQR Code"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_qr_code_demo" />
+            </FrameLayout>
 
             <View
                 android:layout_width="match_parent"
@@ -264,7 +266,85 @@
                 android:layout_marginBottom="12dp"
                 android:background="#EAEFE9" />
 
-            <!-- Reference Code Row -->
+            <!-- Bank Info Section -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:text="Ngân hàng &amp; STK"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp"
+                    tools:text="Ngân hàng &amp; STK" />
+
+                <LinearLayout
+                    android:id="@+id/btnCopyAccountNo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="@drawable/bg_btn_edit_profile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp">
+
+                    <TextView
+                        android:id="@+id/tvAccountNo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="VCB · 9866711902"
+                        android:textColor="@color/primary_green"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="VCB · 9866711902" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="Copy Account Icon"
+                        android:src="@drawable/ic_copy"
+                        app:tint="@color/primary_green" />
+                </LinearLayout>
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:text="Chủ tài khoản"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp"
+                    tools:text="Chủ tài khoản" />
+
+                <TextView
+                    android:id="@+id/tvAccountName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="LE VAN TUAN ANH"
+                    android:textColor="@color/text_title"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="LE VAN TUAN ANH" />
+            </RelativeLayout>
+
+            <!-- Reference / Transfer Content Code Row -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -274,33 +354,55 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:text="Mã tham chiếu mẫu"
+                    android:text="Nội dung chuyển khoản"
                     android:textColor="@color/text_sub"
                     android:textSize="13sp"
-                    tools:text="Mã tham chiếu mẫu" />
+                    tools:text="Nội dung chuyển khoản" />
 
-                <TextView
-                    android:id="@+id/tvRefCode"
+                <LinearLayout
+                    android:id="@+id/btnCopyRefCode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:text="DEMO-SH-0187"
-                    android:textColor="@color/text_title"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:text="DEMO-SH-0187" />
+                    android:background="@drawable/bg_btn_edit_profile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp">
+
+                    <TextView
+                        android:id="@+id/tvRefCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SPORTHUB SH11090187"
+                        android:textColor="@color/primary_green"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="SPORTHUB SH11090187" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="Copy Icon"
+                        android:src="@drawable/ic_copy"
+                        app:tint="@color/primary_green" />
+                </LinearLayout>
             </RelativeLayout>
 
             <!-- Disclaimer note -->
             <TextView
+                android:id="@+id/tvQrHintText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Không chứa tài khoản hay thông tin ngân hàng thật. Chỗ chỉ được xác nhận khi hệ thống ghi nhận giao dịch."
+                android:text="Quét bằng App Ngân hàng (MB, VCB, Techcombank, MoMo...) để tự động điền Số tiền &amp; Nội dung chuyển khoản chuẩn Napas 24/7."
                 android:textColor="@color/text_sub"
                 android:textSize="12sp"
-                tools:text="Không chứa tài khoản hay thông tin ngân hàng thật. Chỗ chỉ được xác nhận khi hệ thống ghi nhận giao dịch." />
+                tools:text="Quét bằng App Ngân hàng (MB, VCB, Techcombank, MoMo...) để tự động điền Số tiền &amp; Nội dung chuyển khoản chuẩn Napas 24/7." />
         </LinearLayout>
 
         <!-- Main Action Button 1: Tôi đã thanh toán -->

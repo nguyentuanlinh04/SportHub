@@ -13,12 +13,24 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
+import fpoly.duan1.sporthub_new.model.BookingItem;
+
 public class CancelBookingActivity extends AppCompatActivity {
 
     private TextView tvReasonSchedule, tvReasonMembers, tvReasonWeather, tvReasonOther;
     private TextView btnKeepBooking, btnConfirmCancel;
 
     private int selectedReasonIndex = 0; // 0: Đổi lịch, 1: Thiếu người, 2: Thời tiết, 3: Khác
+    private String bookingId;
+    private BookingItem bookingItem;
+
+    private final String[] reasonStrings = {
+            "Thay đổi lịch đột xuất",
+            "Không đủ thành viên tham gia",
+            "Thời tiết xấu",
+            "Lý do cá nhân khác"
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +45,7 @@ public class CancelBookingActivity extends AppCompatActivity {
         });
 
         initViews();
+        extractIntentData();
         setupReasonTabs();
         setupListeners();
     }
@@ -45,6 +58,26 @@ public class CancelBookingActivity extends AppCompatActivity {
 
         btnKeepBooking = findViewById(R.id.btnKeepBooking);
         btnConfirmCancel = findViewById(R.id.btnConfirmCancel);
+    }
+
+    private void extractIntentData() {
+        Intent intent = getIntent();
+        if (intent != null) {
+            if (intent.hasExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM)) {
+                bookingItem = (BookingItem) intent.getSerializableExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM);
+                if (bookingItem != null) {
+                    bookingId = bookingItem.getId();
+                }
+            }
+
+            if (bookingId == null || bookingId.isEmpty()) {
+                bookingId = intent.getStringExtra("booking_id");
+            }
+
+            if (bookingId == null || bookingId.isEmpty()) {
+                bookingId = intent.getStringExtra("booking_code");
+            }
+        }
     }
 
     private void setupReasonTabs() {
@@ -77,25 +110,40 @@ public class CancelBookingActivity extends AppCompatActivity {
     private void setupListeners() {
         btnKeepBooking.setOnClickListener(v -> finish());
 
-        btnConfirmCancel.setOnClickListener(v -> {
+        btnConfirmCancel.setOnClickListener(v -> performCancelBooking());
+    }
+
+    private void performCancelBooking() {
+        String reason = reasonStrings[selectedReasonIndex];
+
+        if (bookingId != null && !bookingId.isEmpty()) {
+            FirebaseBookingHelper.cancelBooking(bookingId, reason, new FirebaseBookingHelper.OnActionListener() {
+                @Override
+                public void onSuccess(String message) {
+                    Toast.makeText(CancelBookingActivity.this, "Đã hủy đơn đặt sân thành công!", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(CancelBookingActivity.this, BookingCancelledResultActivity.class);
+                    startActivity(intent);
+                    finish();
+                }
+
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(CancelBookingActivity.this, "Lỗi hủy đơn: " + error, Toast.LENGTH_SHORT).show();
+                }
+            });
+        } else {
+            Toast.makeText(this, "Đã gửi yêu cầu hủy đơn!", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(CancelBookingActivity.this, BookingCancelledResultActivity.class);
             startActivity(intent);
             finish();
-        });
+        }
     }
 
     private void showCancelConfirmDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Xác nhận hủy đơn đặt sân")
-                .setMessage("Bạn có chắc chắn muốn hủy đơn này và nhận lại 255.000đ tiền cọc không?")
-                .setPositiveButton("Xác nhận hủy", (dialog, which) -> {
-                    Toast.makeText(this, "Đã hủy đơn đặt sân và hoàn cọc 255.000đ thành công! 🎉", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(CancelBookingActivity.this, MenuActivity.class);
-                    intent.putExtra("OPEN_TAB", 2); // Tab Lịch đặt
-                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    startActivity(intent);
-                    finish();
-                })
+                .setMessage("Bạn có chắc chắn muốn hủy đơn này và nhận lại tiền cọc không?")
+                .setPositiveButton("Xác nhận hủy", (dialog, which) -> performCancelBooking())
                 .setNegativeButton("Giữ lại đặt sân", null)
                 .show();
     }

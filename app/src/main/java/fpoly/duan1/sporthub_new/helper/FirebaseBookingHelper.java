@@ -238,20 +238,28 @@ public class FirebaseBookingHelper {
         });
     }
 
-    public static void cancelBooking(String bookingId, OnActionListener listener) {
-        if (bookingId == null || bookingId.isEmpty()) return;
+    public static void cancelBooking(String bookingId, String cancelReason, OnActionListener listener) {
+        if (bookingId == null || bookingId.isEmpty()) {
+            if (listener != null) listener.onError("Mã đơn không hợp lệ!");
+            return;
+        }
 
         DatabaseReference ref = getBookingsRef();
 
         try {
             FirebaseFirestore.getInstance().collection("bookings").document(bookingId)
-                    .update("statusCode", 2, "statusText", "Đã hủy");
+                    .update("statusCode", 2,
+                            "statusText", "Đã hủy",
+                            "cancelReason", cancelReason != null ? cancelReason : "Hủy đơn",
+                            "refundStatusText", "Đang xử lý hoàn cọc");
         } catch (Exception ignored) {
         }
 
         if (ref != null) {
             ref.child(bookingId).child("statusCode").setValue(2);
-            ref.child(bookingId).child("statusText").setValue("Đã hủy")
+            ref.child(bookingId).child("statusText").setValue("Đã hủy");
+            ref.child(bookingId).child("cancelReason").setValue(cancelReason != null ? cancelReason : "Hủy đơn");
+            ref.child(bookingId).child("refundStatusText").setValue("Đang xử lý hoàn cọc")
                     .addOnSuccessListener(aVoid -> {
                         if (listener != null) listener.onSuccess("Đã hủy đơn đặt sân thành công!");
                     })
@@ -261,5 +269,9 @@ public class FirebaseBookingHelper {
         } else {
             if (listener != null) listener.onSuccess("Đã hủy đơn đặt sân!");
         }
+    }
+
+    public static void cancelBooking(String bookingId, OnActionListener listener) {
+        cancelBooking(bookingId, "Hủy đơn", listener);
     }
 }

@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -101,13 +102,20 @@ public class LoginActivity extends AppCompatActivity {
                             welcomeMessage = "Đăng nhập thành công! Vai trò: Khách hàng";
                         }
 
-                        // Lưu phiên đăng nhập tự động
-                        fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.saveLoggedInUser(LoginActivity.this, user);
+                        // Lưu hoặc xóa phiên đăng nhập tự động tùy theo checkbox Lưu đăng nhập
+                        CheckBox cbRememberMe = findViewById(R.id.cbRememberMe);
+                        if (cbRememberMe != null && cbRememberMe.isChecked()) {
+                            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.saveLoggedInUser(LoginActivity.this, user);
+                        } else {
+                            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.clearSession(LoginActivity.this);
+                        }
 
                         Toast.makeText(LoginActivity.this, welcomeMessage, Toast.LENGTH_LONG).show();
                         Intent intent;
-                        if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role)) {
+                        if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role) || fpoly.duan1.sporthub_new.model.User.ROLE_ADMIN.equals(role)) {
                             intent = new Intent(LoginActivity.this, OwnerMainActivity.class);
+                        } else if (fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN.equals(role)) {
+                            intent = new Intent(LoginActivity.this, StaffMainActivity.class);
                         } else {
                             intent = new Intent(LoginActivity.this, MainActivity.class);
                         }
@@ -156,6 +164,12 @@ public class LoginActivity extends AppCompatActivity {
                 fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.saveOrUpdateGoogleUser(this, account, new fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.OnUserLoginListener() {
                     @Override
                     public void onSuccess(fpoly.duan1.sporthub_new.model.User user) {
+                        CheckBox cbRememberMe = findViewById(R.id.cbRememberMe);
+                        if (cbRememberMe != null && cbRememberMe.isChecked()) {
+                            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.saveLoggedInUser(LoginActivity.this, user);
+                        } else {
+                            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.clearSession(LoginActivity.this);
+                        }
                         Toast.makeText(LoginActivity.this, "Đăng nhập Google thành công!\nXin chào " + user.getFullName() + " (Vai trò: Khách hàng)", Toast.LENGTH_LONG).show();
                         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                         intent.putExtra("LOGGED_IN_USER", user);
@@ -200,6 +214,12 @@ public class LoginActivity extends AppCompatActivity {
                 new fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.OnUserLoginListener() {
                     @Override
                     public void onSuccess(fpoly.duan1.sporthub_new.model.User user) {
+                        CheckBox cbRememberMe = findViewById(R.id.cbRememberMe);
+                        if (cbRememberMe != null && cbRememberMe.isChecked()) {
+                            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.saveLoggedInUser(LoginActivity.this, user);
+                        } else {
+                            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.clearSession(LoginActivity.this);
+                        }
                         Toast.makeText(LoginActivity.this, "Đăng nhập Google thành công!\nXin chào " + user.getFullName() + " (Vai trò: Khách hàng)", Toast.LENGTH_LONG).show();
                         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                         intent.putExtra("LOGGED_IN_USER", user);

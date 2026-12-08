@@ -3,30 +3,47 @@ package fpoly.duan1.sporthub_new.model;
 import java.io.Serializable;
 
 public class SubPitch implements Serializable {
-    private String id;
+public class SubPitch {
+    private String pitchId;
+    private String complexId;
     private String name;
-    private String type; // "Sân 5", "Sân 7", "Sân 11"
-    private String spec;
-    private String pricePerHour;
-    private boolean maintenance;
+    private String type; // Ví dụ: "Sân 5", "Sân 7", "Sân 11"
+    private String specs;
+    private long pricePerHour;
+    private String status; // "ACTIVE" hoặc "MAINTENANCE"
     private String maintenanceReason;
 
-    public SubPitch(String id, String name, String type, String spec, String pricePerHour, boolean maintenance, String maintenanceReason) {
-        this.id = id;
+    public SubPitch() {
+        this.status = "ACTIVE";
+        this.maintenanceReason = "";
+    }
+
+
+    public SubPitch(String pitchId, String complexId, String name, String type, String specs, long pricePerHour, String status, String maintenanceReason) {
+        this.pitchId = pitchId;
+        this.complexId = complexId;
         this.name = name;
         this.type = type;
-        this.spec = spec;
+        this.specs = specs;
         this.pricePerHour = pricePerHour;
-        this.maintenance = maintenance;
+        this.status = status != null ? status : "ACTIVE";
         this.maintenanceReason = maintenanceReason != null ? maintenanceReason : "";
     }
 
-    public String getId() {
-        return id;
+    public String getPitchId() {
+        return pitchId;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPitchId(String pitchId) {
+        this.pitchId = pitchId;
+    }
+
+    public String getComplexId() {
+        return complexId;
+    }
+
+    public void setComplexId(String complexId) {
+        this.complexId = complexId;
     }
 
     public String getName() {
@@ -75,5 +92,16 @@ public class SubPitch implements Serializable {
 
     public void setMaintenanceReason(String maintenanceReason) {
         this.maintenanceReason = maintenanceReason != null ? maintenanceReason : "";
+    public String getSpecs() {
+        return specs;
+    }
+
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

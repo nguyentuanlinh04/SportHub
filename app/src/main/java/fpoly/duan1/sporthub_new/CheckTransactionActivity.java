@@ -19,6 +19,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
+import fpoly.duan1.sporthub_new.model.BookingItem;
+
 public class CheckTransactionActivity extends AppCompatActivity {
 
     private ImageButton btnBack;
@@ -28,6 +31,7 @@ public class CheckTransactionActivity extends AppCompatActivity {
     private TextView tvStatusTitle, tvStatusSubTitle;
     private TextView btnViewTicket, btnRecheckStatus;
 
+    private BookingItem bookingItem;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable timerRunnable;
 
@@ -44,6 +48,7 @@ public class CheckTransactionActivity extends AppCompatActivity {
         });
 
         initViews();
+        extractIntentData();
         setupListeners();
         startVerificationProcess();
     }
@@ -61,23 +66,42 @@ public class CheckTransactionActivity extends AppCompatActivity {
         btnRecheckStatus = findViewById(R.id.btnRecheckStatus);
     }
 
+    private void extractIntentData() {
+        Intent intent = getIntent();
+        if (intent != null && intent.hasExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM)) {
+            bookingItem = (BookingItem) intent.getSerializableExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM);
+        }
+
+        if (bookingItem == null) {
+            bookingItem = new BookingItem();
+            bookingItem.setId(fpoly.duan1.sporthub_new.utils.BookingCodeGenerator.generateUniqueBookingCode());
+            bookingItem.setPitchName("Thắng Long");
+            bookingItem.setSubPitchName("Sân 5-A");
+            bookingItem.setSubTitle("Sân 5-A");
+            bookingItem.setDateText("Thứ 2, 09/11/2026");
+            bookingItem.setTimeText("18:00 – 20:00");
+            bookingItem.setDepositText("Đã cọc 255.000đ");
+            bookingItem.setRemainingFee("595.000đ");
+            bookingItem.setTotalPrice("850.000đ");
+            bookingItem.setStatusText("Đã cọc 30%");
+            bookingItem.setStatusCode(0);
+        }
+    }
+
     private void startVerificationProcess() {
-        // Trạng thái ban đầu: Vòng xoay chạy trong 5 giây
         progressBar.setVisibility(View.VISIBLE);
         ivSuccessCheck.setVisibility(View.GONE);
         flLoadingContainer.setBackgroundResource(R.drawable.bg_loading_circle);
 
         tvStatusTitle.setText("Thanh toán đang xử lý");
         tvStatusTitle.setTextColor(ContextCompat.getColor(this, R.color.text_title));
-        tvStatusSubTitle.setText("Sports Hub đang kiểm tra giao dịch cọc của bạn.\nĐơn chưa được xác nhận.");
+        tvStatusSubTitle.setText("Sports Hub đang kiểm tra giao dịch cọc của bạn.\nMã đơn " + bookingItem.getId() + " chưa được xác nhận.");
 
-        // Sau 5 giây -> Chuyển sang vẽ dấu tích xanh hoàn thành
         timerRunnable = () -> {
             progressBar.setVisibility(View.GONE);
             flLoadingContainer.setBackgroundResource(R.drawable.bg_success_circle);
             ivSuccessCheck.setVisibility(View.VISIBLE);
 
-            // Hiệu ứng phồng to & mờ dần (Scale & Alpha Animation) cho dấu tích xanh
             ivSuccessCheck.setScaleX(0.2f);
             ivSuccessCheck.setScaleY(0.2f);
             ivSuccessCheck.setAlpha(0f);
@@ -90,12 +114,24 @@ public class CheckTransactionActivity extends AppCompatActivity {
 
             tvStatusTitle.setText("Thanh toán thành công! 🎉");
             tvStatusTitle.setTextColor(ContextCompat.getColor(this, R.color.primary_green));
-            tvStatusSubTitle.setText("Giao dịch cọc 255.000đ của bạn đã được xác nhận.\nVé đặt sân của bạn đã sẵn sàng!");
+            String depositNote = (bookingItem.getDepositText() != null && !bookingItem.getDepositText().isEmpty())
+                    ? bookingItem.getDepositText()
+                    : "Đã cọc 255.000đ";
+            tvStatusSubTitle.setText("Giao dịch (" + depositNote + ") của bạn đã được xác nhận.\nVé đặt sân của bạn đã sẵn sàng!");
+
+            fpoly.duan1.sporthub_new.model.User currentUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(CheckTransactionActivity.this);
+            if (currentUser != null && currentUser.getPhoneNumber() != null && !currentUser.getPhoneNumber().isEmpty()) {
+                bookingItem.setCustomerPhone(currentUser.getPhoneNumber());
+                bookingItem.setCustomerName(currentUser.getFullName());
+            }
+
+            // Lưu đơn đặt sân chính thức lên Firebase khi thanh toán được xác nhận thành công
+            FirebaseBookingHelper.createBooking(bookingItem, null);
 
             Toast.makeText(CheckTransactionActivity.this, "Giao dịch đã được xác nhận thành công!", Toast.LENGTH_SHORT).show();
         };
 
-        handler.postDelayed(timerRunnable, 5000);
+        handler.postDelayed(timerRunnable, 3000);
     }
 
     private void setupListeners() {
@@ -103,7 +139,9 @@ public class CheckTransactionActivity extends AppCompatActivity {
 
         btnViewTicket.setOnClickListener(v -> {
             Intent intent = new Intent(CheckTransactionActivity.this, BookingTicketActivity.class);
+            intent.putExtra(BookingTicketActivity.EXTRA_BOOKING_ITEM, bookingItem);
             startActivity(intent);
+            finish();
         });
 
         btnRecheckStatus.setOnClickListener(v -> {

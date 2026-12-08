@@ -39,6 +39,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.io.File;
 import java.util.ArrayList;
+
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -664,62 +666,81 @@ public class AddComplexActivity extends AppCompatActivity {
             String status = (rbStatusActive != null && rbStatusActive.isChecked()) ? "ACTIVE" : "PAUSED";
             String desc = edtComplexDescription != null ? edtComplexDescription.getText().toString().trim() : "";
 
-            if (editingComplex != null) {
-                fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().updateComplex(
-                        editingComplex.getId(),
-                        name,
-                        phone,
-                        fullAddress.toString(),
-                        hoursStr,
-                        status,
-                        desc,
-                        currentLatitude,
-                        currentLongitude,
-                        currentCoordinatesStr
-                );
-                editingComplex.setAvatarUri(avatarUri != null ? avatarUri.toString() : null);
-                List<String> photoStrs = new ArrayList<>();
-                for (Uri u : facilityPhotoUris) {
-                    photoStrs.add(u.toString());
-                }
-                editingComplex.setFacilityPhotoUris(photoStrs);
+List<String> photoStrs = new ArrayList<>();
+if (facilityPhotoUris != null) {
+    for (Uri u : facilityPhotoUris) {
+        photoStrs.add(u.toString());
+    }
+}
 
-                Intent resultIntent = new Intent();
-                resultIntent.putExtra("UPDATED_COMPLEX_ID", editingComplex.getId());
-                resultIntent.putExtra("UPDATED_COMPLEX_NAME", name);
-                setResult(RESULT_OK, resultIntent);
+if (editingComplex != null) {
+    editingComplex.setName(name);
+    editingComplex.setPhone(phone);
+    editingComplex.setAddress(fullAddress.toString());
+    editingComplex.setHours(hoursStr);
+    editingComplex.setStatus(status);
+    editingComplex.setDescription(desc);
+    editingComplex.setLatitude(currentLatitude);
+    editingComplex.setLongitude(currentLongitude);
+    editingComplex.setCoordinates(currentCoordinatesStr);
+    editingComplex.setAvatarUri(avatarUri != null ? avatarUri.toString() : null);
+    editingComplex.setFacilityPhotoUris(photoStrs);
 
-                Toast.makeText(this, "Đã cập nhật cụm sân \"" + name + "\" thành công!", Toast.LENGTH_LONG).show();
-                finish();
-            } else {
-                fpoly.duan1.sporthub_new.model.OwnerComplex newComplex = new fpoly.duan1.sporthub_new.model.OwnerComplex(
-                        "cx_" + System.currentTimeMillis(),
-                        name,
-                        phone,
-                        fullAddress.toString(),
-                        hoursStr,
-                        status,
-                        0,
-                        desc,
-                        true,
-                        currentLatitude,
-                        currentLongitude,
-                        currentCoordinatesStr
-                );
-                if (avatarUri != null) {
-                    newComplex.setAvatarUri(avatarUri.toString());
-                }
-                List<String> photoStrs = new ArrayList<>();
-                for (Uri u : facilityPhotoUris) {
-                    photoStrs.add(u.toString());
-                }
-                newComplex.setFacilityPhotoUris(photoStrs);
+    // Nếu OwnerComplexManager vẫn giữ cache/state local thì đồng bộ thêm nếu cần
+    FirebaseComplexHelper.saveOrUpdateComplex(editingComplex, new FirebaseComplexHelper.OnActionListener() {
+        @Override
+        public void onSuccess(String message) {
+            Intent resultIntent = new Intent();
+            resultIntent.putExtra("UPDATED_COMPLEX_ID", editingComplex.getId());
+            resultIntent.putExtra("UPDATED_COMPLEX_NAME", name);
+            setResult(RESULT_OK, resultIntent);
 
-                fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().addComplex(newComplex);
+            Toast.makeText(AddComplexActivity.this, "Đã cập nhật cụm sân \"" + name + "\" thành công!", Toast.LENGTH_LONG).show();
+            finish();
+        }
 
-                Toast.makeText(this, "Tạo cụm sân \"" + name + "\" thành công!", Toast.LENGTH_LONG).show();
-                finish();
-            }
+        @Override
+        public void onError(String error) {
+            Toast.makeText(AddComplexActivity.this, "Lỗi cập nhật Firebase: " + error, Toast.LENGTH_SHORT).show();
+        }
+    });
+} else {
+    String ownerIdOrPhone = "0888888888"; // TODO: lấy động từ session/user hiện tại nếu có
+    fpoly.duan1.sporthub_new.model.OwnerComplex newComplex = new fpoly.duan1.sporthub_new.model.OwnerComplex(
+            "cx_" + System.currentTimeMillis(),
+            name,
+            phone,
+            fullAddress.toString(),
+            hoursStr,
+            status,
+            0,
+            desc,
+            true,
+            currentLatitude,
+            currentLongitude,
+            currentCoordinatesStr,
+            ownerIdOrPhone
+    );
+    if (avatarUri != null) {
+        newComplex.setAvatarUri(avatarUri.toString());
+    }
+    newComplex.setFacilityPhotoUris(photoStrs);
+    newComplex.setSubPitches(new ArrayList<>());
+    newComplex.setSubPitchesCount(0);
+
+    FirebaseComplexHelper.saveOrUpdateComplex(newComplex, new FirebaseComplexHelper.OnActionListener() {
+        @Override
+        public void onSuccess(String message) {
+            Toast.makeText(AddComplexActivity.this, "Tạo cụm sân \"" + name + "\" thành công lên Firebase!", Toast.LENGTH_LONG).show();
+            finish();
+        }
+
+        @Override
+        public void onError(String error) {
+            Toast.makeText(AddComplexActivity.this, "Lỗi lưu Firebase: " + error, Toast.LENGTH_SHORT).show();
+        }
+    });
+}
         });
     }
 

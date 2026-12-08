@@ -20,6 +20,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -45,6 +46,7 @@ import java.util.List;
 import java.util.Locale;
 
 import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import fpoly.duan1.sporthub_new.helper.OwnerComplexManager;
 import fpoly.duan1.sporthub_new.helper.OwnerImageHelper;
 import fpoly.duan1.sporthub_new.model.OwnerComplex;
@@ -262,6 +264,8 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             });
         }
 
+
+
         // Price table views
         tvPriceSlot1_Pitch5 = findViewById(R.id.tvPriceSlot1_Pitch5);
         tvPriceSlot1_Pitch7 = findViewById(R.id.tvPriceSlot1_Pitch7);
@@ -364,10 +368,21 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
 
         new AlertDialog.Builder(this)
                 .setTitle("Xác nhận xóa cụm sân")
-                .setMessage("Bạn có chắc chắn muốn xóa \"" + currentComplexName + "\" không?\n\nToàn bộ thông tin cơ sở và các sân con thuộc cụm này sẽ bị xóa khỏi hệ thống.")
+                .setMessage("Bạn có chắc chắn muốn xóa \"" + currentComplexName + "\" không?\n\nToàn bộ thông tin cơ sở và các sân con thuộc cụm này sẽ bị xóa khỏi Firebase.")
                 .setPositiveButton("Xóa cụm sân", (dialog, which) -> {
+                    String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
+                    FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+                        if (list != null) {
+                            for (OwnerComplex c : list) {
+                                if (c.getName().equalsIgnoreCase(currentComplexName) || c.getId().equalsIgnoreCase(complexKey)) {
+                                    FirebaseComplexHelper.deleteComplex(c.getId(), null);
+                                    break;
+                                }
+                            }
+                        }
+                    });
                     OwnerComplexManager.getInstance().deleteComplexByName(currentComplexName);
-                    Toast.makeText(this, "Đã xóa cụm sân \"" + currentComplexName + "\" thành công!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Đã xóa cụm sân \"" + currentComplexName + "\" thành công khỏi Firebase!", Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .setNegativeButton("Hủy", null)
@@ -392,10 +407,8 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void bindComplexData(String name) {
-        if (name == null || name.isEmpty()) {
-            name = "Cụm Sân Thăng Long";
-        }
+    private void bindComplexData(String complexName) {
+        String targetName = (complexName == null || complexName.isEmpty()) ? "Cụm Sân Thăng Long" : complexName;
 
         OwnerComplex found = OwnerComplexManager.getInstance().getComplexByName(name);
         if (found != null) {
@@ -722,6 +735,96 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
                 btnChange.setTextColor(ContextCompat.getColor(this, R.color.owner_btn_manage_text));
             }
         }
+        currentComplexName = targetName;
+        if (tvComplexDetailTitle != null) tvComplexDetailTitle.setText(targetName);
+
+        FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+            if (isFinishing() || isDestroyed()) return;
+            OwnerComplex foundComplex = null;
+            for (OwnerComplex c : list != null ? list : new ArrayList<OwnerComplex>()) {
+                if (c.getName().equalsIgnoreCase(targetName) || c.getId().equalsIgnoreCase(targetName)) {
+                    foundComplex = c;
+                    break;
+                }
+            }
+
+            if (foundComplex != null) {
+                currentComplexId = foundComplex.getId();
+                currentComplexName = foundComplex.getName();
+                if (tvComplexDetailTitle != null) tvComplexDetailTitle.setText(foundComplex.getName());
+                if (tvComplexDetailAddress != null) tvComplexDetailAddress.setText(foundComplex.getAddress());
+                if (tvComplexDetailHours != null) tvComplexDetailHours.setText("Khung giờ mở cửa · " + foundComplex.getHours());
+                if (tvComplexDetailCoordinates != null) {
+                    tvComplexDetailCoordinates.setText(foundComplex.getCoordinates() != null && !foundComplex.getCoordinates().isEmpty()
+                            ? foundComplex.getCoordinates()
+                            : "21.0285° B, 105.8542° Đ");
+                }
+                if (tvComplexDetailHotline != null) tvComplexDetailHotline.setText(foundComplex.getHotline());
+            } else {
+                currentComplexId = targetName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
+            }
+
+            loadLiveOwnerSubPitches(currentComplexId);
+        });
+    }
+
+    private void loadLiveOwnerSubPitches(String complexId) {
+        LinearLayout containerList = findViewById(R.id.containerSubPitchesOwnerList);
+        FirebaseComplexHelper.getLiveSubPitches(complexId, subPitches -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (containerList != null) {
+                containerList.removeAllViews();
+
+                int count = subPitches != null ? subPitches.size() : 0;
+                if (tabPitchList != null) tabPitchList.setText("Sân con (" + count + ")");
+                if (tvComplexDetailSub != null) tvComplexDetailSub.setText(currentComplexName + " · " + count + " sân ▾");
+
+                if (subPitches != null && !subPitches.isEmpty()) {
+                    for (SubPitch sp : subPitches) {
+                        View card = getLayoutInflater().inflate(R.layout.item_owner_sub_pitch_card, containerList, false);
+                        TextView tvTag = card.findViewById(R.id.tvOwnerPitchTag);
+                        TextView tvStatus = card.findViewById(R.id.tvOwnerPitchStatus);
+                        TextView tvTitle = card.findViewById(R.id.tvOwnerPitchTitle);
+                        TextView tvSpec = card.findViewById(R.id.tvOwnerPitchSpec);
+                        TextView tvPrice = card.findViewById(R.id.tvOwnerPitchPrice);
+                        Button btnEdit = card.findViewById(R.id.btnOwnerEditPitch);
+                        Button btnChange = card.findViewById(R.id.btnOwnerChangeStatusPitch);
+
+                        if (tvTag != null) tvTag.setText(sp.getType() != null ? sp.getType() : "Sân 5");
+                        if (tvTitle != null) tvTitle.setText(sp.getName());
+                        if (tvSpec != null) tvSpec.setText(sp.getSpecs() != null && !sp.getSpecs().isEmpty() ? sp.getSpecs() : "20 × 40 m · Cỏ tiêu chuẩn FIFA");
+                        if (tvPrice != null) tvPrice.setText(String.format(Locale.GERMANY, "%,dđ/giờ", sp.getPricePerHour()));
+
+                        boolean isActive = "ACTIVE".equalsIgnoreCase(sp.getStatus());
+                        if (tvStatus != null) {
+                            tvStatus.setText(isActive ? "Hoạt động" : "Bảo trì");
+                            tvStatus.setBackgroundResource(isActive ? R.drawable.bg_owner_status_active : R.drawable.bg_owner_chip_unselected);
+                        }
+
+                        if (btnEdit != null) {
+                            btnEdit.setOnClickListener(v -> Toast.makeText(this, "Chỉnh sửa: " + sp.getName(), Toast.LENGTH_SHORT).show());
+                        }
+
+                        if (btnChange != null) {
+                            btnChange.setText(isActive ? "Bảo trì" : "Mở lại");
+                            btnChange.setOnClickListener(v -> {
+                                sp.setStatus(isActive ? "MAINTENANCE" : "ACTIVE");
+                                FirebaseComplexHelper.saveSubPitch(complexId, sp, null);
+                            });
+                        }
+
+                        containerList.addView(card);
+                    }
+                } else {
+                    TextView tvEmpty = new TextView(this);
+                    tvEmpty.setText("Cụm sân này hiện có 0 sân con. Bấm '+ Thêm sân' để thiết lập sân thành phần.");
+                    tvEmpty.setTextColor(getResources().getColor(R.color.text_sub));
+                    tvEmpty.setPadding(0, 32, 0, 32);
+                    tvEmpty.setGravity(Gravity.CENTER);
+                    containerList.addView(tvEmpty);
+                }
+            }
+        });
     }
 
     private void showEditOperatingHoursPicker() {
@@ -780,7 +883,21 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
                     tvComplexDetailHours.setText("Khung giờ mở cửa · " + newHours + " · Hằng ngày");
                 }
                 OwnerComplexManager.getInstance().updateHours(currentComplexName, newHours);
-                Toast.makeText(this, "Đã cập nhật khung giờ mở cửa: " + newHours, Toast.LENGTH_SHORT).show();
+
+                String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
+                FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+                    if (list != null) {
+                        for (OwnerComplex c : list) {
+                            if (c.getName().equalsIgnoreCase(currentComplexName) || c.getId().equalsIgnoreCase(complexKey)) {
+                                c.setHours(newHours + " · Hằng ngày");
+                                FirebaseComplexHelper.saveOrUpdateComplex(c, null);
+                                break;
+                            }
+                        }
+                    }
+                });
+
+                Toast.makeText(this, "Đã cập nhật khung giờ và đồng bộ lên Firebase: " + newHours, Toast.LENGTH_SHORT).show();
             });
 
             closePicker.show(getSupportFragmentManager(), "CLOSE_TIME_PICKER");
@@ -1244,14 +1361,66 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
         }
 
         EditText edtPitchName = dialogView.findViewById(R.id.edtDialogPitchName);
-        TextView chip5 = dialogView.findViewById(R.id.chipAddPitch5);
-        TextView chip7 = dialogView.findViewById(R.id.chipAddPitch7);
-        TextView chip11 = dialogView.findViewById(R.id.chipAddPitch11);
         EditText edtLength = dialogView.findViewById(R.id.edtDialogPitchLength);
         EditText edtWidth = dialogView.findViewById(R.id.edtDialogPitchWidth);
         EditText edtSurface = dialogView.findViewById(R.id.edtDialogPitchSurface);
         EditText edtPrice = dialogView.findViewById(R.id.edtDialogPitchPrice);
         MaterialSwitch switchMerged = dialogView.findViewById(R.id.switchDialogPitchMerged);
+        EditText edtPitchLength = dialogView.findViewById(R.id.edtPitchLength);
+        EditText edtPitchWidth = dialogView.findViewById(R.id.edtPitchWidth);
+        EditText edtPitchSurface = dialogView.findViewById(R.id.edtPitchSurface);
+        EditText edtDialogPitchPrice = dialogView.findViewById(R.id.edtDialogPitchPrice);
+
+        TextView chip5 = dialogView.findViewById(R.id.chipPitch5);
+        TextView chip7 = dialogView.findViewById(R.id.chipPitch7);
+        TextView chip11 = dialogView.findViewById(R.id.chipPitch11);
+
+        final String[] selectedType = {"Sân 5"};
+
+        View.OnClickListener chipListener = v -> {
+            chip5.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
+            chip5.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
+            chip5.setTypeface(null, Typeface.NORMAL);
+
+            chip7.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
+            chip7.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
+            chip7.setTypeface(null, Typeface.NORMAL);
+
+            chip11.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
+            chip11.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
+            chip11.setTypeface(null, Typeface.NORMAL);
+
+            TextView clicked = (TextView) v;
+            clicked.setBackgroundResource(R.drawable.bg_owner_chip_selected);
+            clicked.setTextColor(Color.WHITE);
+            clicked.setTypeface(null, Typeface.BOLD);
+
+            selectedType[0] = clicked.getText().toString();
+
+            if ("Sân 7".equalsIgnoreCase(selectedType[0])) {
+                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("320000");
+                if (edtPitchLength != null) edtPitchLength.setText("60");
+                if (edtPitchWidth != null) edtPitchWidth.setText("30");
+            } else if ("Sân 11".equalsIgnoreCase(selectedType[0])) {
+                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("700000");
+                if (edtPitchLength != null) edtPitchLength.setText("100");
+                if (edtPitchWidth != null) edtPitchWidth.setText("68");
+            } else {
+                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("250000");
+                if (edtPitchLength != null) edtPitchLength.setText("40");
+                if (edtPitchWidth != null) edtPitchWidth.setText("20");
+            }
+        };
+
+        // Mặc định ban đầu chọn Sân 5
+        if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("250000");
+        if (edtPitchLength != null) edtPitchLength.setText("40");
+        if (edtPitchWidth != null) edtPitchWidth.setText("20");
+
+        if (chip5 != null) chip5.setOnClickListener(chipListener);
+        if (chip7 != null) chip7.setOnClickListener(chipListener);
+        if (chip11 != null) chip11.setOnClickListener(chipListener);
+
         Button btnSavePitch = dialogView.findViewById(R.id.btnDialogSavePitch);
         Button btnCancelPitch = dialogView.findViewById(R.id.btnDialogCancelPitch);
         View btnCancelIcon = dialogView.findViewById(R.id.btnDialogCancelPitchIcon);
@@ -1308,41 +1477,41 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
                 edtPitchName.setError("Vui lòng nhập tên sân con");
                 return;
             }
-            if (switchMerged != null && switchMerged.isChecked() && !name.toLowerCase().contains("ghép")) {
-                name = name + " (ghép)";
-            }
 
-            String len = edtLength != null ? edtLength.getText().toString().trim() : "40";
-            String wid = edtWidth != null ? edtWidth.getText().toString().trim() : "20";
-            String surf = edtSurface != null ? edtSurface.getText().toString().trim() : "Cỏ nhân tạo";
-            if (len.isEmpty()) len = "40";
-            if (wid.isEmpty()) wid = "20";
-            if (surf.isEmpty()) surf = "Cỏ nhân tạo";
-            String spec = wid + " × " + len + " m · " + surf;
+            String lengthStr = edtPitchLength != null ? edtPitchLength.getText().toString().trim() : "40";
+            String widthStr = edtPitchWidth != null ? edtPitchWidth.getText().toString().trim() : "20";
+            String surfaceStr = edtPitchSurface != null ? edtPitchSurface.getText().toString().trim() : "Cỏ nhân tạo";
+            String priceStr = edtDialogPitchPrice != null ? edtDialogPitchPrice.getText().toString().trim() : "250000";
 
-            String rawPrice = edtPrice != null ? edtPrice.getText().toString().trim() : "250000";
-            if (rawPrice.isEmpty()) rawPrice = "250000";
-            String formattedPrice;
+            long price = 250000;
             try {
-                long priceLong = Long.parseLong(rawPrice.replace(".", "").replace(",", ""));
-                formattedPrice = String.format(Locale.GERMANY, "%,dđ/giờ", priceLong);
-            } catch (Exception e) {
-                formattedPrice = rawPrice + "đ/giờ";
-            }
+                price = Long.parseLong(priceStr.replace(".", "").replace(",", ""));
+            } catch (Exception ignored) {}
 
-            SubPitch newPitch = new SubPitch(
+            String specs = widthStr + " × " + lengthStr + " m · " + surfaceStr;
+
+            SubPitch subPitch = new SubPitch(
                     "sp_" + System.currentTimeMillis(),
+                    currentComplexId,
                     name,
                     selectedType[0],
-                    spec,
-                    formattedPrice,
-                    false,
-                    ""
+                    specs,
+                    price,
+                    "ACTIVE"
             );
-            currentComplex.addSubPitch(newPitch);
-            bindComplexData(currentComplex.getName());
-            Toast.makeText(this, "Đã thêm " + name + " vào cụm sân thành công!", Toast.LENGTH_SHORT).show();
-            dialog.dismiss();
+
+            FirebaseComplexHelper.saveSubPitch(currentComplexId, subPitch, new FirebaseComplexHelper.OnActionListener() {
+                @Override
+                public void onSuccess(String message) {
+                    Toast.makeText(OwnerComplexDetailActivity.this, "Đã thêm sân con \"" + name + "\" thành công lên Firebase!", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                }
+
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(OwnerComplexDetailActivity.this, "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
 
         btnCancelPitch.setOnClickListener(v -> dialog.dismiss());

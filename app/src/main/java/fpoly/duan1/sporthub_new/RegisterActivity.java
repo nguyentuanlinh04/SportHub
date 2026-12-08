@@ -20,6 +20,8 @@ import java.util.regex.Pattern;
 
 public class RegisterActivity extends AppCompatActivity {
 
+    // 0: Khách hàng, 1: Chủ sân
+    private int selectedRoleIndex = 0;
     private boolean isOwnerRole = false;
 
     // Regex: Tối thiểu 8 ký tự, ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt
@@ -48,7 +50,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         initViews();
         setupListeners();
-        updateRoleUI(false);
+        updateRoleUI(0);
     }
 
     private void initViews() {
@@ -72,6 +74,9 @@ public class RegisterActivity extends AppCompatActivity {
         layoutConfirmPassword = findViewById(R.id.layoutConfirmPassword);
 
         cbTerms = findViewById(R.id.cbTerms);
+        if (cbTerms != null) {
+            cbTerms.setChecked(true);
+        }
         btnSubmitRegister = findViewById(R.id.btnSubmitRegister);
         tvNoticeTitle = findViewById(R.id.tvNoticeTitle);
         tvNoticeContent = findViewById(R.id.tvNoticeContent);
@@ -102,14 +107,16 @@ public class RegisterActivity extends AppCompatActivity {
         String[] roles = {"Khách hàng", "Chủ sân"};
         new AlertDialog.Builder(this)
                 .setTitle("Chọn vai trò tài khoản")
-                .setItems(roles, (dialog, which) -> updateRoleUI(which == 1))
+                .setItems(roles, (dialog, which) -> updateRoleUI(which))
                 .show();
     }
 
-    private void updateRoleUI(boolean isOwner) {
-        this.isOwnerRole = isOwner;
+    private void updateRoleUI(int roleIndex) {
+        this.selectedRoleIndex = roleIndex;
+        this.isOwnerRole = (roleIndex == 1);
 
-        if (isOwner) {
+        if (roleIndex == 1) {
+            // Chủ sân
             tvRoleSelected.setText("Chủ sân");
             tvRegisterSubtitle.setText("Cung cấp thông tin cá nhân, doanh nghiệp để đăng ký.");
             tvNameLabel.setText("Họ và tên (theo giấy tờ)");
@@ -124,6 +131,7 @@ public class RegisterActivity extends AppCompatActivity {
             tvNoticeTitle.setText("Lưu ý:");
             tvNoticeContent.setText("Tài khoản cần được quản trị viên duyệt (khoảng 24 giờ) trước khi đăng sản. Thông tin cụm sân được bổ sung sau khi duyệt.");
         } else {
+            // Khách hàng
             tvRoleSelected.setText("Khách hàng");
             tvRegisterSubtitle.setText("Gia nhập Sports Hub, đặt sân bóng cùng đội của bạn.");
             tvNameLabel.setText("Họ và tên");

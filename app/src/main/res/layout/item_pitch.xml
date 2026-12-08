@@ -153,6 +153,18 @@
                 tools:text="Đèn LED" />
         </LinearLayout>
 
+        <!-- Sub-pitch info text -->
+        <TextView
+            android:id="@+id/tvSubPitchInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="2 sân con: Sân 5-A, Sân 5-B"
+            android:textColor="#0B6623"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="2 sân con: Sân 5-A, Sân 5-B" />
+
         <!-- Price per Hour -->
         <TextView
             android:id="@+id/tvPriceText"

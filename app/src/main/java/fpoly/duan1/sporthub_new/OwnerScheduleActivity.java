@@ -28,6 +28,8 @@ import java.util.Locale;
 import java.util.Map;
 
 import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
+import fpoly.duan1.sporthub_new.model.BookingItem;
 
 public class OwnerScheduleActivity extends AppCompatActivity {
 
@@ -96,6 +98,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
 
         initScheduleData();
         initViews();
+        updateDateHeader();
         loadScheduleForComplex(currentComplexName);
         setupBottomNav();
     }
@@ -285,6 +288,20 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     }
 
     private String[] getPitchNamesForComplex(String complexName) {
+        fpoly.duan1.sporthub_new.model.OwnerComplex complex = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getComplexByName(complexName);
+        if (complex != null && complex.getSubPitches() != null && !complex.getSubPitches().isEmpty()) {
+            java.util.List<fpoly.duan1.sporthub_new.model.SubPitch> spList = complex.getSubPitches();
+            String[] names = new String[4];
+            for (int i = 0; i < 4; i++) {
+                if (i < spList.size()) {
+                    names[i] = spList.get(i).getName();
+                } else {
+                    names[i] = "Sân " + (i + 1);
+                }
+            }
+            return names;
+        }
+
         if (complexName.contains("Mai Dịch")) {
             return new String[]{"Sân 5-1", "Sân 5-2", "Sân 7-1", "Sân 7-2"};
         } else if (complexName.contains("Tất cả") || complexName.contains("Toàn hệ thống")) {
@@ -330,33 +347,149 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 .show();
     }
 
-    /**
-     * Nạp dữ liệu lịch trình riêng biệt cho từng cụm sân
-     */
+    private final java.util.Calendar scheduleCalendar = java.util.Calendar.getInstance();
+
+    private void updateDateHeader() {
+        TextView tvDate = findViewById(R.id.tvScheduleDateHeader);
+        if (tvDate != null) {
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.forLanguageTag("vi-VN"));
+            String formatted = sdf.format(scheduleCalendar.getTime());
+            if (!formatted.isEmpty()) {
+                formatted = formatted.substring(0, 1).toUpperCase() + formatted.substring(1);
+            }
+            tvDate.setText(formatted);
+            tvDate.setOnClickListener(v -> showScheduleDatePicker());
+        }
+    }
+
+    private void showScheduleDatePicker() {
+        int year = scheduleCalendar.get(java.util.Calendar.YEAR);
+        int month = scheduleCalendar.get(java.util.Calendar.MONTH);
+        int day = scheduleCalendar.get(java.util.Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, selectedYear, selectedMonth, selectedDay) -> {
+                    scheduleCalendar.set(selectedYear, selectedMonth, selectedDay);
+                    updateDateHeader();
+                    loadScheduleForComplex(currentComplexName);
+                },
+                year, month, day
+        );
+        dialog.show();
+    }
+
+    private String getSelectedDateStr() {
+        int day = scheduleCalendar.get(java.util.Calendar.DAY_OF_MONTH);
+        int month = scheduleCalendar.get(java.util.Calendar.MONTH) + 1;
+        int year = scheduleCalendar.get(java.util.Calendar.YEAR);
+        return String.format(Locale.getDefault(), "%02d/%02d/%d", day, month, year);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+            if (isFinishing() || isDestroyed()) return;
+            updateHeaderSubtitle();
+            loadScheduleForComplex(currentComplexName);
+        });
+    }
+
     private void loadScheduleForComplex(String complexName) {
         String key = normalizeComplexKey(complexName);
         Map<Integer, SlotData> map = getOrCreateScheduleMap(key, formatDateKey(currentScheduleCalendar));
+        currentComplexName = complexName;
+        updateHeaderSubtitle();
 
-        // Cập nhật tên 4 cột sân
         String[] pitchNames = getPitchNamesForComplex(complexName);
         if (tvColPitch1 != null) tvColPitch1.setText(pitchNames[0]);
         if (tvColPitch2 != null) tvColPitch2.setText(pitchNames[1]);
         if (tvColPitch3 != null) tvColPitch3.setText(pitchNames[2]);
         if (tvColPitch4 != null) tvColPitch4.setText(pitchNames[3]);
 
-        // Duyệt qua 7 khung giờ và 4 cột để render từng ô
-        for (int r = 0; r < 7; r++) {
-            String timeStr = timeSlots[r];
-            for (int c = 0; c < 4; c++) {
-                int slotId = gridSlotIds[r][c];
-                ViewGroup slot = findViewById(slotId);
-                if (slot != null) {
-                    SlotData data = map.get(slotId);
-                    String pitch = pitchNames[c];
-                    renderSlot(slot, data, pitch, timeStr);
+        String baseKey = normalizeComplexKey(complexName);
+        Map<Integer, SlotData> defaultMap = complexSchedules.get(baseKey);
+
+        String complexKey = complexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
+        if (complexName.contains("Tất cả") || complexName.contains("Toàn hệ thống")) {
+            complexKey = "all";
+        }
+
+        FirebaseBookingHelper.getLiveOwnerSchedule(complexKey, bookings -> {
+            if (isFinishing() || isDestroyed()) return;
+
+            Map<Integer, SlotData> slotMap = new HashMap<>();
+            for (int r = 0; r < 7; r++) {
+                for (int c = 0; c < 4; c++) {
+                    int slotId = gridSlotIds[r][c];
+                    if (defaultMap != null && defaultMap.containsKey(slotId)) {
+                        SlotData d = defaultMap.get(slotId);
+                        slotMap.put(slotId, new SlotData(d.type, d.team, d.statusLabel, d.sub, d.phone, d.fee));
+                    } else {
+                        slotMap.put(slotId, new SlotData("AVAILABLE", "", "+", "", "", ""));
+                    }
                 }
             }
+
+            if (bookings != null) {
+                String selectedDateStr = getSelectedDateStr();
+                for (BookingItem bk : bookings) {
+                    String bkDate = bk.getDateStr() != null ? bk.getDateStr() : bk.getDateText();
+                    if (bkDate != null && !bkDate.isEmpty() && !bkDate.equalsIgnoreCase(selectedDateStr)) {
+                        continue;
+                    }
+                    int row = getRowIndexForTime(bk.getTimeSlotStr() != null ? bk.getTimeSlotStr() : bk.getTimeText());
+                    int col = getColIndexForSubPitch(bk.getSubPitchName(), pitchNames);
+                    if (row >= 0 && row < 7 && col >= 0 && col < 4) {
+                        String teamName = bk.getSubTitle() != null ? bk.getSubTitle() : (bk.getPitchName() != null ? bk.getPitchName() : "Đặt lịch");
+                        slotMap.put(gridSlotIds[row][col], new SlotData(
+                                "BOOKED_SINGLE",
+                                teamName,
+                                "Đặt lẻ",
+                                bk.getSubPitchName() != null ? bk.getSubPitchName() : "",
+                                bk.getCustomerPhone() != null ? bk.getCustomerPhone() : "0777777777",
+                                bk.getTotalPrice() != null ? bk.getTotalPrice() : "200.000đ"
+                        ));
+                    }
+                }
+            }
+
+            for (int r = 0; r < 7; r++) {
+                String timeStr = timeSlots[r];
+                for (int c = 0; c < 4; c++) {
+                    int slotId = gridSlotIds[r][c];
+                    ViewGroup slot = findViewById(slotId);
+                    if (slot != null) {
+                        SlotData data = slotMap.get(slotId);
+                        String pitch = pitchNames[c];
+                        renderSlot(slot, data, pitch, timeStr);
+                    }
+                }
+            }
+        });
+    }
+
+    private int getRowIndexForTime(String timeStr) {
+        if (timeStr == null) return 0;
+        if (timeStr.contains("06:00") || timeStr.contains("08:00")) return 0;
+        if (timeStr.contains("07:30")) return 1;
+        if (timeStr.contains("15:00")) return 2;
+        if (timeStr.contains("16:30")) return 3;
+        if (timeStr.contains("18:00")) return 4;
+        if (timeStr.contains("19:30")) return 5;
+        if (timeStr.contains("21:00")) return 6;
+        return 0;
+    }
+
+    private int getColIndexForSubPitch(String subPitchName, String[] pitchNames) {
+        if (subPitchName == null) return 0;
+        for (int i = 0; i < pitchNames.length; i++) {
+            if (subPitchName.equalsIgnoreCase(pitchNames[i]) || subPitchName.toLowerCase().contains(pitchNames[i].toLowerCase())) {
+                return i;
+            }
         }
+        return 0;
     }
 
     /**
@@ -548,16 +681,31 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                                 String key = normalizeComplexKey(currentComplexName);
                                 Map<Integer, SlotData> map = getOrCreateScheduleMap(key, formatDateKey(currentScheduleCalendar));
                                 map.put(slot.getId(), availableData);
+                                String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
+                                if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
+                                    complexKey = "all";
+                                }
+                                FirebaseBookingHelper.getLiveOwnerSchedule(complexKey, bookings -> {
+                                    if (bookings != null) {
+                                        for (BookingItem bk : bookings) {
+                                            String tStr = bk.getTimeSlotStr() != null ? bk.getTimeSlotStr() : bk.getTimeText();
+                                            String pName = bk.getSubPitchName();
+                                            if (tStr != null && tStr.contains(time) && pName != null && pName.equalsIgnoreCase(pitch)) {
+                                                FirebaseBookingHelper.cancelBooking(bk.getId(), null);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                });
 
-                                // 2. Render lại slot trên UI thành màu xanh lime trống
+                                SlotData availableData = new SlotData("AVAILABLE", "", "+", "", "", "");
                                 renderSlot(slot, availableData, pitch, time);
 
-                                // 3. Đóng dialog chi tiết
                                 if (parentDialog != null && parentDialog.isShowing()) {
                                     parentDialog.dismiss();
                                 }
 
-                                Toast.makeText(this, "Đã hủy lịch trận đấu của \"" + data.team + "\". Khung giờ " + time + " tại " + pitch + " đã được mở lại!", Toast.LENGTH_LONG).show();
+                                Toast.makeText(this, "Đã hủy lịch trận đấu của \"" + data.team + "\" trên Firebase!", Toast.LENGTH_LONG).show();
                             })
                             .setNegativeButton("Quay lại", null)
                             .show();
@@ -696,6 +844,60 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                     if (existing == null || !"MAINTENANCE".equals(existing.type)) {
                         map.put(id, newSlot);
                     }
+            String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
+            if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
+                complexKey = "all";
+            }
+
+            String vangLaiCode = fpoly.duan1.sporthub_new.utils.BookingCodeGenerator.generateVangLaiBookingCode();
+
+            BookingItem booking = new BookingItem(
+                    vangLaiCode,
+                    currentComplexName,
+                    team,
+                    "Chờ check-in",
+                    getSelectedDateStr(),
+                    time,
+                    fee,
+                    "0đ",
+                    0
+            );
+            booking.setComplexId(complexKey);
+            booking.setSubPitchName(pitch);
+            booking.setPitchName(currentComplexName);
+            booking.setSubTitle(team);
+            booking.setDateStr(getSelectedDateStr());
+            booking.setTimeSlotStr(time);
+            booking.setCustomerPhone(phone);
+            booking.setCustomerName(team);
+            booking.setTotalPrice(fee);
+            booking.setSource("Tạo thủ công · Khách vãng lai");
+            if ("Cố định".equalsIgnoreCase(bookingType[0])) {
+                booking.setFixed(true);
+            }
+
+            FirebaseBookingHelper.createBooking(booking, new FirebaseBookingHelper.OnActionListener() {
+                @Override
+                public void onSuccess(String message) {
+                    Toast.makeText(OwnerScheduleActivity.this, "Đã đẩy lịch lên Firebase thành công!", Toast.LENGTH_SHORT).show();
+                    loadScheduleForComplex(currentComplexName);
+                }
+
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(OwnerScheduleActivity.this, "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            // Nếu người dùng bấm trực tiếp vào 1 ô lịch cụ thể
+            if (targetSlot != null) {
+                String slotType = "Cố định".equals(bookingType[0]) ? "BOOKED_FIXED" : "BOOKED_SINGLE";
+                SlotData newSlot = new SlotData(slotType, team, bookingType[0], pitch, phone, fee);
+
+                String key = normalizeComplexKey(currentComplexName);
+                Map<Integer, SlotData> map = complexSchedules.get(key);
+                if (map != null) {
+                    map.put(targetSlot.getId(), newSlot);
                 }
             } else if (rowIdx >= 0 && colIdx >= 0) {
                 map.put(gridSlotIds[rowIdx][colIdx], newSlot);

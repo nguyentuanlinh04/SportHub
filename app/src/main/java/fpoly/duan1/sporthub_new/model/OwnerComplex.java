@@ -1,6 +1,9 @@
 package fpoly.duan1.sporthub_new.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class OwnerComplex implements Serializable {
     private String id;
@@ -18,12 +21,21 @@ public class OwnerComplex implements Serializable {
     private String avatarUri;
     private java.util.List<String> facilityPhotoUris = new java.util.ArrayList<>();
     private java.util.List<SubPitch> subPitches = new java.util.ArrayList<>();
+    private String ownerPhone;
+    private Object subPitches = new ArrayList<>();
+
+    public OwnerComplex() {
+    }
 
     public OwnerComplex(String id, String name, String hotline, String address, String hours, String status, int subPitchesCount, String description, boolean isCustom) {
-        this(id, name, hotline, address, hours, status, subPitchesCount, description, isCustom, 21.0285, 105.8542, "21.0285° B, 105.8542° Đ");
+        this(id, name, hotline, address, hours, status, subPitchesCount, description, isCustom, 21.0285, 105.8542, "21.0285° B, 105.8542° Đ", "0888888888");
     }
 
     public OwnerComplex(String id, String name, String hotline, String address, String hours, String status, int subPitchesCount, String description, boolean isCustom, double latitude, double longitude, String coordinates) {
+        this(id, name, hotline, address, hours, status, subPitchesCount, description, isCustom, latitude, longitude, coordinates, "0888888888");
+    }
+
+    public OwnerComplex(String id, String name, String hotline, String address, String hours, String status, int subPitchesCount, String description, boolean isCustom, double latitude, double longitude, String coordinates, String ownerPhone) {
         this.id = id;
         this.name = name;
         this.hotline = hotline;
@@ -36,6 +48,8 @@ public class OwnerComplex implements Serializable {
         this.latitude = latitude;
         this.longitude = longitude;
         this.coordinates = coordinates;
+        this.ownerPhone = ownerPhone;
+        this.subPitches = new ArrayList<>();
     }
 
     public String getId() {
@@ -87,7 +101,11 @@ public class OwnerComplex implements Serializable {
     }
 
     public int getSubPitchesCount() {
-        return subPitches != null ? subPitches.size() : subPitchesCount;
+        List<SubPitch> list = getSubPitches();
+        if (list != null) {
+            return list.size();
+        }
+        return subPitchesCount;
     }
 
     public void setSubPitchesCount(int subPitchesCount) {
@@ -176,5 +194,67 @@ public class OwnerComplex implements Serializable {
 
     public void setFacilityPhotoUris(java.util.List<String> facilityPhotoUris) {
         this.facilityPhotoUris = facilityPhotoUris != null ? facilityPhotoUris : new java.util.ArrayList<>();
+    public String getOwnerPhone() {
+        return ownerPhone;
+    }
+
+    public void setOwnerPhone(String ownerPhone) {
+        this.ownerPhone = ownerPhone;
+    }
+
+    public List<SubPitch> getSubPitches() {
+        List<SubPitch> list = new ArrayList<>();
+        if (subPitches instanceof List) {
+            for (Object item : (List<?>) subPitches) {
+                if (item instanceof SubPitch) {
+                    list.add((SubPitch) item);
+                } else if (item instanceof Map) {
+                    SubPitch sp = parseSubPitchFromMap((Map<?, ?>) item);
+                    if (sp != null) list.add(sp);
+                }
+            }
+        } else if (subPitches instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) subPitches;
+            for (Object value : map.values()) {
+                if (value instanceof SubPitch) {
+                    list.add((SubPitch) value);
+                } else if (value instanceof Map) {
+                    SubPitch sp = parseSubPitchFromMap((Map<?, ?>) value);
+                    if (sp != null) list.add(sp);
+                }
+            }
+        }
+        return list;
+    }
+
+    public void setSubPitches(Object subPitches) {
+        this.subPitches = subPitches;
+        if (subPitches != null) {
+            List<SubPitch> list = getSubPitches();
+            this.subPitchesCount = list.size();
+        }
+    }
+
+    private SubPitch parseSubPitchFromMap(Map<?, ?> map) {
+        try {
+            SubPitch sp = new SubPitch();
+            if (map.containsKey("pitchId")) sp.setPitchId(String.valueOf(map.get("pitchId")));
+            if (map.containsKey("complexId")) sp.setComplexId(String.valueOf(map.get("complexId")));
+            if (map.containsKey("name")) sp.setName(String.valueOf(map.get("name")));
+            if (map.containsKey("type")) sp.setType(String.valueOf(map.get("type")));
+            if (map.containsKey("specs")) sp.setSpecs(String.valueOf(map.get("specs")));
+            if (map.containsKey("pricePerHour")) {
+                Object p = map.get("pricePerHour");
+                if (p instanceof Number) {
+                    sp.setPricePerHour(((Number) p).longValue());
+                } else if (p != null) {
+                    sp.setPricePerHour(Long.parseLong(p.toString()));
+                }
+            }
+            if (map.containsKey("status")) sp.setStatus(String.valueOf(map.get("status")));
+            return sp;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

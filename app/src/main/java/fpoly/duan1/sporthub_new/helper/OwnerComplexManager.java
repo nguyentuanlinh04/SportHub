@@ -37,11 +37,11 @@ public class OwnerComplexManager {
                 105.7981,
                 "21.0458° B, 105.7981° Đ"
         );
-        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_5a", "Sân 5-A", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
-        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_5b", "Sân 5-B", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
-        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_71", "Sân 7-1 (ghép)", "Sân 7", "33 × 52 m · Ghép từ 5-A và 5-B", "380.000đ/giờ", false, ""));
-        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_72", "Sân 7-2", "Sân 7", "30 × 50 m · Monofilament 5,5 cm", "380.000đ/giờ", true, "Bảo dưỡng hạt cao su định kỳ, căng lưới"));
-        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_11", "Sân 11", "Sân 11", "68 × 105 m · Cỏ tự nhiên Zeon Zoysia", "1.200.000đ/giờ", false, ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_5a", "tl", "Sân 5-A", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", 220000, "ACTIVE", ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_5b", "tl", "Sân 5-B", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", 220000, "ACTIVE", ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_71", "tl", "Sân 7-1 (ghép)", "Sân 7", "33 × 52 m · Ghép từ 5-A và 5-B", 380000, "ACTIVE", ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_72", "tl", "Sân 7-2", "Sân 7", "30 × 50 m · Monofilament 5,5 cm", 380000, "MAINTENANCE", "Bảo dưỡng hạt cao su định kỳ, căng lưới"));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_11", "tl", "Sân 11", "Sân 11", "68 × 105 m · Cỏ tự nhiên Zeon Zoysia", 1200000, "ACTIVE", ""));
         complexList.add(thangLong);
 
         OwnerComplex maiDich = new OwnerComplex(
@@ -58,10 +58,10 @@ public class OwnerComplexManager {
                 105.7825,
                 "21.0375° B, 105.7825° Đ"
         );
-        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_5a", "Sân 5-A", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
-        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_5b", "Sân 5-B", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
-        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_71", "Sân 7-1 (ghép)", "Sân 7", "33 × 52 m · Ghép từ 5-A và 5-B", "380.000đ/giờ", false, ""));
-        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_72", "Sân 7-2", "Sân 7", "30 × 50 m · Monofilament 5,5 cm", "380.000đ/giờ", true, "Bảo dưỡng hạt cao su định kỳ, căng lưới"));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_5a", "md", "Sân 5-A", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", 220000, "ACTIVE", ""));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_5b", "md", "Sân 5-B", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", 220000, "ACTIVE", ""));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_71", "md", "Sân 7-1 (ghép)", "Sân 7", "33 × 52 m · Ghép từ 5-A và 5-B", 380000, "ACTIVE", ""));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_72", "md", "Sân 7-2", "Sân 7", "30 × 50 m · Monofilament 5,5 cm", 380000, "MAINTENANCE", "Bảo dưỡng hạt cao su định kỳ, căng lưới"));
         complexList.add(maiDich);
 
         complexList.add(new OwnerComplex(

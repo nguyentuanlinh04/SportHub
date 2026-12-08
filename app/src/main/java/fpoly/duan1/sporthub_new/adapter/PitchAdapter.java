@@ -49,6 +49,19 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
     public void onBindViewHolder(@NonNull PitchViewHolder holder, int position) {
         PitchComplex pitch = pitchList.get(position);
 
+        if (holder.imgPitchAvatar != null) {
+            if (pitch.getAvatarUri() != null && !pitch.getAvatarUri().isEmpty()) {
+                fpoly.duan1.sporthub_new.helper.OwnerImageHelper.loadUriIntoImageView(
+                        holder.imgPitchAvatar,
+                        pitch.getAvatarUri(),
+                        R.drawable.bg_pitch_field,
+                        android.widget.ImageView.ScaleType.CENTER_CROP
+                );
+            } else {
+                holder.imgPitchAvatar.setImageResource(R.drawable.bg_pitch_field);
+            }
+        }
+
         holder.tvPitchName.setText(pitch.getName());
         holder.tvDistanceAddress.setText(pitch.getDistanceAndAddress());
         holder.tvRating.setText(String.format("%s (%d đánh giá)", pitch.getRating(), pitch.getReviewCount()));
@@ -125,6 +138,7 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
     }
 
     public static class PitchViewHolder extends RecyclerView.ViewHolder {
+        android.widget.ImageView imgPitchAvatar;
         TextView tvStatusBadge;
         TextView tvPitchName;
         TextView tvDistanceAddress;
@@ -135,6 +149,7 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
 
         public PitchViewHolder(@NonNull View itemView) {
             super(itemView);
+            imgPitchAvatar = itemView.findViewById(R.id.imgPitchAvatar);
             tvStatusBadge = itemView.findViewById(R.id.tvStatusBadge);
             tvPitchName = itemView.findViewById(R.id.tvPitchName);
             tvDistanceAddress = itemView.findViewById(R.id.tvDistanceAddress);

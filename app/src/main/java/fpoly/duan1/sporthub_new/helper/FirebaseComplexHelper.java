@@ -111,6 +111,19 @@ public class FirebaseComplexHelper {
             String ownerPhone = child.child("ownerPhone").getValue(String.class);
             c.setOwnerPhone(ownerPhone != null ? ownerPhone : "0888888888");
 
+            String avatarUri = child.child("avatarUri").getValue(String.class);
+            c.setAvatarUri(avatarUri);
+
+            DataSnapshot photoSnap = child.child("facilityPhotoUris");
+            if (photoSnap.exists()) {
+                List<String> photos = new ArrayList<>();
+                for (DataSnapshot pChild : photoSnap.getChildren()) {
+                    String pStr = pChild.getValue(String.class);
+                    if (pStr != null && !pStr.isEmpty()) photos.add(pStr);
+                }
+                c.setFacilityPhotoUris(photos);
+            }
+
             DataSnapshot subSnap = child.child("subPitches");
             if (subSnap.exists()) {
                 List<SubPitch> subList = new ArrayList<>();
@@ -396,7 +409,9 @@ public class FirebaseComplexHelper {
                                     priceText,
                                     hasSubPitches ? ("Còn trống (" + subPitches.size() + " sân)") : "0 sân con",
                                     hasSubPitches,
-                                    subPitchInfoText
+                                    subPitchInfoText,
+                                    c.getAvatarUri(),
+                                    c.getFacilityPhotoUris()
                             );
                             pitchComplexes.add(pc);
                         }

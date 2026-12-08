@@ -1,28 +1,17 @@
-# Walkthrough - Tự Động Chuyển Trạng Thái Trận "Đang Đá" / "Hoàn Thành" & Quét QR Trễ 1s
+# Walkthrough - Hiển Thị Cập Nhật Tức Thời Khi Thêm/Sửa Sân Con Luồng Chủ Sân
 
-Đã hoàn thành thiết lập luồng quét mã QR Check-in với khoảng dừng 1 giây phản hồi, nạp động 100% dữ liệu vé thực từ Firebase và cập nhật trạng thái trận đấu tự động giữa **"Đang đá"** và **"Hoàn thành"**.
+Đã hoàn thành việc khắc phục vấn đề làm mới danh sách sân con. Khi Chủ sân thêm hoặc chỉnh sửa thông tin sân con, danh sách sân con sẽ hiển thị ngay lập tức trên màn hình mà không cần phải reload hay thoát ra vào lại trang.
 
 ---
 
 ## Các Thay Đổi Chi Tiết
 
-### 1. Quét QR Check-In & Delay 1 Giây (`CheckInScannerActivity.java`)
-- **[CheckInScannerActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/CheckInScannerActivity.java)**:
-  - Khi quét mã QR thành công, ứng dụng tự động cập nhật trạng thái vé trên Firebase thành **`statusText = "Đang đá"`**.
-  - Hiển thị thông báo phản hồi "Quét mã QR thành công: [mã_vé]\nĐang nạp chi tiết vé..." và tạm dừng 1 giây (1000ms Handler) trước khi chuyển sang màn hình `OrderDetailsActivity`.
-
-### 2. Cập Nhật Hàm Trạng Thái Đơn Trên Firebase (`FirebaseBookingHelper.java`)
-- **[FirebaseBookingHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseBookingHelper.java)**:
-  - Thêm phương thức `updateBookingStatus(bookingId, statusText, statusCode, remainingFee, listener)` cho phép cập nhật đồng thời trạng thái đơn và số tiền còn thu lên Firebase Realtime Database & Firestore.
-
-### 3. Nạp Dữ Liệu Chi Tiết & Chuyển Trạng Thái Trận (`OrderDetailsActivity.java`)
-- **[OrderDetailsActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/OrderDetailsActivity.java)**:
-  - Nạp 100% dữ liệu thực tế từ node `bookings/[mã_vé]` trên Firebase: Mã đơn, Tên khách hàng, Sân con, Khung giờ, Ngày đá, Tiền sân, Dịch vụ đi kèm, Số tiền cọc đã nhận, Số tiền còn phải thu.
-  - Ngay sau khi quét QR check-in: Giao diện tự động highlight xanh lá ô **"Đang đá"** và badge trạng thái **"Đang đá"**.
-  - Khi Nhân viên bấm nút **"Xác nhận đã thu"**:
-    - Cập nhật số tiền còn thu về `0đ`.
-    - Cập nhật lên Firebase trạng thái thành **`"Hoàn thành"`** (`statusCode = 1`).
-    - Giao diện tự động chuyển highlight sang ô **"Hoàn thành"** và ô **"Đã thu"**.
+### [OwnerComplexDetailActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/OwnerComplexDetailActivity.java)
+- **Thêm sân con mới (`showAddSubPitchDialog`)**:
+  - Khi lưu sân thành công lên Firebase (`onSuccess`), ứng dụng bổ sung trực tiếp sân mới vào đối tượng `currentComplex.addSubPitch(subPitch)` và gọi lệnh tái nạp danh sách `loadLiveOwnerSubPitches(currentComplexId)`.
+  - Hộp thoại đóng lại và thẻ sân con mới xuất hiện tức thời trên giao diện.
+- **Chỉnh sửa sân con (`showEditSubPitchDialog`)**:
+  - Đồng bộ cập nhật trạng thái sân lên Firebase qua `saveSubPitch` và làm mới giao diện ngay lập tức (`loadLiveOwnerSubPitches`).
 
 ---
 

@@ -50,6 +50,7 @@ public class PitchDetailActivity extends AppCompatActivity {
         initViews();
         extractIntentData();
         loadLiveCustomerSubPitches();
+        loadLiveComplexImages();
         setupListeners();
     }
 
@@ -167,6 +168,66 @@ public class PitchDetailActivity extends AppCompatActivity {
                     tvEmpty.setTextColor(getResources().getColor(R.color.text_sub));
                     tvEmpty.setPadding(0, 16, 0, 16);
                     containerSubPitchesCustomer.addView(tvEmpty);
+                }
+            }
+        });
+    }
+
+    private void loadLiveComplexImages() {
+        android.widget.ImageView imgHeroBannerPitch = findViewById(R.id.imgHeroBannerPitch);
+        android.widget.LinearLayout layoutFacilityPhotosSection = findViewById(R.id.layoutFacilityPhotosCustomerSection);
+        android.widget.LinearLayout containerFacilityPhotos = findViewById(R.id.containerFacilityPhotosCustomer);
+
+        FirebaseComplexHelper.getLiveOwnerComplexes("all", complexes -> {
+            if (isFinishing() || isDestroyed()) return;
+            fpoly.duan1.sporthub_new.model.OwnerComplex matched = null;
+            if (complexes != null) {
+                for (fpoly.duan1.sporthub_new.model.OwnerComplex c : complexes) {
+                    if ((complexId != null && c.getId() != null && c.getId().equalsIgnoreCase(complexId)) ||
+                        (pitchName != null && c.getName() != null && c.getName().equalsIgnoreCase(pitchName)) ||
+                        (pitchName != null && c.getName() != null && c.getName().toLowerCase().contains(pitchName.toLowerCase()))) {
+                        matched = c;
+                        break;
+                    }
+                }
+            }
+
+            if (matched != null) {
+                // 1. Nạp ảnh đại diện lên Banner trên cùng
+                if (matched.getAvatarUri() != null && !matched.getAvatarUri().isEmpty() && imgHeroBannerPitch != null) {
+                    fpoly.duan1.sporthub_new.helper.OwnerImageHelper.loadUriIntoImageView(
+                            imgHeroBannerPitch,
+                            matched.getAvatarUri(),
+                            R.drawable.bg_pitch_field_hero,
+                            android.widget.ImageView.ScaleType.CENTER_CROP
+                    );
+                }
+
+                // 2. Nạp danh sách ảnh cơ sở chi tiết
+                List<String> photos = matched.getFacilityPhotoUris();
+                if (photos != null && !photos.isEmpty() && layoutFacilityPhotosSection != null && containerFacilityPhotos != null) {
+                    layoutFacilityPhotosSection.setVisibility(View.VISIBLE);
+                    containerFacilityPhotos.removeAllViews();
+                    if (tvPhotoCount != null) {
+                        tvPhotoCount.setText("1 / " + photos.size() + " ảnh");
+                    }
+
+                    for (String photoUriStr : photos) {
+                        View card = getLayoutInflater().inflate(R.layout.item_facility_photo_thumbnail, containerFacilityPhotos, false);
+                        android.widget.ImageView imgThumb = card.findViewById(R.id.imgFacilityThumb);
+                        View btnRemove = card.findViewById(R.id.btnRemoveFacilityThumb);
+                        if (btnRemove != null) btnRemove.setVisibility(View.GONE);
+
+                        if (imgThumb != null) {
+                            fpoly.duan1.sporthub_new.helper.OwnerImageHelper.loadUriIntoImageView(
+                                    imgThumb,
+                                    photoUriStr,
+                                    R.drawable.bg_pitch_field_hero,
+                                    android.widget.ImageView.ScaleType.CENTER_CROP
+                            );
+                        }
+                        containerFacilityPhotos.addView(card);
+                    }
                 }
             }
         });

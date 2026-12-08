@@ -675,7 +675,7 @@ if (facilityPhotoUris != null) {
 
 if (editingComplex != null) {
     editingComplex.setName(name);
-    editingComplex.setPhone(phone);
+    editingComplex.setHotline(phone);
     editingComplex.setAddress(fullAddress.toString());
     editingComplex.setHours(hoursStr);
     editingComplex.setStatus(status);

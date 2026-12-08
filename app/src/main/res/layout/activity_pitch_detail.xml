@@ -29,6 +29,14 @@
                 android:layout_height="230dp"
                 android:background="@drawable/bg_pitch_field_hero">
 
+                <ImageView
+                    android:id="@+id/imgHeroBannerPitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="@null"
+                    android:src="@drawable/bg_pitch_field_hero" />
+
                 <!-- Top Floating Action Buttons (Back & Favorite) -->
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -332,6 +340,37 @@
                             tools:text="Đèn LED" />
                     </LinearLayout>
 
+                </LinearLayout>
+
+                <!-- Section: Hình ảnh cơ sở -->
+                <LinearLayout
+                    android:id="@+id/layoutFacilityPhotosCustomerSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="Hình ảnh cơ sở"
+                        android:textColor="@color/text_title"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/containerFacilityPhotosCustomer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
                 </LinearLayout>
 
                 <!-- Section: Các sân trong cụm -->

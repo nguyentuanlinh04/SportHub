@@ -3,11 +3,10 @@ package fpoly.duan1.sporthub_new.model;
 import java.io.Serializable;
 
 public class SubPitch implements Serializable {
-public class SubPitch {
     private String pitchId;
     private String complexId;
     private String name;
-    private String type; // Ví dụ: "Sân 5", "Sân 7", "Sân 11"
+    private String type; // "Sân 5", "Sân 7", "Sân 11"
     private String specs;
     private long pricePerHour;
     private String status; // "ACTIVE" hoặc "MAINTENANCE"
@@ -18,6 +17,9 @@ public class SubPitch {
         this.maintenanceReason = "";
     }
 
+    public SubPitch(String pitchId, String complexId, String name, String type, String specs, long pricePerHour, String status) {
+        this(pitchId, complexId, name, type, specs, pricePerHour, status, "");
+    }
 
     public SubPitch(String pitchId, String complexId, String name, String type, String specs, long pricePerHour, String status, String maintenanceReason) {
         this.pitchId = pitchId;
@@ -62,28 +64,44 @@ public class SubPitch {
         this.type = type;
     }
 
+    public String getSpecs() {
+        return specs;
+    }
+
+    public void setSpecs(String specs) {
+        this.specs = specs;
+    }
+
     public String getSpec() {
-        return spec;
+        return specs;
     }
 
     public void setSpec(String spec) {
-        this.spec = spec;
+        this.specs = spec;
     }
 
-    public String getPricePerHour() {
+    public long getPricePerHour() {
         return pricePerHour;
     }
 
-    public void setPricePerHour(String pricePerHour) {
+    public void setPricePerHour(long pricePerHour) {
         this.pricePerHour = pricePerHour;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public boolean isMaintenance() {
-        return maintenance;
+        return "MAINTENANCE".equalsIgnoreCase(status);
     }
 
     public void setMaintenance(boolean maintenance) {
-        this.maintenance = maintenance;
+        this.status = maintenance ? "MAINTENANCE" : "ACTIVE";
     }
 
     public String getMaintenanceReason() {
@@ -92,16 +110,5 @@ public class SubPitch {
 
     public void setMaintenanceReason(String maintenanceReason) {
         this.maintenanceReason = maintenanceReason != null ? maintenanceReason : "";
-    public String getSpecs() {
-        return specs;
-    }
-
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 }

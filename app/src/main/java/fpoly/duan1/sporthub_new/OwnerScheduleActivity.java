@@ -350,15 +350,14 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     private final java.util.Calendar scheduleCalendar = java.util.Calendar.getInstance();
 
     private void updateDateHeader() {
-        TextView tvDate = findViewById(R.id.tvScheduleDateHeader);
+        TextView tvDate = findViewById(R.id.tvScheduleHeaderDate);
         if (tvDate != null) {
             java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.forLanguageTag("vi-VN"));
-            String formatted = sdf.format(scheduleCalendar.getTime());
+            String formatted = sdf.format(currentScheduleCalendar.getTime());
             if (!formatted.isEmpty()) {
                 formatted = formatted.substring(0, 1).toUpperCase() + formatted.substring(1);
             }
             tvDate.setText(formatted);
-            tvDate.setOnClickListener(v -> showScheduleDatePicker());
         }
     }
 
@@ -698,7 +697,6 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                                     }
                                 });
 
-                                SlotData availableData = new SlotData("AVAILABLE", "", "+", "", "", "");
                                 renderSlot(slot, availableData, pitch, time);
 
                                 if (parentDialog != null && parentDialog.isShowing()) {
@@ -827,23 +825,6 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 return;
             }
 
-            String selectedDateLabel = formatVietnameseDate(selectedBookingCal);
-            String selectedDateKey = formatDateKey(selectedBookingCal);
-            String slotType = "Cố định".equals(bookingType[0]) ? "BOOKED_FIXED" : "BOOKED_SINGLE";
-            SlotData newSlot = new SlotData(slotType, team, bookingType[0], pitch, phone, fee, selectedDateLabel);
-
-            String key = normalizeComplexKey(currentComplexName);
-            Map<Integer, SlotData> map = getOrCreateScheduleMap(key, selectedDateKey);
-
-            int rowIdx = findRowIndexForTime(time);
-            int colIdx = findColIndexForPitch(pitch);
-            if ("Sân 11 (Toàn sân)".equals(pitch) && rowIdx >= 0) {
-                for (int c = 0; c < 4; c++) {
-                    int id = gridSlotIds[rowIdx][c];
-                    SlotData existing = map.get(id);
-                    if (existing == null || !"MAINTENANCE".equals(existing.type)) {
-                        map.put(id, newSlot);
-                    }
             String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
             if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
                 complexKey = "all";
@@ -899,17 +880,9 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 if (map != null) {
                     map.put(targetSlot.getId(), newSlot);
                 }
-            } else if (rowIdx >= 0 && colIdx >= 0) {
-                map.put(gridSlotIds[rowIdx][colIdx], newSlot);
-            } else if (targetSlot != null) {
-                map.put(targetSlot.getId(), newSlot);
             }
 
-            currentScheduleCalendar.setTimeInMillis(selectedBookingCal.getTimeInMillis());
-            updateScheduleDateHeader();
-            loadScheduleForComplex(currentComplexName);
-
-            Toast.makeText(this, "Đã tạo lịch sân thành công cho \"" + team + "\" (" + pitch + " · " + selectedDateLabel + " · " + time + ")!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Đã tạo lịch sân thành công cho \"" + team + "\" (" + pitch + " · " + time + ")!", Toast.LENGTH_LONG).show();
             dialog.dismiss();
         });
 

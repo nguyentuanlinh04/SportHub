@@ -410,7 +410,7 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
     private void bindComplexData(String complexName) {
         String targetName = (complexName == null || complexName.isEmpty()) ? "Cụm Sân Thăng Long" : complexName;
 
-        OwnerComplex found = OwnerComplexManager.getInstance().getComplexByName(name);
+        OwnerComplex found = OwnerComplexManager.getInstance().getComplexByName(targetName);
         if (found != null) {
             currentComplexId = found.getId();
             currentComplexName = found.getName();
@@ -431,7 +431,7 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
         }
 
         currentComplexId = null;
-        if (name.contains("Tất cả") || name.contains("Toàn hệ thống")) {
+        if (targetName.contains("Tất cả") || targetName.contains("Toàn hệ thống")) {
             currentComplexName = "Tất cả các sân";
             int total = OwnerComplexManager.getInstance().getTotalCount();
             int pitches = OwnerComplexManager.getInstance().getTotalSubPitches();
@@ -451,9 +451,9 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             }
             renderSubPitches(allPitches);
         } else {
-            currentComplexName = name;
-            if (tvComplexDetailTitle != null) tvComplexDetailTitle.setText(name);
-            if (tvComplexDetailSub != null) tvComplexDetailSub.setText(name + " · 0 sân ▾");
+            currentComplexName = targetName;
+            if (tvComplexDetailTitle != null) tvComplexDetailTitle.setText(targetName);
+            if (tvComplexDetailSub != null) tvComplexDetailSub.setText(targetName + " · 0 sân ▾");
             if (tvComplexDetailAddress != null) tvComplexDetailAddress.setText("Hà Nội, Việt Nam");
             if (tvComplexDetailHours != null) tvComplexDetailHours.setText("Khung giờ mở cửa · 06:00 - 23:00");
             if (tvComplexDetailCoordinates != null) tvComplexDetailCoordinates.setText("21.0285° B, 105.8542° Đ");
@@ -667,7 +667,7 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             tvTag.setText(pitch.getType());
             tvTitle.setText(pitch.getName());
             tvSpec.setText(pitch.getSpec());
-            tvPrice.setText(pitch.getPricePerHour());
+            tvPrice.setText(String.format(Locale.GERMANY, "%,dđ/giờ", pitch.getPricePerHour()));
 
             applySubPitchCardState(cardRoot, tvStatus, tvReason, btnToggle, pitch);
 
@@ -735,6 +735,9 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
                 btnChange.setTextColor(ContextCompat.getColor(this, R.color.owner_btn_manage_text));
             }
         }
+    }
+
+    private void selectComplexByName(String targetName) {
         currentComplexName = targetName;
         if (tvComplexDetailTitle != null) tvComplexDetailTitle.setText(targetName);
 
@@ -769,7 +772,7 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
     }
 
     private void loadLiveOwnerSubPitches(String complexId) {
-        LinearLayout containerList = findViewById(R.id.containerSubPitchesOwnerList);
+        LinearLayout containerList = findViewById(R.id.layoutSubPitchCardsContainer);
         FirebaseComplexHelper.getLiveSubPitches(complexId, subPitches -> {
             if (isFinishing() || isDestroyed()) return;
             if (containerList != null) {
@@ -1171,7 +1174,7 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
         String initialPitchName = pitch != null ? pitch.getName() : "Bảng giá chung";
         String initialPitchType = pitch != null ? pitch.getType() : "Sân 5";
         String initialSpec = pitch != null ? pitch.getSpec() : "Áp dụng cho toàn bộ các khung giờ";
-        String initialBasePrice = pitch != null ? pitch.getPricePerHour() : "220.000đ/giờ";
+        String initialBasePrice = pitch != null ? String.format(Locale.GERMANY, "%,dđ/giờ", pitch.getPricePerHour()) : "220.000đ/giờ";
         String initialStatus = (pitch != null && pitch.isMaintenance()) ? "Bảo trì" : "Hoạt động";
 
         Dialog dialog = new Dialog(this);
@@ -1307,7 +1310,11 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             if (pitch != null) {
                 pitch.setName(newName);
                 if (!newSpec.isEmpty()) pitch.setSpec(newSpec);
-                pitch.setPricePerHour(formattedBasePrice);
+                long priceVal = 220000;
+                try {
+                    priceVal = Long.parseLong(formattedBasePrice.replaceAll("[^0-9]", ""));
+                } catch (Exception ignored) {}
+                pitch.setPricePerHour(priceVal);
                 pitch.setType(currentType[0]);
                 pitch.setMaintenance(!isActive);
                 if (isActive) {
@@ -1325,6 +1332,8 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
 
             if (pitch != null) {
                 applySubPitchCardState(cardRoot, tvTargetStatus, tvTargetReason, btnTargetChange, pitch);
+                FirebaseComplexHelper.saveSubPitch(currentComplexId, pitch, null);
+                loadLiveOwnerSubPitches(currentComplexId);
             }
 
             Toast.makeText(this, "Đã cập nhật " + newName + " và đồng bộ bảng giá thành công!", Toast.LENGTH_SHORT).show();
@@ -1356,39 +1365,42 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
         dialog.setContentView(dialogView);
 
         TextView tvSubtitle = dialogView.findViewById(R.id.tvAddSubPitchSubtitle);
-        if (tvSubtitle != null) {
+        if (tvSubtitle != null && currentComplex != null) {
             tvSubtitle.setText(currentComplex.getName() + " · Thêm sân con mới");
         }
 
         EditText edtPitchName = dialogView.findViewById(R.id.edtDialogPitchName);
-        EditText edtLength = dialogView.findViewById(R.id.edtDialogPitchLength);
-        EditText edtWidth = dialogView.findViewById(R.id.edtDialogPitchWidth);
-        EditText edtSurface = dialogView.findViewById(R.id.edtDialogPitchSurface);
-        EditText edtPrice = dialogView.findViewById(R.id.edtDialogPitchPrice);
-        MaterialSwitch switchMerged = dialogView.findViewById(R.id.switchDialogPitchMerged);
-        EditText edtPitchLength = dialogView.findViewById(R.id.edtPitchLength);
-        EditText edtPitchWidth = dialogView.findViewById(R.id.edtPitchWidth);
-        EditText edtPitchSurface = dialogView.findViewById(R.id.edtPitchSurface);
+        EditText edtPitchLength = dialogView.findViewById(R.id.edtDialogPitchLength);
+        EditText edtPitchWidth = dialogView.findViewById(R.id.edtDialogPitchWidth);
+        EditText edtPitchSurface = dialogView.findViewById(R.id.edtDialogPitchSurface);
         EditText edtDialogPitchPrice = dialogView.findViewById(R.id.edtDialogPitchPrice);
 
-        TextView chip5 = dialogView.findViewById(R.id.chipPitch5);
-        TextView chip7 = dialogView.findViewById(R.id.chipPitch7);
-        TextView chip11 = dialogView.findViewById(R.id.chipPitch11);
+        TextView chip5 = dialogView.findViewById(R.id.chipAddPitch5);
+        TextView chip7 = dialogView.findViewById(R.id.chipAddPitch7);
+        TextView chip11 = dialogView.findViewById(R.id.chipAddPitch11);
 
         final String[] selectedType = {"Sân 5"};
 
+        EditText finalEdtPrice = edtDialogPitchPrice;
+        EditText finalEdtLength = edtPitchLength;
+        EditText finalEdtWidth = edtPitchWidth;
+
         View.OnClickListener chipListener = v -> {
-            chip5.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
-            chip5.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
-            chip5.setTypeface(null, Typeface.NORMAL);
-
-            chip7.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
-            chip7.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
-            chip7.setTypeface(null, Typeface.NORMAL);
-
-            chip11.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
-            chip11.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
-            chip11.setTypeface(null, Typeface.NORMAL);
+            if (chip5 != null) {
+                chip5.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
+                chip5.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
+                chip5.setTypeface(null, Typeface.NORMAL);
+            }
+            if (chip7 != null) {
+                chip7.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
+                chip7.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
+                chip7.setTypeface(null, Typeface.NORMAL);
+            }
+            if (chip11 != null) {
+                chip11.setBackgroundResource(R.drawable.bg_owner_chip_unselected);
+                chip11.setTextColor(ContextCompat.getColor(this, R.color.owner_chip_unselected_text));
+                chip11.setTypeface(null, Typeface.NORMAL);
+            }
 
             TextView clicked = (TextView) v;
             clicked.setBackgroundResource(R.drawable.bg_owner_chip_selected);
@@ -1398,24 +1410,23 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             selectedType[0] = clicked.getText().toString();
 
             if ("Sân 7".equalsIgnoreCase(selectedType[0])) {
-                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("320000");
-                if (edtPitchLength != null) edtPitchLength.setText("60");
-                if (edtPitchWidth != null) edtPitchWidth.setText("30");
+                if (finalEdtPrice != null) finalEdtPrice.setText("320000");
+                if (finalEdtLength != null) finalEdtLength.setText("60");
+                if (finalEdtWidth != null) finalEdtWidth.setText("30");
             } else if ("Sân 11".equalsIgnoreCase(selectedType[0])) {
-                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("700000");
-                if (edtPitchLength != null) edtPitchLength.setText("100");
-                if (edtPitchWidth != null) edtPitchWidth.setText("68");
+                if (finalEdtPrice != null) finalEdtPrice.setText("700000");
+                if (finalEdtLength != null) finalEdtLength.setText("100");
+                if (finalEdtWidth != null) finalEdtWidth.setText("68");
             } else {
-                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("250000");
-                if (edtPitchLength != null) edtPitchLength.setText("40");
-                if (edtPitchWidth != null) edtPitchWidth.setText("20");
+                if (finalEdtPrice != null) finalEdtPrice.setText("250000");
+                if (finalEdtLength != null) finalEdtLength.setText("40");
+                if (finalEdtWidth != null) finalEdtWidth.setText("20");
             }
         };
 
-        // Mặc định ban đầu chọn Sân 5
-        if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("250000");
-        if (edtPitchLength != null) edtPitchLength.setText("40");
-        if (edtPitchWidth != null) edtPitchWidth.setText("20");
+        if (finalEdtPrice != null) finalEdtPrice.setText("250000");
+        if (finalEdtLength != null) finalEdtLength.setText("40");
+        if (finalEdtWidth != null) finalEdtWidth.setText("20");
 
         if (chip5 != null) chip5.setOnClickListener(chipListener);
         if (chip7 != null) chip7.setOnClickListener(chipListener);
@@ -1425,96 +1436,61 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
         Button btnCancelPitch = dialogView.findViewById(R.id.btnDialogCancelPitch);
         View btnCancelIcon = dialogView.findViewById(R.id.btnDialogCancelPitchIcon);
 
-        final String[] selectedType = {"Sân 5"};
-        int unselectedColor = ContextCompat.getColor(this, R.color.owner_chip_unselected_text);
+        EditText finalEdtPitchLength = edtPitchLength;
+        EditText finalEdtPitchWidth = edtPitchWidth;
+        EditText finalEdtPitchSurface = edtPitchSurface;
+        EditText finalEdtPitchPrice1 = edtDialogPitchPrice;
 
-        Runnable updateTypeChips = () -> {
-            if (chip5 != null) {
-                boolean s5 = "Sân 5".equals(selectedType[0]);
-                chip5.setBackgroundResource(s5 ? R.drawable.bg_owner_chip_selected : R.drawable.bg_owner_chip_unselected);
-                chip5.setTextColor(s5 ? Color.WHITE : unselectedColor);
-                chip5.setTypeface(null, s5 ? Typeface.BOLD : Typeface.NORMAL);
-            }
-            if (chip7 != null) {
-                boolean s7 = "Sân 7".equals(selectedType[0]);
-                chip7.setBackgroundResource(s7 ? R.drawable.bg_owner_chip_selected : R.drawable.bg_owner_chip_unselected);
-                chip7.setTextColor(s7 ? Color.WHITE : unselectedColor);
-                chip7.setTypeface(null, s7 ? Typeface.BOLD : Typeface.NORMAL);
-            }
-            if (chip11 != null) {
-                boolean s11 = "Sân 11".equals(selectedType[0]);
-                chip11.setBackgroundResource(s11 ? R.drawable.bg_owner_chip_selected : R.drawable.bg_owner_chip_unselected);
-                chip11.setTextColor(s11 ? Color.WHITE : unselectedColor);
-                chip11.setTypeface(null, s11 ? Typeface.BOLD : Typeface.NORMAL);
-            }
-        };
-
-        if (chip5 != null) chip5.setOnClickListener(v -> {
-            selectedType[0] = "Sân 5";
-            if (edtLength != null) edtLength.setText("40");
-            if (edtWidth != null) edtWidth.setText("20");
-            if (edtPrice != null) edtPrice.setText("250000");
-            updateTypeChips.run();
-        });
-        if (chip7 != null) chip7.setOnClickListener(v -> {
-            selectedType[0] = "Sân 7";
-            if (edtLength != null) edtLength.setText("50");
-            if (edtWidth != null) edtWidth.setText("30");
-            if (edtPrice != null) edtPrice.setText("380000");
-            updateTypeChips.run();
-        });
-        if (chip11 != null) chip11.setOnClickListener(v -> {
-            selectedType[0] = "Sân 11";
-            if (edtLength != null) edtLength.setText("105");
-            if (edtWidth != null) edtWidth.setText("68");
-            if (edtPrice != null) edtPrice.setText("1200000");
-            updateTypeChips.run();
-        });
-
-        btnSavePitch.setOnClickListener(v -> {
-            String name = edtPitchName.getText().toString().trim();
-            if (name.isEmpty()) {
-                edtPitchName.setError("Vui lòng nhập tên sân con");
-                return;
-            }
-
-            String lengthStr = edtPitchLength != null ? edtPitchLength.getText().toString().trim() : "40";
-            String widthStr = edtPitchWidth != null ? edtPitchWidth.getText().toString().trim() : "20";
-            String surfaceStr = edtPitchSurface != null ? edtPitchSurface.getText().toString().trim() : "Cỏ nhân tạo";
-            String priceStr = edtDialogPitchPrice != null ? edtDialogPitchPrice.getText().toString().trim() : "250000";
-
-            long price = 250000;
-            try {
-                price = Long.parseLong(priceStr.replace(".", "").replace(",", ""));
-            } catch (Exception ignored) {}
-
-            String specs = widthStr + " × " + lengthStr + " m · " + surfaceStr;
-
-            SubPitch subPitch = new SubPitch(
-                    "sp_" + System.currentTimeMillis(),
-                    currentComplexId,
-                    name,
-                    selectedType[0],
-                    specs,
-                    price,
-                    "ACTIVE"
-            );
-
-            FirebaseComplexHelper.saveSubPitch(currentComplexId, subPitch, new FirebaseComplexHelper.OnActionListener() {
-                @Override
-                public void onSuccess(String message) {
-                    Toast.makeText(OwnerComplexDetailActivity.this, "Đã thêm sân con \"" + name + "\" thành công lên Firebase!", Toast.LENGTH_SHORT).show();
-                    dialog.dismiss();
+        if (btnSavePitch != null) {
+            btnSavePitch.setOnClickListener(v -> {
+                String name = edtPitchName != null ? edtPitchName.getText().toString().trim() : "";
+                if (name.isEmpty()) {
+                    if (edtPitchName != null) edtPitchName.setError("Vui lòng nhập tên sân con");
+                    return;
                 }
 
-                @Override
-                public void onError(String error) {
-                    Toast.makeText(OwnerComplexDetailActivity.this, "Lỗi: " + error, Toast.LENGTH_SHORT).show();
-                }
+                String lengthStr = finalEdtPitchLength != null ? finalEdtPitchLength.getText().toString().trim() : "40";
+                String widthStr = finalEdtPitchWidth != null ? finalEdtPitchWidth.getText().toString().trim() : "20";
+                String surfaceStr = finalEdtPitchSurface != null ? finalEdtPitchSurface.getText().toString().trim() : "Cỏ nhân tạo";
+                String priceStr = finalEdtPitchPrice1 != null ? finalEdtPitchPrice1.getText().toString().trim() : "250000";
+
+                long price = 250000;
+                try {
+                    price = Long.parseLong(priceStr.replace(".", "").replace(",", ""));
+                } catch (Exception ignored) {}
+
+                String specs = widthStr + " × " + lengthStr + " m · " + surfaceStr;
+
+                SubPitch subPitch = new SubPitch(
+                        "sp_" + System.currentTimeMillis(),
+                        currentComplexId,
+                        name,
+                        selectedType[0],
+                        specs,
+                        price,
+                        "ACTIVE"
+                );
+
+                FirebaseComplexHelper.saveSubPitch(currentComplexId, subPitch, new FirebaseComplexHelper.OnActionListener() {
+                    @Override
+                    public void onSuccess(String message) {
+                        Toast.makeText(OwnerComplexDetailActivity.this, "Đã thêm sân con \"" + name + "\" thành công!", Toast.LENGTH_SHORT).show();
+                        if (currentComplex != null) {
+                            currentComplex.addSubPitch(subPitch);
+                        }
+                        loadLiveOwnerSubPitches(currentComplexId);
+                        dialog.dismiss();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        Toast.makeText(OwnerComplexDetailActivity.this, "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    }
+                });
             });
-        });
+        }
 
-        btnCancelPitch.setOnClickListener(v -> dialog.dismiss());
+        if (btnCancelPitch != null) btnCancelPitch.setOnClickListener(v -> dialog.dismiss());
         if (btnCancelIcon != null) btnCancelIcon.setOnClickListener(v -> dialog.dismiss());
 
         if (dialog.getWindow() != null) {

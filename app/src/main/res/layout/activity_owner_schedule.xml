@@ -113,7 +113,7 @@
                         android:textColor="@color/owner_text_sub"
                         android:textSize="11sp" />
 
-                    <TextView
+                    <LinearLayout
                         android:id="@+id/tvScheduleDateHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

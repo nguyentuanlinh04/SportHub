@@ -923,7 +923,26 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             clicked.setTypeface(null, Typeface.BOLD);
 
             selectedType[0] = clicked.getText().toString();
+
+            if ("Sân 7".equalsIgnoreCase(selectedType[0])) {
+                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("320000");
+                if (edtPitchLength != null) edtPitchLength.setText("60");
+                if (edtPitchWidth != null) edtPitchWidth.setText("30");
+            } else if ("Sân 11".equalsIgnoreCase(selectedType[0])) {
+                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("700000");
+                if (edtPitchLength != null) edtPitchLength.setText("100");
+                if (edtPitchWidth != null) edtPitchWidth.setText("68");
+            } else {
+                if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("250000");
+                if (edtPitchLength != null) edtPitchLength.setText("40");
+                if (edtPitchWidth != null) edtPitchWidth.setText("20");
+            }
         };
+
+        // Mặc định ban đầu chọn Sân 5
+        if (edtDialogPitchPrice != null) edtDialogPitchPrice.setText("250000");
+        if (edtPitchLength != null) edtPitchLength.setText("40");
+        if (edtPitchWidth != null) edtPitchWidth.setText("20");
 
         if (chip5 != null) chip5.setOnClickListener(chipListener);
         if (chip7 != null) chip7.setOnClickListener(chipListener);
@@ -942,11 +961,11 @@ public class OwnerComplexDetailActivity extends AppCompatActivity {
             String lengthStr = edtPitchLength != null ? edtPitchLength.getText().toString().trim() : "40";
             String widthStr = edtPitchWidth != null ? edtPitchWidth.getText().toString().trim() : "20";
             String surfaceStr = edtPitchSurface != null ? edtPitchSurface.getText().toString().trim() : "Cỏ nhân tạo";
-            String priceStr = edtDialogPitchPrice != null ? edtDialogPitchPrice.getText().toString().trim() : "220000";
+            String priceStr = edtDialogPitchPrice != null ? edtDialogPitchPrice.getText().toString().trim() : "250000";
 
-            long price = 220000;
+            long price = 250000;
             try {
-                price = Long.parseLong(priceStr);
+                price = Long.parseLong(priceStr.replace(".", "").replace(",", ""));
             } catch (Exception ignored) {}
 
             String specs = widthStr + " × " + lengthStr + " m · " + surfaceStr;

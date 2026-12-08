@@ -132,7 +132,7 @@ public class CreateOrderActivity extends AppCompatActivity {
                 String startTime = timeParts.length > 0 ? timeParts[0].trim() : "20:00";
                 String endTime = timeParts.length > 1 ? timeParts[1].trim() : "21:00";
 
-                String orderCode = StaffDataStore.generateOrderCode();
+                String orderCode = fpoly.duan1.sporthub_new.utils.BookingCodeGenerator.generateVangLaiBookingCode();
                 String sourceText = "walk_in".equals(selectedSource) ? "Tạo thủ công · Khách vãng lai" : "Hotline đặt trước";
 
                 fpoly.duan1.sporthub_new.model.BookingOrder newOrder = new fpoly.duan1.sporthub_new.model.BookingOrder(
@@ -157,6 +157,30 @@ public class CreateOrderActivity extends AppCompatActivity {
                 );
 
                 StaffDataStore.addNewOrder(newOrder);
+
+                fpoly.duan1.sporthub_new.model.BookingItem bk = new fpoly.duan1.sporthub_new.model.BookingItem(
+                        orderCode,
+                        StaffDataStore.getCurrentFacility(),
+                        name,
+                        "Chờ check-in",
+                        date,
+                        timeSlot,
+                        "0đ",
+                        String.format(Locale.GERMANY, "%,dđ", (long) selectedPrice),
+                        0
+                );
+                bk.setComplexId("tl");
+                bk.setSubPitchName(selectedCourt);
+                bk.setPitchName(StaffDataStore.getCurrentFacility());
+                bk.setCustomerPhone(phone);
+                bk.setCustomerName(name);
+                bk.setDateStr(date);
+                bk.setTimeSlotStr(timeSlot);
+                bk.setTotalPrice(String.format(Locale.GERMANY, "%,dđ", (long) selectedPrice));
+                bk.setSource(sourceText);
+
+                fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.createBooking(bk, null);
+
                 Toast.makeText(this, "Tạo đơn đặt sân " + orderCode + " thành công!", Toast.LENGTH_SHORT).show();
 
                 Intent intent = new Intent(CreateOrderActivity.this, OrderSuccessActivity.class);

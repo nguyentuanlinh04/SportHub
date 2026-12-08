@@ -113,6 +113,22 @@ public class IncidentalServicesActivity extends AppCompatActivity {
                 int serviceTotal = (q1 * p1) + (q2 * p2) + (q3 * p3) + (q4 * p4) + (q5 * p5);
                 StaffDataStore.setIncidentalServiceAdded(serviceTotal);
                 StaffDataStore.addIncidentalService();
+
+                String currentCode = getIntent().getStringExtra("EXTRA_ORDER_CODE");
+                if (currentCode != null && !currentCode.isEmpty() && serviceTotal > 0) {
+                    List<String> items = new ArrayList<>();
+                    if (q1 > 0) items.add("Nước suối × " + q1);
+                    if (q2 > 0) items.add("Nước ngọt × " + q2);
+                    if (q3 > 0) items.add("Thuê bóng × " + q3);
+                    if (q4 > 0) items.add("Thuê áo bib × " + q4);
+                    if (q5 > 0) items.add("Trọng tài × " + q5);
+                    String extraDesc = String.join(", ", items);
+
+                    fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.addIncidentalServiceToBooking(
+                            currentCode, extraDesc, serviceTotal, null
+                    );
+                }
+
                 Toast.makeText(this, "Đã cộng dịch vụ phát sinh vào hóa đơn thành công!", Toast.LENGTH_SHORT).show();
                 finish();
             });

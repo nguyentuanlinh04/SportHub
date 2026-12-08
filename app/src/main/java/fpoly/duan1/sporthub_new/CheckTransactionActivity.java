@@ -119,6 +119,12 @@ public class CheckTransactionActivity extends AppCompatActivity {
                     : "Đã cọc 255.000đ";
             tvStatusSubTitle.setText("Giao dịch (" + depositNote + ") của bạn đã được xác nhận.\nVé đặt sân của bạn đã sẵn sàng!");
 
+            fpoly.duan1.sporthub_new.model.User currentUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(CheckTransactionActivity.this);
+            if (currentUser != null && currentUser.getPhoneNumber() != null && !currentUser.getPhoneNumber().isEmpty()) {
+                bookingItem.setCustomerPhone(currentUser.getPhoneNumber());
+                bookingItem.setCustomerName(currentUser.getFullName());
+            }
+
             // Lưu đơn đặt sân chính thức lên Firebase khi thanh toán được xác nhận thành công
             FirebaseBookingHelper.createBooking(bookingItem, null);
 

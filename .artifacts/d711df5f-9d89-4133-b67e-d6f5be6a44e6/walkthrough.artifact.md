@@ -1,21 +1,33 @@
-# Walkthrough - Staff Role Routing for Account 0918234567
+# Walkthrough - Tự Động Chuyển Trạng Thái Trận "Đang Đá" / "Hoàn Thành" & Quét QR Trễ 1s
 
-I have successfully updated the authentication and routing logic so that logging in with the phone number `0918234567` connects directly to the staff flow (`StaffMainActivity`).
-
-## Changes
-
-### Helpers & Activities
-
-#### [FirebaseUserHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseUserHelper.java)
-- Configured automatic role assignment for phone number `0918234567` to be `User.ROLE_NHAN_VIEN` (`"NHAN_VIEN"`).
-
-#### [LoginActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/LoginActivity.java)
-- Added explicit routing for `ROLE_NHAN_VIEN` to launch `StaffMainActivity.class` upon successful login.
+Đã hoàn thành thiết lập luồng quét mã QR Check-in với khoảng dừng 1 giây phản hồi, nạp động 100% dữ liệu vé thực từ Firebase và cập nhật trạng thái trận đấu tự động giữa **"Đang đá"** và **"Hoàn thành"**.
 
 ---
 
-## Verification Results
+## Các Thay Đổi Chi Tiết
 
-### Automated Tests
-- Gradle build (`app:assembleDebug`) completed successfully without errors (`success = true`).
-- Unit tests passed successfully (`1 passed, 0 skipped, 0 failed`).
+### 1. Quét QR Check-In & Delay 1 Giây (`CheckInScannerActivity.java`)
+- **[CheckInScannerActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/CheckInScannerActivity.java)**:
+  - Khi quét mã QR thành công, ứng dụng tự động cập nhật trạng thái vé trên Firebase thành **`statusText = "Đang đá"`**.
+  - Hiển thị thông báo phản hồi "Quét mã QR thành công: [mã_vé]\nĐang nạp chi tiết vé..." và tạm dừng 1 giây (1000ms Handler) trước khi chuyển sang màn hình `OrderDetailsActivity`.
+
+### 2. Cập Nhật Hàm Trạng Thái Đơn Trên Firebase (`FirebaseBookingHelper.java`)
+- **[FirebaseBookingHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseBookingHelper.java)**:
+  - Thêm phương thức `updateBookingStatus(bookingId, statusText, statusCode, remainingFee, listener)` cho phép cập nhật đồng thời trạng thái đơn và số tiền còn thu lên Firebase Realtime Database & Firestore.
+
+### 3. Nạp Dữ Liệu Chi Tiết & Chuyển Trạng Thái Trận (`OrderDetailsActivity.java`)
+- **[OrderDetailsActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/OrderDetailsActivity.java)**:
+  - Nạp 100% dữ liệu thực tế từ node `bookings/[mã_vé]` trên Firebase: Mã đơn, Tên khách hàng, Sân con, Khung giờ, Ngày đá, Tiền sân, Dịch vụ đi kèm, Số tiền cọc đã nhận, Số tiền còn phải thu.
+  - Ngay sau khi quét QR check-in: Giao diện tự động highlight xanh lá ô **"Đang đá"** và badge trạng thái **"Đang đá"**.
+  - Khi Nhân viên bấm nút **"Xác nhận đã thu"**:
+    - Cập nhật số tiền còn thu về `0đ`.
+    - Cập nhật lên Firebase trạng thái thành **`"Hoàn thành"`** (`statusCode = 1`).
+    - Giao diện tự động chuyển highlight sang ô **"Hoàn thành"** và ô **"Đã thu"**.
+
+---
+
+## Kết Quả Kiểm Thử (Verification Results)
+
+### Biên dịch ứng dụng (Automated Build)
+- Lệnh: `gradle_build("app:assembleDebug")`
+- Kết quả: **Build finished successfully** (Biên dịch thành công 100%).

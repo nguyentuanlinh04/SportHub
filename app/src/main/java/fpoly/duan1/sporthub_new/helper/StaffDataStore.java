@@ -46,38 +46,84 @@ public class StaffDataStore {
 
     private static void initDefaultBookings() {
         if (!bookingList.isEmpty()) return;
+    }
 
-        bookingList.add(new BookingOrder(
-                "SH-1108-0127", "Chị Hoa", "0912 111 222", "Sân 5-B",
-                "15:00 – 16:00", "15:00", "16:00", "08/11/2026",
-                250000, 0, 0,
-                "Hoàn thành", "Đã thanh toán", "Chuyển khoản",
-                "Trực tuyến", "", "Cụm sân Thăng Long", false
-        ));
+    public static synchronized void updateFromFirebaseBookings(List<fpoly.duan1.sporthub_new.model.BookingItem> firebaseBookings) {
+        if (firebaseBookings == null) return;
+        bookingList.clear();
 
-        bookingList.add(new BookingOrder(
-                "SH-1108-0141", "Anh Tuấn", "0903 456 789", "Sân 7-1",
-                "17:00 – 18:00", "17:00", "18:00", "08/11/2026",
-                400000, 0, 400000,
-                "Đang đá", "Chưa thanh toán", "Trả sau tiền mặt",
-                "Trực tuyến", "", "Cụm sân Thăng Long", false
-        ));
+        for (fpoly.duan1.sporthub_new.model.BookingItem bk : firebaseBookings) {
+            if (bk.getStatusCode() == 2) continue;
 
-        bookingList.add(new BookingOrder(
-                "SH-1108-0152", "Minh", "0912 345 678", "Sân 5-A",
-                "18:00 – 20:00", "18:00", "20:00", "08/11/2026",
-                850000, 255000, 595000,
-                "Chờ check-in", "Đã cọc 255.000đ · Còn thu 595.000đ", "Tiền mặt",
-                "Trực tuyến", "Thuê thêm 4 nước suối, 1 bóng", "Cụm sân Thăng Long", false
-        ));
+            String orderCode = bk.getId() != null && !bk.getId().isEmpty() ? bk.getId() : "SH-1000";
+            String custName = bk.getCustomerName() != null && !bk.getCustomerName().isEmpty() 
+                    ? bk.getCustomerName() 
+                    : (bk.getSubTitle() != null && !bk.getSubTitle().isEmpty() ? bk.getSubTitle() : "Khách vãng lai");
+            String custPhone = bk.getCustomerPhone() != null && !bk.getCustomerPhone().isEmpty() ? bk.getCustomerPhone() : "0900 000 000";
+            String court = bk.getSubPitchName() != null && !bk.getSubPitchName().isEmpty() ? bk.getSubPitchName() : "Sân con";
 
-        bookingList.add(new BookingOrder(
-                "SH-1108-0160", "FC Mai Dịch", "0988 888 999", "Sân 11",
-                "19:00 – 20:00", "19:00", "20:00", "08/11/2026",
-                600000, 600000, 0,
-                "Sắp tới", "Đã thanh toán", "Chuyển khoản",
-                "Lịch cố định", "Lịch cố định hằng tuần", "Cụm sân Thăng Long", false
-        ));
+            String timeSlot = bk.getTimeSlotStr() != null && !bk.getTimeSlotStr().isEmpty() 
+                    ? bk.getTimeSlotStr() 
+                    : (bk.getTimeText() != null ? bk.getTimeText() : "18:00 – 19:30");
+
+            String[] times = timeSlot.split("–|-");
+            String startTime = times.length > 0 ? times[0].trim() : "18:00";
+            String endTime = times.length > 1 ? times[1].trim() : "19:30";
+
+            String date = bk.getDateStr() != null ? bk.getDateStr() : (bk.getDateText() != null ? bk.getDateText() : "Hôm nay");
+
+            long price = 250000;
+            try {
+                if (bk.getTotalPrice() != null) {
+                    price = Long.parseLong(bk.getTotalPrice().replaceAll("[^0-9]", ""));
+                }
+            } catch (Exception ignored) {}
+
+            String status = "Chờ check-in";
+            if (bk.getStatusCode() == 1) status = "Hoàn thành";
+            else if (bk.getStatusText() != null && !bk.getStatusText().isEmpty()) status = bk.getStatusText();
+
+            String paymentStatus = "Đã thanh toán";
+            if (bk.getDepositText() != null && !bk.getDepositText().isEmpty() && !bk.getDepositText().equals("0đ")) {
+                paymentStatus = "Đã cọc " + bk.getDepositText();
+            }
+
+            String source = bk.getSource() != null ? bk.getSource() : (orderCode.startsWith("VL") ? "Tạo thủ công · Khách vãng lai" : "Trực tuyến");
+            boolean isManual = orderCode.startsWith("VL") || "Tạo thủ công · Khách vãng lai".equals(source);
+
+            BookingOrder order = new BookingOrder(
+                    orderCode,
+                    custName,
+                    custPhone,
+                    court,
+                    timeSlot,
+                    startTime,
+                    endTime,
+                    date,
+                    price,
+                    0,
+                    0,
+                    status,
+                    paymentStatus,
+                    "Chuyển khoản / Tiền mặt",
+                    source,
+                    "",
+                    currentFacility,
+                    isManual
+            );
+
+            bookingList.add(order);
+        }
+
+        totalOrders = bookingList.size();
+        int active = 0;
+        int pending = 0;
+        for (BookingOrder order : bookingList) {
+            if ("Đang đá".equalsIgnoreCase(order.getStatus())) active++;
+            if ("Chờ check-in".equalsIgnoreCase(order.getStatus()) || "Sắp tới".equalsIgnoreCase(order.getStatus())) pending++;
+        }
+        activeOrders = active;
+        pendingCheckIns = pending;
     }
 
     private static void initDefaultNotifications() {

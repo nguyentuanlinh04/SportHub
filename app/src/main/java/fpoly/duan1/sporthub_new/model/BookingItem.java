@@ -23,6 +23,11 @@ public class BookingItem implements Serializable {
     private boolean isRefunded;
     private int statusCode; // 0: Sắp tới, 1: Đã hoàn thành, 2: Đã hủy
     private long timestamp;
+    private String customerName;
+    private String source;
+    private boolean isFixed;
+    private String addonsText;
+    private long addonsTotal;
 
     public BookingItem() {
     }
@@ -223,5 +228,45 @@ public class BookingItem implements Serializable {
 
     public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public boolean isFixed() {
+        return isFixed;
+    }
+
+    public void setFixed(boolean fixed) {
+        isFixed = fixed;
+    }
+
+    public String getAddonsText() {
+        return addonsText;
+    }
+
+    public void setAddonsText(String addonsText) {
+        this.addonsText = addonsText;
+    }
+
+    public long getAddonsTotal() {
+        return addonsTotal;
+    }
+
+    public void setAddonsTotal(long addonsTotal) {
+        this.addonsTotal = addonsTotal;
     }
 }

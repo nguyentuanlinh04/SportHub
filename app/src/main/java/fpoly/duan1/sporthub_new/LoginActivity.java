@@ -112,7 +112,7 @@ public class LoginActivity extends AppCompatActivity {
 
                         Toast.makeText(LoginActivity.this, welcomeMessage, Toast.LENGTH_LONG).show();
                         Intent intent;
-                        if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role)) {
+                        if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role) || fpoly.duan1.sporthub_new.model.User.ROLE_ADMIN.equals(role)) {
                             intent = new Intent(LoginActivity.this, OwnerMainActivity.class);
                         } else if (fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN.equals(role)) {
                             intent = new Intent(LoginActivity.this, StaffMainActivity.class);

@@ -138,6 +138,17 @@ public class FirebaseComplexHelper {
                     }
                 }
                 c.setSubPitches(subList);
+                if (subList.size() > 0) {
+                    c.setSubPitchesCount(subList.size());
+                }
+            }
+
+            if (c.getSubPitchesCount() == 0) {
+                if (c.getName().contains("Thăng Long")) {
+                    c.setSubPitchesCount(5);
+                } else if (c.getName().contains("Mai Dịch")) {
+                    c.setSubPitchesCount(4);
+                }
             }
 
             return c;
@@ -238,8 +249,11 @@ public class FirebaseComplexHelper {
                     );
                     List<SubPitch> spList1 = new ArrayList<>();
                     spList1.add(new SubPitch("tl_1", "tl", "Sân 5-A", "Sân 5", "Cỏ nhân tạo · 5 người", 250000, "ACTIVE"));
-                    spList1.add(new SubPitch("tl_2", "tl", "Sân 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "ACTIVE"));
+                    spList1.add(new SubPitch("tl_2", "tl", "Sân 5-B", "Sân 5", "Cỏ nhân tạo · 5 người", 250000, "ACTIVE"));
+                    spList1.add(new SubPitch("tl_3", "tl", "Sân 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "ACTIVE"));
+                    spList1.add(new SubPitch("tl_4", "tl", "Sân 7-2", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
                     c1.setSubPitches(spList1);
+                    c1.setSubPitchesCount(4);
                     defaultList.add(c1);
 
                     OwnerComplex c2 = new OwnerComplex(
@@ -249,7 +263,7 @@ public class FirebaseComplexHelper {
                             "28 Đường số 2, P. Bình An, TP. Hà Nội",
                             "06:00 – 23:00 · Hằng ngày",
                             "ACTIVE",
-                            2,
+                            4,
                             "Cụm sân bóng đá cỏ nhân tạo cao cấp",
                             false,
                             21.0375,
@@ -258,9 +272,12 @@ public class FirebaseComplexHelper {
                             "0888888888"
                     );
                     List<SubPitch> spList2 = new ArrayList<>();
-                    spList2.add(new SubPitch("md_1", "md", "Sân chính Mai Dịch", "Sân 7", "Cỏ nhân tạo · 7 người", 300000, "ACTIVE"));
-                    spList2.add(new SubPitch("md_2", "md", "Sân phụ Mai Dịch", "Sân 5", "Cỏ nhân tạo · 5 người", 220000, "ACTIVE"));
+                    spList2.add(new SubPitch("md_1", "md", "Sân 5-1", "Sân 5", "Cỏ nhân tạo · 5 người", 220000, "ACTIVE"));
+                    spList2.add(new SubPitch("md_2", "md", "Sân 5-2", "Sân 5", "Cỏ nhân tạo · 5 người", 220000, "ACTIVE"));
+                    spList2.add(new SubPitch("md_3", "md", "Sân 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 350000, "ACTIVE"));
+                    spList2.add(new SubPitch("md_4", "md", "Sân 7-2", "Sân 7", "Cỏ nhân tạo · 7 người", 350000, "ACTIVE"));
                     c2.setSubPitches(spList2);
+                    c2.setSubPitchesCount(4);
                     defaultList.add(c2);
 
                     OwnerComplex c3 = new OwnerComplex(
@@ -270,7 +287,7 @@ public class FirebaseComplexHelper {
                             "86 Nguyễn Văn Hưởng, P. Thảo Điền, TP. Thủ Đức, TP.HCM",
                             "06:00 – 22:00 · Hằng ngày",
                             "PAUSED",
-                            1,
+                            0,
                             "Đang bảo dưỡng nâng cấp cơ sở vật chất",
                             false,
                             10.8032,
@@ -279,8 +296,12 @@ public class FirebaseComplexHelper {
                             "0888888888"
                     );
                     List<SubPitch> spList3 = new ArrayList<>();
-                    spList3.add(new SubPitch("rs_1", "rs", "Riverside 1", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
+                    spList3.add(new SubPitch("rs_1", "rs", "RS 5-1", "Sân 5", "Cỏ nhân tạo · 5 người", 200000, "MAINTENANCE"));
+                    spList3.add(new SubPitch("rs_2", "rs", "RS 5-2", "Sân 5", "Cỏ nhân tạo · 5 người", 200000, "MAINTENANCE"));
+                    spList3.add(new SubPitch("rs_3", "rs", "RS 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
+                    spList3.add(new SubPitch("rs_4", "rs", "RS 7-2", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
                     c3.setSubPitches(spList3);
+                    c3.setSubPitchesCount(0);
                     defaultList.add(c3);
 
                     for (OwnerComplex c : defaultList) {
@@ -416,6 +437,7 @@ public class FirebaseComplexHelper {
                         }
                     }
                 }
+                OwnerComplexManager.getInstance().updateFromFirebase(list);
                 if (listener != null) listener.onLoaded(list);
             }
 

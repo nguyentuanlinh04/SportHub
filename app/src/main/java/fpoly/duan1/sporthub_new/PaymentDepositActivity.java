@@ -63,6 +63,7 @@ public class PaymentDepositActivity extends AppCompatActivity {
     private String dateText = "Thứ 2, 09/11/2026";
     private String timeText = "18:00 – 20:00";
     private String addonsText = "Áo bib × 1, nước × 1";
+    private long addonsTotal = 150000;
     private String complexId = "thang_long";
     private long totalPrice = 850000;
     private long depositAmount = 255000;
@@ -147,6 +148,9 @@ public class PaymentDepositActivity extends AppCompatActivity {
 
             String aText = intent.getStringExtra("addons_text");
             if (aText != null && !aText.isEmpty()) addonsText = aText;
+
+            long aTotal = intent.getLongExtra("addons_total", -1);
+            if (aTotal >= 0) addonsTotal = aTotal;
 
             String cId = intent.getStringExtra("complex_id");
             if (cId != null && !cId.isEmpty()) complexId = cId;
@@ -308,8 +312,19 @@ public class PaymentDepositActivity extends AppCompatActivity {
             booking.setDateStr(dateText);
             booking.setTimeSlotStr(timeText);
             booking.setComplexId(complexId);
-            booking.setCustomerPhone("0987654321");
+            fpoly.duan1.sporthub_new.model.User currentUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(PaymentDepositActivity.this);
+            String phone = (currentUser != null && currentUser.getPhoneNumber() != null && !currentUser.getPhoneNumber().isEmpty())
+                    ? currentUser.getPhoneNumber()
+                    : "0888888888";
+            String name = (currentUser != null && currentUser.getFullName() != null && !currentUser.getFullName().isEmpty())
+                    ? currentUser.getFullName()
+                    : "Khách hàng " + phone;
+
+            booking.setCustomerPhone(phone);
+            booking.setCustomerName(name);
             booking.setTotalPrice(formatMoney(totalPrice) + "đ");
+            booking.setAddonsText(addonsText);
+            booking.setAddonsTotal(addonsTotal);
 
             if (isFullPayment) {
                 booking.setStatusText("Đã thanh toán");

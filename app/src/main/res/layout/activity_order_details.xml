@@ -67,6 +67,7 @@
         android:paddingBottom="8dp">
 
         <TextView
+            android:id="@+id/tvOrderBadgeStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_badge_lime_pill"
@@ -127,7 +128,7 @@
                         <LinearLayout
                             android:id="@+id/box_status_playing"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_badge_lime_pill"
@@ -202,7 +203,7 @@
                         <LinearLayout
                             android:id="@+id/box_status_completed"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_chip_inactive"
@@ -296,6 +297,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvPayDepositDetail"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -334,6 +336,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvPayRemainingDetail"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -346,7 +349,7 @@
                         <LinearLayout
                             android:id="@+id/box_pay_completed"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_chip_inactive"
@@ -445,6 +448,7 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvInvoicePitchPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="700.000đ"
@@ -453,70 +457,29 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Dòng Dịch vụ đi kèm (Optional / Dynamic) -->
                     <LinearLayout
+                        android:id="@+id/layoutAddonsInvoiceRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:visibility="gone">
 
                         <TextView
+                            android:id="@+id/tvInvoiceAddonsText"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Áo bib phân đội × 1"
+                            android:text="Dịch vụ đi kèm"
                             android:textColor="#374151"
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvInvoiceAddonsPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="30.000đ"
-                            android:textColor="#111827"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Thùng nước giải khát × 1"
-                            android:textColor="#374151"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="120.000đ"
-                            android:textColor="#111827"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Phát sinh: nước suối × 4, thuê bóng × 1"
-                            android:textColor="#6B7280"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="60.000đ"
+                            android:text="0đ"
                             android:textColor="#111827"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -543,6 +506,7 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvInvoiceTotalPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="910.000đ"
@@ -566,6 +530,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvInvoiceDepositPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="–255.000đ"
@@ -597,11 +562,12 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvInvoiceRemainingPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="655.000đ"
-                            android:textColor="#0E4D2A"
-                            android:textSize="22sp"
+                            android:textColor="#15803D"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>

@@ -217,6 +217,20 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     }
 
     private String[] getPitchNamesForComplex(String complexName) {
+        fpoly.duan1.sporthub_new.model.OwnerComplex complex = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getComplexByName(complexName);
+        if (complex != null && complex.getSubPitches() != null && !complex.getSubPitches().isEmpty()) {
+            java.util.List<fpoly.duan1.sporthub_new.model.SubPitch> spList = complex.getSubPitches();
+            String[] names = new String[4];
+            for (int i = 0; i < 4; i++) {
+                if (i < spList.size()) {
+                    names[i] = spList.get(i).getName();
+                } else {
+                    names[i] = "Sân " + (i + 1);
+                }
+            }
+            return names;
+        }
+
         if (complexName.contains("Mai Dịch")) {
             return new String[]{"Sân 5-1", "Sân 5-2", "Sân 7-1", "Sân 7-2"};
         } else if (complexName.contains("Tất cả") || complexName.contains("Toàn hệ thống")) {
@@ -301,6 +315,16 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         return String.format(Locale.getDefault(), "%02d/%02d/%d", day, month, year);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+            if (isFinishing() || isDestroyed()) return;
+            updateHeaderSubtitle();
+            loadScheduleForComplex(currentComplexName);
+        });
+    }
+
     private void loadScheduleForComplex(String complexName) {
         currentComplexName = complexName;
         updateHeaderSubtitle();
@@ -310,6 +334,9 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         if (tvColPitch2 != null) tvColPitch2.setText(pitchNames[1]);
         if (tvColPitch3 != null) tvColPitch3.setText(pitchNames[2]);
         if (tvColPitch4 != null) tvColPitch4.setText(pitchNames[3]);
+
+        String baseKey = normalizeComplexKey(complexName);
+        Map<Integer, SlotData> defaultMap = complexSchedules.get(baseKey);
 
         String complexKey = complexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
         if (complexName.contains("Tất cả") || complexName.contains("Toàn hệ thống")) {
@@ -322,7 +349,13 @@ public class OwnerScheduleActivity extends AppCompatActivity {
             Map<Integer, SlotData> slotMap = new HashMap<>();
             for (int r = 0; r < 7; r++) {
                 for (int c = 0; c < 4; c++) {
-                    slotMap.put(gridSlotIds[r][c], new SlotData("AVAILABLE", "", "+", "", "", ""));
+                    int slotId = gridSlotIds[r][c];
+                    if (defaultMap != null && defaultMap.containsKey(slotId)) {
+                        SlotData d = defaultMap.get(slotId);
+                        slotMap.put(slotId, new SlotData(d.type, d.team, d.statusLabel, d.sub, d.phone, d.fee));
+                    } else {
+                        slotMap.put(slotId, new SlotData("AVAILABLE", "", "+", "", "", ""));
+                    }
                 }
             }
 
@@ -330,7 +363,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 String selectedDateStr = getSelectedDateStr();
                 for (BookingItem bk : bookings) {
                     String bkDate = bk.getDateStr() != null ? bk.getDateStr() : bk.getDateText();
-                    if (bkDate != null && !bkDate.equalsIgnoreCase(selectedDateStr)) {
+                    if (bkDate != null && !bkDate.isEmpty() && !bkDate.equalsIgnoreCase(selectedDateStr)) {
                         continue;
                     }
                     int row = getRowIndexForTime(bk.getTimeSlotStr() != null ? bk.getTimeSlotStr() : bk.getTimeText());
@@ -692,24 +725,32 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 complexKey = "all";
             }
 
+            String vangLaiCode = fpoly.duan1.sporthub_new.utils.BookingCodeGenerator.generateVangLaiBookingCode();
+
             BookingItem booking = new BookingItem(
-                    "bk_" + System.currentTimeMillis(),
+                    vangLaiCode,
                     currentComplexName,
-                    team + " (" + bookingType[0] + ")",
-                    "Đã thanh toán",
+                    team,
+                    "Chờ check-in",
                     getSelectedDateStr(),
                     time,
                     fee,
                     "0đ",
-                    1
+                    0
             );
             booking.setComplexId(complexKey);
             booking.setSubPitchName(pitch);
-            booking.setPitchName(team);
+            booking.setPitchName(currentComplexName);
+            booking.setSubTitle(team);
             booking.setDateStr(getSelectedDateStr());
             booking.setTimeSlotStr(time);
             booking.setCustomerPhone(phone);
+            booking.setCustomerName(team);
             booking.setTotalPrice(fee);
+            booking.setSource("Tạo thủ công · Khách vãng lai");
+            if ("Cố định".equalsIgnoreCase(bookingType[0])) {
+                booking.setFixed(true);
+            }
 
             FirebaseBookingHelper.createBooking(booking, new FirebaseBookingHelper.OnActionListener() {
                 @Override

@@ -234,18 +234,28 @@ public class StaffScheduleFragment extends Fragment {
         }
     }
 
+    private void loadLiveBookings() {
+        String facility = tvScheduleFacility != null ? tvScheduleFacility.getText().toString().trim() : StaffDataStore.getCurrentFacility();
+        fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.getLiveBookingsForStaff(facility, bookings -> {
+            if (!isAdded() || getContext() == null) return;
+            StaffDataStore.updateFromFirebaseBookings(bookings);
+            updateStats();
+            renderBookings();
+        });
+    }
+
     private void showFacilitySelectorDialog() {
         FacilityDialogHelper.show(getContext(), facilityName -> {
             if (tvScheduleFacility != null) {
                 tvScheduleFacility.setText(facilityName);
             }
+            loadLiveBookings();
         });
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        updateStats();
-        renderBookings();
+        loadLiveBookings();
     }
 }

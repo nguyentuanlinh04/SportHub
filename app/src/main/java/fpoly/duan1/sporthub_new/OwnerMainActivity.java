@@ -64,7 +64,15 @@ public class OwnerMainActivity extends AppCompatActivity {
     }
 
     private void loadLiveComplexes() {
-        FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", list -> {
+        fpoly.duan1.sporthub_new.model.User loggedInUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(this);
+        if (loggedInUser == null && getIntent() != null) {
+            loggedInUser = (fpoly.duan1.sporthub_new.model.User) getIntent().getSerializableExtra("LOGGED_IN_USER");
+        }
+        String ownerPhone = (loggedInUser != null && loggedInUser.getPhoneNumber() != null && !loggedInUser.getPhoneNumber().isEmpty())
+                ? loggedInUser.getPhoneNumber()
+                : "0888888888";
+
+        FirebaseComplexHelper.getLiveOwnerComplexes(ownerPhone, list -> {
             if (isFinishing() || isDestroyed()) return;
             liveComplexList.clear();
             if (list != null) {

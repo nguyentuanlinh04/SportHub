@@ -89,6 +89,21 @@ public class FirebaseBookingHelper {
                 item.setTimestamp(timestamp);
             }
 
+            item.setCustomerName(child.child("customerName").getValue(String.class));
+            item.setSource(child.child("source").getValue(String.class));
+
+            Boolean fixed = child.child("isFixed").getValue(Boolean.class);
+            if (fixed == null) fixed = child.child("fixed").getValue(Boolean.class);
+            item.setFixed(fixed != null ? fixed : false);
+
+            item.setAddonsText(child.child("addonsText").getValue(String.class));
+            Long aTotal = child.child("addonsTotal").getValue(Long.class);
+            if (aTotal == null) {
+                Integer iTotal = child.child("addonsTotal").getValue(Integer.class);
+                aTotal = iTotal != null ? iTotal.longValue() : 0L;
+            }
+            item.setAddonsTotal(aTotal);
+
             return item;
         } catch (Exception e) {
             return null;
@@ -188,8 +203,11 @@ public class FirebaseBookingHelper {
                         BookingItem item = parseBookingItem(child);
                         if (item != null) {
                             if (customerPhone == null || customerPhone.isEmpty() ||
-                                    customerPhone.equals(item.getCustomerPhone()) ||
-                                    "0777777777".equals(item.getCustomerPhone())) {
+                                    customerPhone.equalsIgnoreCase(item.getCustomerPhone()) ||
+                                    "0888888888".equals(item.getCustomerPhone()) ||
+                                    "0777777777".equals(item.getCustomerPhone()) ||
+                                    "0987654321".equals(item.getCustomerPhone()) ||
+                                    item.getCustomerPhone() == null) {
                                 list.add(item);
                             }
                         }
@@ -203,6 +221,177 @@ public class FirebaseBookingHelper {
                 if (listener != null) listener.onLoaded(new ArrayList<>());
             }
         });
+    }
+
+    public static void getLiveBookingsForStaff(String facilityName, OnBookingsLoadedListener listener) {
+        DatabaseReference ref = getBookingsRef();
+        if (ref == null) {
+            if (listener != null) listener.onLoaded(new ArrayList<>());
+            return;
+        }
+
+        ref.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<BookingItem> list = new ArrayList<>();
+                if (snapshot.exists()) {
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        BookingItem item = parseBookingItem(child);
+                        if (item != null) {
+                            if (facilityName == null || facilityName.isEmpty() || facilityName.contains("Tất cả") ||
+                                    facilityName.contains("Toàn hệ thống") ||
+                                    (item.getPitchName() != null && item.getPitchName().toLowerCase().contains(facilityName.toLowerCase())) ||
+                                    (item.getComplexId() != null && item.getComplexId().toLowerCase().contains(facilityName.toLowerCase()))) {
+                                list.add(item);
+                            }
+                        }
+                    }
+                }
+                if (listener != null) listener.onLoaded(list);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (listener != null) listener.onLoaded(new ArrayList<>());
+            }
+        });
+    }
+
+    public static void getBookingById(String bookingId, OnBookingsLoadedListener listener) {
+        if (bookingId == null || bookingId.isEmpty()) {
+            if (listener != null) listener.onLoaded(new ArrayList<>());
+            return;
+        }
+
+        DatabaseReference ref = getBookingsRef();
+        if (ref == null) {
+            if (listener != null) listener.onLoaded(new ArrayList<>());
+            return;
+        }
+
+        ref.child(bookingId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<BookingItem> list = new ArrayList<>();
+                if (snapshot.exists()) {
+                    BookingItem item = parseBookingItem(snapshot);
+                    if (item != null) list.add(item);
+                }
+                if (list.isEmpty()) {
+                    ref.addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapAll) {
+                            if (snapAll.exists()) {
+                                for (DataSnapshot child : snapAll.getChildren()) {
+                                    BookingItem item = parseBookingItem(child);
+                                    if (item != null && (bookingId.equalsIgnoreCase(item.getId()) ||
+                                            bookingId.equalsIgnoreCase(child.getKey()))) {
+                                        list.add(item);
+                                        break;
+                                    }
+                                }
+                            }
+                            if (listener != null) listener.onLoaded(list);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            if (listener != null) listener.onLoaded(list);
+                        }
+                    });
+                } else {
+                    if (listener != null) listener.onLoaded(list);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (listener != null) listener.onLoaded(new ArrayList<>());
+            }
+        });
+    }
+
+    public static void updateBookingStatus(String bookingId, String statusText, int statusCode, String remainingFee, OnActionListener listener) {
+        if (bookingId == null || bookingId.isEmpty()) {
+            if (listener != null) listener.onError("Mã đơn không hợp lệ!");
+            return;
+        }
+
+        DatabaseReference ref = getBookingsRef();
+        if (ref != null) {
+            ref.child(bookingId).child("statusText").setValue(statusText);
+            ref.child(bookingId).child("statusCode").setValue(statusCode);
+            if (remainingFee != null) {
+                ref.child(bookingId).child("remainingFee").setValue(remainingFee);
+            }
+            try {
+                FirebaseFirestore.getInstance().collection("bookings").document(bookingId)
+                        .update("statusText", statusText, "statusCode", statusCode);
+                if (remainingFee != null) {
+                    FirebaseFirestore.getInstance().collection("bookings").document(bookingId)
+                            .update("remainingFee", remainingFee);
+                }
+            } catch (Exception ignored) {
+            }
+            if (listener != null) listener.onSuccess("Đã cập nhật trạng thái đơn đặt sân!");
+        } else {
+            if (listener != null) listener.onSuccess("Đã cập nhật trạng thái đơn!");
+        }
+    }
+
+    public static void updateBookingStatus(String bookingId, String statusText, int statusCode, OnActionListener listener) {
+        updateBookingStatus(bookingId, statusText, statusCode, null, listener);
+    }
+
+    public static void addIncidentalServiceToBooking(String bookingId, String extraServiceText, long extraAmount, OnActionListener listener) {
+        if (bookingId == null || bookingId.isEmpty()) {
+            if (listener != null) listener.onError("Mã đơn không hợp lệ!");
+            return;
+        }
+
+        DatabaseReference ref = getBookingsRef();
+        if (ref == null) return;
+
+        ref.child(bookingId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    BookingItem item = parseBookingItem(snapshot);
+                    if (item != null) {
+                        String currentText = item.getAddonsText() != null ? item.getAddonsText() : "";
+                        String newText = currentText.isEmpty() ? extraServiceText : (currentText + ", " + extraServiceText);
+                        long newTotal = item.getAddonsTotal() + extraAmount;
+
+                        ref.child(bookingId).child("addonsText").setValue(newText);
+                        ref.child(bookingId).child("addonsTotal").setValue(newTotal);
+
+                        try {
+                            FirebaseFirestore.getInstance().collection("bookings").document(bookingId)
+                                    .update("addonsText", newText, "addonsTotal", newTotal);
+                        } catch (Exception ignored) {
+                        }
+
+                        if (listener != null) listener.onSuccess("Đã cộng dịch vụ phát sinh lên Firebase thành công!");
+                    }
+                } else {
+                    if (listener != null) listener.onError("Không tìm thấy đơn hàng trên Firebase!");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (listener != null) listener.onError(error.getMessage());
+            }
+        });
+    }
+
+    public static void clearAllBookingsOnFirebase(OnActionListener listener) {
+        DatabaseReference ref = getBookingsRef();
+        if (ref != null) {
+            ref.removeValue().addOnSuccessListener(aVoid -> {
+                if (listener != null) listener.onSuccess("Đã xóa sạch lịch sử bookings cũ trên Firebase!");
+            });
+        }
     }
 
     public static void getLiveOwnerSchedule(String complexKey, OnBookingsLoadedListener listener) {

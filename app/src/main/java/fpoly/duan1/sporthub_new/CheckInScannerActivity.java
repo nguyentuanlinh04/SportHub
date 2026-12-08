@@ -84,7 +84,11 @@ public class CheckInScannerActivity extends AppCompatActivity {
         View cardOrderCheckIn = findViewById(R.id.cardOrderCheckIn);
         if (cardOrderCheckIn != null) {
             cardOrderCheckIn.setOnClickListener(v -> {
+                String code = edtCheckInCode != null ? edtCheckInCode.getText().toString().trim() : "";
                 Intent intent = new Intent(CheckInScannerActivity.this, OrderDetailsActivity.class);
+                if (!code.isEmpty()) {
+                    intent.putExtra("EXTRA_ORDER_CODE", code);
+                }
                 startActivity(intent);
             });
         }
@@ -94,7 +98,11 @@ public class CheckInScannerActivity extends AppCompatActivity {
             btnConfirmHandoverCourt.setOnClickListener(v -> {
                 StaffDataStore.checkInOrder();
                 Toast.makeText(this, "Đã xác nhận bàn giao sân thành công!", Toast.LENGTH_SHORT).show();
+                String code = edtCheckInCode != null ? edtCheckInCode.getText().toString().trim() : "";
                 Intent intent = new Intent(CheckInScannerActivity.this, OrderDetailsActivity.class);
+                if (!code.isEmpty()) {
+                    intent.putExtra("EXTRA_ORDER_CODE", code);
+                }
                 startActivity(intent);
                 finish();
             });
@@ -108,6 +116,7 @@ public class CheckInScannerActivity extends AppCompatActivity {
                 if (!code.isEmpty()) {
                     Toast.makeText(this, "Đã tra cứu mã: " + code, Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(CheckInScannerActivity.this, OrderDetailsActivity.class);
+                    intent.putExtra("EXTRA_ORDER_CODE", code);
                     startActivity(intent);
                 } else {
                     Toast.makeText(this, "Vui lòng nhập mã đặt sân", Toast.LENGTH_SHORT).show();
@@ -135,13 +144,22 @@ public class CheckInScannerActivity extends AppCompatActivity {
                     if (result.getText() != null) {
                         barcodeScannerView.pause();
                         String scannedCode = result.getText().trim();
-                        Toast.makeText(CheckInScannerActivity.this, "Quét mã QR thành công: " + scannedCode, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(CheckInScannerActivity.this, "Quét mã QR thành công: " + scannedCode + "\nĐang nạp chi tiết vé...", Toast.LENGTH_SHORT).show();
                         if (edtCheckInCode != null) {
                             edtCheckInCode.setText(scannedCode);
                         }
                         if (tvOrderTitle != null) {
                             tvOrderTitle.setText(scannedCode + " · Khách hàng");
                         }
+
+                        // Cập nhật trạng thái "Đang đá" khi check-in bằng QR thành công
+                        fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.updateBookingStatus(scannedCode, "Đang đá", 0, null);
+
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                            Intent intent = new Intent(CheckInScannerActivity.this, OrderDetailsActivity.class);
+                            intent.putExtra("EXTRA_ORDER_CODE", scannedCode);
+                            startActivity(intent);
+                        }, 1000); // 1 giây delay
                     }
                 }
 

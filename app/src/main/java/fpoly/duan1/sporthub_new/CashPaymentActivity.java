@@ -93,12 +93,26 @@ public class CashPaymentActivity extends AppCompatActivity {
         bookingItem.setDateStr(dateText);
         bookingItem.setTimeSlotStr(timeText);
         bookingItem.setComplexId(complexId);
-        bookingItem.setCustomerPhone("0987654321");
+        fpoly.duan1.sporthub_new.model.User currentUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(this);
+        String phone = (currentUser != null && currentUser.getPhoneNumber() != null && !currentUser.getPhoneNumber().isEmpty())
+                ? currentUser.getPhoneNumber()
+                : "0888888888";
+        String name = (currentUser != null && currentUser.getFullName() != null && !currentUser.getFullName().isEmpty())
+                ? currentUser.getFullName()
+                : "Khách hàng " + phone;
+
+        bookingItem.setCustomerPhone(phone);
+        bookingItem.setCustomerName(name);
         bookingItem.setTotalPrice(formattedTotal);
         bookingItem.setStatusText("Trả sau tiền mặt");
         bookingItem.setDepositText("Trả sau tại sân");
         bookingItem.setRemainingFee(formattedTotal);
         bookingItem.setStatusCode(0);
+
+        String addonsText = intent != null ? intent.getStringExtra("addons_text") : null;
+        long addonsTotal = intent != null ? intent.getLongExtra("addons_total", 0) : 0;
+        if (addonsText != null) bookingItem.setAddonsText(addonsText);
+        bookingItem.setAddonsTotal(addonsTotal);
     }
 
     private void setupListeners() {

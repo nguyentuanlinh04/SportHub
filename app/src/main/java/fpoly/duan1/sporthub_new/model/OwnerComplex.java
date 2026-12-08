@@ -18,6 +18,9 @@ public class OwnerComplex implements Serializable {
     private double latitude;
     private double longitude;
     private String coordinates;
+    private String avatarUri;
+    private java.util.List<String> facilityPhotoUris = new java.util.ArrayList<>();
+    private java.util.List<SubPitch> subPitches = new java.util.ArrayList<>();
     private String ownerPhone;
     private Object subPitches = new ArrayList<>();
 
@@ -109,6 +112,34 @@ public class OwnerComplex implements Serializable {
         this.subPitchesCount = subPitchesCount;
     }
 
+    public java.util.List<SubPitch> getSubPitches() {
+        return subPitches;
+    }
+
+    public void setSubPitches(java.util.List<SubPitch> subPitches) {
+        this.subPitches = subPitches != null ? subPitches : new java.util.ArrayList<>();
+        this.subPitchesCount = this.subPitches.size();
+    }
+
+    public void addSubPitch(SubPitch subPitch) {
+        if (subPitch != null) {
+            if (this.subPitches == null) {
+                this.subPitches = new java.util.ArrayList<>();
+            }
+            this.subPitches.add(subPitch);
+            this.subPitchesCount = this.subPitches.size();
+        }
+    }
+
+    public boolean removeSubPitch(SubPitch subPitch) {
+        if (subPitch != null && this.subPitches != null) {
+            boolean removed = this.subPitches.remove(subPitch);
+            this.subPitchesCount = this.subPitches.size();
+            return removed;
+        }
+        return false;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -149,6 +180,20 @@ public class OwnerComplex implements Serializable {
         this.coordinates = coordinates;
     }
 
+    public String getAvatarUri() {
+        return avatarUri;
+    }
+
+    public void setAvatarUri(String avatarUri) {
+        this.avatarUri = avatarUri;
+    }
+
+    public java.util.List<String> getFacilityPhotoUris() {
+        return facilityPhotoUris;
+    }
+
+    public void setFacilityPhotoUris(java.util.List<String> facilityPhotoUris) {
+        this.facilityPhotoUris = facilityPhotoUris != null ? facilityPhotoUris : new java.util.ArrayList<>();
     public String getOwnerPhone() {
         return ownerPhone;
     }

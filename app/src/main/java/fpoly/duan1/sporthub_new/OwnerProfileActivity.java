@@ -23,6 +23,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+
 public class OwnerProfileActivity extends AppCompatActivity {
 
     private View btnBackProfile;
@@ -86,15 +88,12 @@ public class OwnerProfileActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_owner_profile);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainOwnerProfile), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
-            return insets;
-        });
+        OwnerBottomNavHelper.applyInsetsAndDisableTransitions(this, R.id.mainOwnerProfile);
 
         initViews();
         setupListeners();
         setupBillingCycleToggle();
+        OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_NONE, "Tất cả các sân");
     }
 
     private void initViews() {
@@ -228,7 +227,7 @@ public class OwnerProfileActivity extends AppCompatActivity {
             itemComplexQ7.setOnClickListener(v -> {
                 Intent intent = new Intent(this, OwnerComplexDetailActivity.class);
                 intent.putExtra("complex_name", "Star Arena Quận 7");
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(this, intent);
             });
         }
 
@@ -236,7 +235,7 @@ public class OwnerProfileActivity extends AppCompatActivity {
             itemComplexThuDuc.setOnClickListener(v -> {
                 Intent intent = new Intent(this, OwnerComplexDetailActivity.class);
                 intent.putExtra("complex_name", "Star Arena Thủ Đức");
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(this, intent);
             });
         }
 
@@ -248,7 +247,7 @@ public class OwnerProfileActivity extends AppCompatActivity {
                             .setPositiveButton("Xem chi tiết", (dialog, which) -> {
                                 Intent intent = new Intent(this, OwnerComplexDetailActivity.class);
                                 intent.putExtra("complex_name", "Star Arena Bình Thạnh");
-                                startActivity(intent);
+                                OwnerBottomNavHelper.startActivityNoAnim(this, intent);
                             })
                             .setNegativeButton("Đóng", null)
                             .show()
@@ -553,5 +552,11 @@ public class OwnerProfileActivity extends AppCompatActivity {
             tvPriceEnterprise.setText("1.599.000đ");
             tvBillingDescEnterprise.setText("Thanh toán 1.599.000đ mỗi tháng");
         }
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 }

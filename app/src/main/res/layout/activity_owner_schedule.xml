@@ -96,10 +96,15 @@
                 android:paddingVertical="12dp">
 
                 <LinearLayout
+                    android:id="@+id/layoutScheduleDateFilter"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:paddingVertical="2dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -113,10 +118,25 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Thứ Hai, 09/11/2026"
-                        android:textColor="@color/owner_text_title"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvScheduleHeaderDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Thứ Bảy, 05/12/2026"
+                            android:textColor="@color/owner_text_title"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginStart="4dp"
+                            android:src="@drawable/ic_chevron_down"
+                            app:tint="@color/owner_text_sub" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <Button
@@ -126,20 +146,6 @@
                     android:background="@drawable/bg_owner_add_btn"
                     android:paddingHorizontal="12dp"
                     android:text="+ Đặt sân"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@null" />
-
-                <Button
-                    android:id="@+id/btnFixedBooking"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_btn_action_green"
-                    android:paddingHorizontal="12dp"
-                    android:text="Đặt cố định"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="12sp"
@@ -1075,142 +1081,6 @@
     </ScrollView>
 
     <!-- BOTTOM NAVIGATION (Synchronized with Owner Flow) -->
-    <LinearLayout
-        android:id="@+id/bottomNavOwnerSchedule"
-        android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:background="@color/owner_nav_bg"
-        android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <!-- Tab 1: Cơ sở -->
-        <LinearLayout
-            android:id="@+id/navScheduleFacilities"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_nav_facility"
-                app:tint="@color/owner_nav_inactive" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Cơ sở"
-                android:textColor="@color/owner_nav_inactive"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <!-- Tab 2: Lịch sân (Active) -->
-        <LinearLayout
-            android:id="@+id/navScheduleTab"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:layout_width="38dp"
-                android:layout_height="26dp"
-                android:background="@drawable/bg_owner_nav_active_indicator">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_nav_calendar"
-                    app:tint="@color/owner_lime_badge_text" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Lịch sân"
-                android:textColor="@color/owner_lime_badge_text"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Tab 3: Nhân sự -->
-        <LinearLayout
-            android:id="@+id/navScheduleStaff"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_nav_staff"
-                app:tint="@color/owner_nav_inactive" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Nhân sự"
-                android:textColor="@color/owner_nav_inactive"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <!-- Tab 4: Thu chi -->
-        <LinearLayout
-            android:id="@+id/navScheduleFinance"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_nav_finance"
-                app:tint="@color/owner_nav_inactive" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Thu chi"
-                android:textColor="@color/owner_nav_inactive"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <!-- Tab 5: Đánh giá -->
-        <LinearLayout
-            android:id="@+id/navScheduleReviews"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_nav_review"
-                app:tint="@color/owner_nav_inactive" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Đánh giá"
-                android:textColor="@color/owner_nav_inactive"
-                android:textSize="10sp" />
-        </LinearLayout>
-    </LinearLayout>
+    <include layout="@layout/layout_owner_bottom_nav" />
 
 </LinearLayout>

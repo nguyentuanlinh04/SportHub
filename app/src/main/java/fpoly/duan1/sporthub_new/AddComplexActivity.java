@@ -47,6 +47,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+
 public class AddComplexActivity extends AppCompatActivity {
 
     private EditText edtComplexName;
@@ -90,17 +92,33 @@ public class AddComplexActivity extends AppCompatActivity {
     // Dữ liệu phân cấp hành chính: Tỉnh/Thành -> Quận/Huyện -> Phường/Xã
     private final Map<String, Map<String, List<String>>> locationData = new LinkedHashMap<>();
 
+    // Edit mode state
+    private fpoly.duan1.sporthub_new.model.OwnerComplex editingComplex = null;
+    private String pendingDistrict = null;
+    private String pendingWard = null;
+    private String lastCity = null;
+    private String lastDistrict = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_add_complex);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAddComplex), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        OwnerBottomNavHelper.applyInsetsAndDisableTransitions(this, R.id.mainAddComplex);
+
+        String editComplexId = getIntent().getStringExtra("EDIT_COMPLEX_ID");
+        if (editComplexId != null && !editComplexId.isEmpty()) {
+            editingComplex = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getComplexById(editComplexId);
+        }
+
+        if (savedInstanceState != null) {
+            String savedTempUri = savedInstanceState.getString("TEMP_CAMERA_URI");
+            if (savedTempUri != null) {
+                tempCameraUri = Uri.parse(savedTempUri);
+            }
+            isSelectingAvatar = savedInstanceState.getBoolean("IS_SELECTING_AVATAR", true);
+        }
 
         initImagePickers();
         initViews();
@@ -109,6 +127,12 @@ public class AddComplexActivity extends AppCompatActivity {
         setupStatusRadio();
         setupPhotoUploads();
         setupActions();
+        OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_FACILITIES,
+                () -> editingComplex != null ? editingComplex.getName() : "Tất cả các sân");
+
+        if (editingComplex != null) {
+            populateEditMode(editingComplex);
+        }
     }
 
     private void initImagePickers() {
@@ -142,19 +166,40 @@ public class AddComplexActivity extends AppCompatActivity {
         );
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (tempCameraUri != null) {
+            outState.putString("TEMP_CAMERA_URI", tempCameraUri.toString());
+        }
+        outState.putBoolean("IS_SELECTING_AVATAR", isSelectingAvatar);
+    }
+
     private void handleImageReceived(Uri uri) {
+        Uri persistedUri = fpoly.duan1.sporthub_new.helper.OwnerImageHelper.persistImageToInternal(
+                this,
+                uri,
+                isSelectingAvatar ? "avatar" : "facility"
+        );
+        Uri finalUri = persistedUri != null ? persistedUri : uri;
+
         if (isSelectingAvatar) {
-            avatarUri = uri;
+            avatarUri = finalUri;
             if (layoutUploadAvatar != null) layoutUploadAvatar.setVisibility(View.GONE);
             if (cardAvatarPreview != null) cardAvatarPreview.setVisibility(View.VISIBLE);
-            if (imgAvatarPreview != null) imgAvatarPreview.setImageURI(uri);
+            fpoly.duan1.sporthub_new.helper.OwnerImageHelper.loadUriIntoImageView(
+                    imgAvatarPreview,
+                    finalUri.toString(),
+                    R.drawable.bg_profile_pitch_banner,
+                    ImageView.ScaleType.CENTER_CROP
+            );
             Toast.makeText(this, "Đã cập nhật ảnh đại diện cụm sân!", Toast.LENGTH_SHORT).show();
         } else {
             if (facilityPhotoUris.size() >= 5) {
                 Toast.makeText(this, "Đã đạt tối đa 5 ảnh cơ sở!", Toast.LENGTH_SHORT).show();
                 return;
             }
-            facilityPhotoUris.add(uri);
+            facilityPhotoUris.add(finalUri);
             renderFacilityPhotos();
             Toast.makeText(this, "Đã thêm ảnh cơ sở thành công!", Toast.LENGTH_SHORT).show();
         }
@@ -248,7 +293,13 @@ public class AddComplexActivity extends AppCompatActivity {
                 ImageView imgThumb = thumbView.findViewById(R.id.imgFacilityThumb);
                 View btnRemove = thumbView.findViewById(R.id.btnRemoveFacilityThumb);
 
-                imgThumb.setImageURI(photoUri);
+                imgThumb.setImageURI(null);
+                fpoly.duan1.sporthub_new.helper.OwnerImageHelper.loadUriIntoImageView(
+                        imgThumb,
+                        photoUri.toString(),
+                        R.drawable.bg_profile_pitch_banner,
+                        ImageView.ScaleType.CENTER_CROP
+                );
                 btnRemove.setOnClickListener(v -> {
                     facilityPhotoUris.remove(photoUri);
                     renderFacilityPhotos();
@@ -396,7 +447,11 @@ public class AddComplexActivity extends AppCompatActivity {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String selectedCity = cities.get(position);
-                updateDistrictsForCity(selectedCity);
+                if (!selectedCity.equals(lastCity)) {
+                    lastCity = selectedCity;
+                    lastDistrict = null;
+                    updateDistrictsForCity(selectedCity);
+                }
 
                 // Cập nhật tọa độ mặc định thông minh theo tỉnh/thành đã chọn nếu người dùng chưa ghim thủ công
                 if (!isLocationPinned) {
@@ -430,7 +485,10 @@ public class AddComplexActivity extends AppCompatActivity {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String selectedCity = spCity.getSelectedItem() != null ? spCity.getSelectedItem().toString() : "Hà Nội";
                 String selectedDistrict = (String) parent.getItemAtPosition(position);
-                updateWardsForDistrict(selectedCity, selectedDistrict);
+                if (!selectedDistrict.equals(lastDistrict)) {
+                    lastDistrict = selectedDistrict;
+                    updateWardsForDistrict(selectedCity, selectedDistrict);
+                }
             }
 
             @Override
@@ -438,7 +496,8 @@ public class AddComplexActivity extends AppCompatActivity {
             }
         });
 
-        if (!cities.isEmpty()) {
+        if (!cities.isEmpty() && editingComplex == null) {
+            lastCity = cities.get(0);
             updateDistrictsForCity(cities.get(0));
         }
     }
@@ -450,9 +509,23 @@ public class AddComplexActivity extends AppCompatActivity {
         spDistrict.setAdapter(districtAdapter);
 
         if (!districts.isEmpty()) {
-            spDistrict.setSelection(0);
-            updateWardsForDistrict(city, districts.get(0));
+            int targetIdx = 0;
+            if (pendingDistrict != null) {
+                for (int i = 0; i < districts.size(); i++) {
+                    if (districts.get(i).equalsIgnoreCase(pendingDistrict)) {
+                        targetIdx = i;
+                        break;
+                    }
+                }
+                pendingDistrict = null;
+            }
+            lastDistrict = districts.get(targetIdx);
+            spDistrict.setSelection(targetIdx, false);
+            updateWardsForDistrict(city, districts.get(targetIdx));
         } else {
+            pendingDistrict = null;
+            pendingWard = null;
+            lastDistrict = null;
             spWard.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new ArrayList<>()));
         }
     }
@@ -465,7 +538,19 @@ public class AddComplexActivity extends AppCompatActivity {
         ArrayAdapter<String> wardAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, wards);
         spWard.setAdapter(wardAdapter);
         if (!wards.isEmpty()) {
-            spWard.setSelection(0);
+            int targetIdx = 0;
+            if (pendingWard != null) {
+                for (int i = 0; i < wards.size(); i++) {
+                    if (wards.get(i).equalsIgnoreCase(pendingWard)) {
+                        targetIdx = i;
+                        break;
+                    }
+                }
+                pendingWard = null;
+            }
+            spWard.setSelection(targetIdx);
+        } else {
+            pendingWard = null;
         }
     }
 
@@ -536,7 +621,7 @@ public class AddComplexActivity extends AppCompatActivity {
         if (badgeRoleAddComplex != null) {
             badgeRoleAddComplex.setOnClickListener(v -> {
                 Intent intent = new Intent(AddComplexActivity.this, OwnerProfileActivity.class);
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(AddComplexActivity.this, intent);
             });
         }
         findViewById(R.id.btnCancelAddComplex).setOnClickListener(v -> finish());
@@ -581,37 +666,229 @@ public class AddComplexActivity extends AppCompatActivity {
             String status = (rbStatusActive != null && rbStatusActive.isChecked()) ? "ACTIVE" : "PAUSED";
             String desc = edtComplexDescription != null ? edtComplexDescription.getText().toString().trim() : "";
 
-            fpoly.duan1.sporthub_new.model.OwnerComplex newComplex = new fpoly.duan1.sporthub_new.model.OwnerComplex(
-                    "cx_" + System.currentTimeMillis(),
-                    name,
-                    phone,
-                    fullAddress.toString(),
-                    hoursStr,
-                    status,
-                    0,
-                    desc,
-                    true,
-                    currentLatitude,
-                    currentLongitude,
-                    currentCoordinatesStr,
-                    "0888888888"
-            );
-            newComplex.setSubPitches(new ArrayList<>());
-            newComplex.setSubPitchesCount(0);
+List<String> photoStrs = new ArrayList<>();
+if (facilityPhotoUris != null) {
+    for (Uri u : facilityPhotoUris) {
+        photoStrs.add(u.toString());
+    }
+}
 
-            FirebaseComplexHelper.saveOrUpdateComplex(newComplex, new FirebaseComplexHelper.OnActionListener() {
-                @Override
-                public void onSuccess(String message) {
-                    Toast.makeText(AddComplexActivity.this, "Tạo cụm sân \"" + name + "\" thành công lên Firebase!", Toast.LENGTH_LONG).show();
-                    finish();
-                }
+if (editingComplex != null) {
+    editingComplex.setName(name);
+    editingComplex.setPhone(phone);
+    editingComplex.setAddress(fullAddress.toString());
+    editingComplex.setHours(hoursStr);
+    editingComplex.setStatus(status);
+    editingComplex.setDescription(desc);
+    editingComplex.setLatitude(currentLatitude);
+    editingComplex.setLongitude(currentLongitude);
+    editingComplex.setCoordinates(currentCoordinatesStr);
+    editingComplex.setAvatarUri(avatarUri != null ? avatarUri.toString() : null);
+    editingComplex.setFacilityPhotoUris(photoStrs);
 
-                @Override
-                public void onError(String error) {
-                    Toast.makeText(AddComplexActivity.this, "Lỗi lưu Firebase: " + error, Toast.LENGTH_SHORT).show();
-                }
-            });
+    // Nếu OwnerComplexManager vẫn giữ cache/state local thì đồng bộ thêm nếu cần
+    FirebaseComplexHelper.saveOrUpdateComplex(editingComplex, new FirebaseComplexHelper.OnActionListener() {
+        @Override
+        public void onSuccess(String message) {
+            Intent resultIntent = new Intent();
+            resultIntent.putExtra("UPDATED_COMPLEX_ID", editingComplex.getId());
+            resultIntent.putExtra("UPDATED_COMPLEX_NAME", name);
+            setResult(RESULT_OK, resultIntent);
+
+            Toast.makeText(AddComplexActivity.this, "Đã cập nhật cụm sân \"" + name + "\" thành công!", Toast.LENGTH_LONG).show();
+            finish();
+        }
+
+        @Override
+        public void onError(String error) {
+            Toast.makeText(AddComplexActivity.this, "Lỗi cập nhật Firebase: " + error, Toast.LENGTH_SHORT).show();
+        }
+    });
+} else {
+    String ownerIdOrPhone = "0888888888"; // TODO: lấy động từ session/user hiện tại nếu có
+    fpoly.duan1.sporthub_new.model.OwnerComplex newComplex = new fpoly.duan1.sporthub_new.model.OwnerComplex(
+            "cx_" + System.currentTimeMillis(),
+            name,
+            phone,
+            fullAddress.toString(),
+            hoursStr,
+            status,
+            0,
+            desc,
+            true,
+            currentLatitude,
+            currentLongitude,
+            currentCoordinatesStr,
+            ownerIdOrPhone
+    );
+    if (avatarUri != null) {
+        newComplex.setAvatarUri(avatarUri.toString());
+    }
+    newComplex.setFacilityPhotoUris(photoStrs);
+    newComplex.setSubPitches(new ArrayList<>());
+    newComplex.setSubPitchesCount(0);
+
+    FirebaseComplexHelper.saveOrUpdateComplex(newComplex, new FirebaseComplexHelper.OnActionListener() {
+        @Override
+        public void onSuccess(String message) {
+            Toast.makeText(AddComplexActivity.this, "Tạo cụm sân \"" + name + "\" thành công lên Firebase!", Toast.LENGTH_LONG).show();
+            finish();
+        }
+
+        @Override
+        public void onError(String error) {
+            Toast.makeText(AddComplexActivity.this, "Lỗi lưu Firebase: " + error, Toast.LENGTH_SHORT).show();
+        }
+    });
+}
         });
+    }
+
+    private void populateEditMode(fpoly.duan1.sporthub_new.model.OwnerComplex complex) {
+        TextView tvTopSubtitle = findViewById(R.id.tvAddComplexTopSubtitle);
+        TextView tvTitle = findViewById(R.id.tvAddComplexTitle);
+        TextView tvSubtitle = findViewById(R.id.tvAddComplexSubtitle);
+        View noticeBefore = findViewById(R.id.layoutNoticeBeforeCreate);
+        View noticeAfter = findViewById(R.id.layoutNoticeAfterCreate);
+        TextView btnSubmit = findViewById(R.id.btnSubmitCreateComplex);
+
+        if (tvTopSubtitle != null) tvTopSubtitle.setText("CƠ SỞ / SỬA CỤM SÂN");
+        if (tvTitle != null) tvTitle.setText("Sửa cụm sân");
+        if (tvSubtitle != null) tvSubtitle.setText("Cập nhật thông tin chung, địa chỉ và giờ hoạt động của cụm sân.");
+        if (noticeBefore != null) noticeBefore.setVisibility(View.GONE);
+        if (noticeAfter != null) noticeAfter.setVisibility(View.GONE);
+        if (btnSubmit != null) btnSubmit.setText("Lưu thay đổi");
+
+        if (edtComplexName != null) edtComplexName.setText(complex.getName());
+        if (edtComplexHotline != null) edtComplexHotline.setText(complex.getHotline());
+        if (edtComplexDescription != null && complex.getDescription() != null) {
+            edtComplexDescription.setText(complex.getDescription());
+        }
+
+        // Parse hours
+        String hours = complex.getHours();
+        if (hours != null && !hours.isEmpty()) {
+            try {
+                String timePart = hours.split("·")[0].trim();
+                String[] range = timePart.split("[–-]");
+                if (range.length == 2) {
+                    if (tvOpenTime != null) tvOpenTime.setText("🕒  " + range[0].trim());
+                    if (tvCloseTime != null) tvCloseTime.setText("🕒  " + range[1].trim());
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // Status
+        if ("ACTIVE".equalsIgnoreCase(complex.getStatus())) {
+            if (rbStatusActive != null) {
+                rbStatusActive.setChecked(true);
+                rbStatusActive.setBackgroundResource(R.drawable.bg_radio_option_active);
+            }
+            if (rbStatusPaused != null) {
+                rbStatusPaused.setBackgroundResource(R.drawable.bg_radio_option_inactive);
+            }
+        } else {
+            if (rbStatusPaused != null) {
+                rbStatusPaused.setChecked(true);
+                rbStatusPaused.setBackgroundResource(R.drawable.bg_radio_option_active);
+            }
+            if (rbStatusActive != null) {
+                rbStatusActive.setBackgroundResource(R.drawable.bg_radio_option_inactive);
+            }
+        }
+
+        // Map coordinates
+        if (complex.getLatitude() != 0 && complex.getLongitude() != 0) {
+            currentLatitude = complex.getLatitude();
+            currentLongitude = complex.getLongitude();
+            currentCoordinatesStr = (complex.getCoordinates() != null && !complex.getCoordinates().isEmpty())
+                    ? complex.getCoordinates()
+                    : String.format(Locale.US, "%.4f° B, %.4f° Đ", currentLatitude, currentLongitude);
+            isLocationPinned = true;
+            if (tvPinStatusBadge != null) {
+                tvPinStatusBadge.setText("✓ Đã ghim: " + currentCoordinatesStr);
+                tvPinStatusBadge.setBackgroundResource(R.drawable.bg_pill_pinned);
+                tvPinStatusBadge.setTextColor(Color.parseColor("#15803D"));
+            }
+        }
+
+        // Parse address and pre-select City -> District -> Ward spinners
+        String fullAddress = complex.getAddress() != null ? complex.getAddress() : "";
+        String lowerAddr = fullAddress.toLowerCase(Locale.ROOT);
+
+        List<String> cities = new ArrayList<>(locationData.keySet());
+        String matchedCity = cities.get(0);
+        int cityIndex = 0;
+
+        for (int i = 0; i < cities.size(); i++) {
+            String cName = cities.get(i);
+            String cLower = cName.toLowerCase(Locale.ROOT);
+            if (lowerAddr.contains(cLower)
+                    || (cName.contains("Hồ Chí Minh") && (lowerAddr.contains("tp.hcm") || lowerAddr.contains("hcm")))
+                    || (cName.contains("Hà Nội") && lowerAddr.contains("hà nội"))) {
+                matchedCity = cName;
+                cityIndex = i;
+                break;
+            }
+        }
+
+        String matchedDistrict = null;
+        String matchedWard = null;
+        Map<String, List<String>> distMap = locationData.get(matchedCity);
+        if (distMap != null) {
+            for (Map.Entry<String, List<String>> entry : distMap.entrySet()) {
+                String dName = entry.getKey();
+                String dClean = dName.replace("TP. ", "").replace("Quận ", "").trim().toLowerCase(Locale.ROOT);
+                if (lowerAddr.contains(dName.toLowerCase(Locale.ROOT)) || (!dClean.isEmpty() && lowerAddr.contains(dClean))) {
+                    matchedDistrict = dName;
+                    for (String wName : entry.getValue()) {
+                        if (lowerAddr.contains(wName.toLowerCase(Locale.ROOT))) {
+                            matchedWard = wName;
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        lastCity = matchedCity;
+        lastDistrict = matchedDistrict;
+        pendingDistrict = matchedDistrict;
+        pendingWard = matchedWard;
+        spCity.setSelection(cityIndex, false);
+        updateDistrictsForCity(matchedCity);
+
+        // Extract street address (first comma-separated segment if multiple segments)
+        if (edtComplexAddress != null && !fullAddress.isEmpty()) {
+            String[] parts = fullAddress.split(",");
+            edtComplexAddress.setText(parts[0].trim());
+        }
+
+        // Restore photos if any
+        if (complex.getAvatarUri() != null && !complex.getAvatarUri().isEmpty()) {
+            try {
+                avatarUri = Uri.parse(complex.getAvatarUri());
+                if (layoutUploadAvatar != null) layoutUploadAvatar.setVisibility(View.GONE);
+                if (cardAvatarPreview != null) cardAvatarPreview.setVisibility(View.VISIBLE);
+                fpoly.duan1.sporthub_new.helper.OwnerImageHelper.loadUriIntoImageView(
+                        imgAvatarPreview,
+                        complex.getAvatarUri(),
+                        R.drawable.bg_profile_pitch_banner,
+                        ImageView.ScaleType.CENTER_CROP
+                );
+            } catch (Exception ignored) {}
+        }
+
+        if (complex.getFacilityPhotoUris() != null && !complex.getFacilityPhotoUris().isEmpty()) {
+            facilityPhotoUris.clear();
+            for (String s : complex.getFacilityPhotoUris()) {
+                try {
+                    facilityPhotoUris.add(Uri.parse(s));
+                } catch (Exception ignored) {}
+            }
+            renderFacilityPhotos();
+        }
     }
 
     private void showPinMapDialog() {
@@ -745,5 +1022,11 @@ public class AddComplexActivity extends AppCompatActivity {
             dialog.getWindow().setGravity(Gravity.BOTTOM);
         }
         dialog.show();
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 }

@@ -37,6 +37,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvAddSubPitchSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -84,7 +85,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/chipPitch5"
+            android:id="@+id/chipAddPitch5"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="6dp"
@@ -97,7 +98,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/chipPitch7"
+            android:id="@+id/chipAddPitch7"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="3dp"
@@ -109,7 +110,7 @@
             android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/chipPitch11"
+            android:id="@+id/chipAddPitch11"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="6dp"
@@ -143,7 +144,7 @@
                 android:textSize="12sp" />
 
             <EditText
-                android:id="@+id/edtPitchLength"
+                android:id="@+id/edtDialogPitchLength"
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
                 android:layout_marginTop="4dp"
@@ -170,7 +171,7 @@
                 android:textSize="12sp" />
 
             <EditText
-                android:id="@+id/edtPitchWidth"
+                android:id="@+id/edtDialogPitchWidth"
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
                 android:layout_marginTop="4dp"
@@ -193,7 +194,7 @@
         android:textSize="12sp" />
 
     <EditText
-        android:id="@+id/edtPitchSurface"
+        android:id="@+id/edtDialogPitchSurface"
         android:layout_width="match_parent"
         android:layout_height="42dp"
         android:layout_marginTop="4dp"
@@ -229,6 +230,7 @@
 
     <!-- Switch Sân ghép -->
     <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchDialogPitchMerged"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"

@@ -23,7 +23,7 @@ public class OwnerComplexManager {
     }
 
     private void initDefaultComplexes() {
-        complexList.add(new OwnerComplex(
+        OwnerComplex thangLong = new OwnerComplex(
                 "tl",
                 "Cụm Sân Thăng Long",
                 "0908 123 456",
@@ -36,9 +36,15 @@ public class OwnerComplexManager {
                 21.0458,
                 105.7981,
                 "21.0458° B, 105.7981° Đ"
-        ));
+        );
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_5a", "Sân 5-A", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_5b", "Sân 5-B", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_71", "Sân 7-1 (ghép)", "Sân 7", "33 × 52 m · Ghép từ 5-A và 5-B", "380.000đ/giờ", false, ""));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_72", "Sân 7-2", "Sân 7", "30 × 50 m · Monofilament 5,5 cm", "380.000đ/giờ", true, "Bảo dưỡng hạt cao su định kỳ, căng lưới"));
+        thangLong.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("tl_11", "Sân 11", "Sân 11", "68 × 105 m · Cỏ tự nhiên Zeon Zoysia", "1.200.000đ/giờ", false, ""));
+        complexList.add(thangLong);
 
-        complexList.add(new OwnerComplex(
+        OwnerComplex maiDich = new OwnerComplex(
                 "md",
                 "Cụm sân Mai Dịch",
                 "0918 654 321",
@@ -51,7 +57,12 @@ public class OwnerComplexManager {
                 21.0375,
                 105.7825,
                 "21.0375° B, 105.7825° Đ"
-        ));
+        );
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_5a", "Sân 5-A", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_5b", "Sân 5-B", "Sân 5", "20 × 40 m · Cỏ kim cương 5 cm", "220.000đ/giờ", false, ""));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_71", "Sân 7-1 (ghép)", "Sân 7", "33 × 52 m · Ghép từ 5-A và 5-B", "380.000đ/giờ", false, ""));
+        maiDich.addSubPitch(new fpoly.duan1.sporthub_new.model.SubPitch("md_72", "Sân 7-2", "Sân 7", "30 × 50 m · Monofilament 5,5 cm", "380.000đ/giờ", true, "Bảo dưỡng hạt cao su định kỳ, căng lưới"));
+        complexList.add(maiDich);
 
         complexList.add(new OwnerComplex(
                 "rs",
@@ -109,6 +120,16 @@ public class OwnerComplexManager {
         return false;
     }
 
+    public OwnerComplex getComplexById(String id) {
+        if (id == null) return null;
+        for (OwnerComplex c : complexList) {
+            if (id.equals(c.getId())) {
+                return c;
+            }
+        }
+        return null;
+    }
+
     public OwnerComplex getComplexByName(String name) {
         if (name == null) return null;
         for (OwnerComplex c : complexList) {
@@ -123,6 +144,23 @@ public class OwnerComplexManager {
             }
         }
         return null;
+    }
+
+    public boolean updateComplex(String id, String name, String hotline, String address, String hours, String status, String description, double latitude, double longitude, String coordinates) {
+        OwnerComplex complex = getComplexById(id);
+        if (complex != null) {
+            complex.setName(name);
+            complex.setHotline(hotline);
+            complex.setAddress(address);
+            complex.setHours(hours);
+            complex.setStatus(status);
+            complex.setDescription(description);
+            complex.setLatitude(latitude);
+            complex.setLongitude(longitude);
+            complex.setCoordinates(coordinates);
+            return true;
+        }
+        return false;
     }
 
     public boolean updateCoordinates(String complexName, double lat, double lng, String coordinatesStr) {

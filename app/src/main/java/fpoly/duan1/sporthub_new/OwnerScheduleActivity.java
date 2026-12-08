@@ -21,15 +21,13 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
 import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
 import fpoly.duan1.sporthub_new.model.BookingItem;
 
@@ -42,20 +40,28 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         public String sub; // e.g. "S7", "V-Bank", "FC Tân Thuận"
         public String phone;
         public String fee;
+        public String date;
 
         public SlotData(String type, String team, String statusLabel, String sub, String phone, String fee) {
+            this(type, team, statusLabel, sub, phone, fee, "");
+        }
+
+        public SlotData(String type, String team, String statusLabel, String sub, String phone, String fee, String date) {
             this.type = type;
             this.team = team;
             this.statusLabel = statusLabel;
             this.sub = sub;
             this.phone = phone;
             this.fee = fee;
+            this.date = date;
         }
     }
 
     private String currentComplexName = "Cụm Sân Thăng Long";
+    private final Calendar currentScheduleCalendar = Calendar.getInstance();
 
     // Column header TextViews
+    private TextView tvScheduleHeaderDate;
     private TextView tvColPitch1, tvColPitch2, tvColPitch3, tvColPitch4;
 
     // Grid slots: 7 rows x 4 columns
@@ -88,11 +94,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_owner_schedule);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainOwnerSchedule), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
-            return insets;
-        });
+        OwnerBottomNavHelper.applyInsetsAndDisableTransitions(this, R.id.mainOwnerSchedule);
 
         initScheduleData();
         initViews();
@@ -102,66 +104,120 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     }
 
     private void initScheduleData() {
+        String todayKey = formatDateKey(currentScheduleCalendar);
+        String todayLabel = formatVietnameseDate(currentScheduleCalendar);
+
         // --- 1. CỤM SÂN THĂNG LONG ---
-        Map<Integer, SlotData> tlMap = new HashMap<>();
-        for (int r = 0; r < 7; r++) {
-            for (int c = 0; c < 4; c++) {
-                tlMap.put(gridSlotIds[r][c], new SlotData("AVAILABLE", "", "+", "", "", ""));
-            }
-        }
+        Map<Integer, SlotData> tlMap = createDefaultScheduleMap("THANG_LONG");
         // Thăng Long: Matches
-        tlMap.put(R.id.slot_1630_5A, new SlotData("BOOKED_SINGLE", "FC Bán Trà", "Đặt lẻ", "S7", "0912 345 678 (Anh Trà)", "240.000đ · Đã cọc 100k"));
-        tlMap.put(R.id.slot_1800_5A, new SlotData("BOOKED_LIVE", "Ngân hàng", "● LIVE · Đang đá", "V-Bank", "0978 111 222 (Anh Tùng)", "310.000đ · Đã thanh toán QR"));
-        tlMap.put(R.id.slot_1800_5B, new SlotData("BOOKED_LIVE", "FC Tân Thuận", "● LIVE · Đang đá", "", "0933 445 566 (Anh Thuận)", "310.000đ · Đã thanh toán tiền mặt"));
-        tlMap.put(R.id.slot_1930_5A, new SlotData("BOOKED_FIXED", "BĐS Khang Điền", "Cố định", "", "0903 888 999 (Anh Điền)", "310.000đ · Hợp đồng tháng"));
-        tlMap.put(R.id.slot_1930_71, new SlotData("BOOKED_SINGLE", "Liên doanh Nhật Việt", "Đặt lẻ", "", "0966 777 888 (Anh Kenji)", "580.000đ · Đã cọc 300k"));
-        // Thăng Long: Sân 7-2 bảo trì thay mặt cỏ
-        for (int r = 0; r < 7; r++) {
-            tlMap.put(gridSlotIds[r][3], new SlotData("MAINTENANCE", "", "Bảo trì", "", "", ""));
-        }
-        complexSchedules.put("THANG_LONG", tlMap);
+        tlMap.put(R.id.slot_1630_5A, new SlotData("BOOKED_SINGLE", "FC Bán Trà", "Đặt lẻ", "S7", "0912 345 678 (Anh Trà)", "240.000đ · Đã cọc 100k", todayLabel));
+        tlMap.put(R.id.slot_1800_5A, new SlotData("BOOKED_LIVE", "Ngân hàng", "● LIVE · Đang đá", "V-Bank", "0978 111 222 (Anh Tùng)", "310.000đ · Đã thanh toán QR", todayLabel));
+        tlMap.put(R.id.slot_1800_5B, new SlotData("BOOKED_LIVE", "FC Tân Thuận", "● LIVE · Đang đá", "", "0933 445 566 (Anh Thuận)", "310.000đ · Đã thanh toán tiền mặt", todayLabel));
+        tlMap.put(R.id.slot_1930_5A, new SlotData("BOOKED_FIXED", "BĐS Khang Điền", "Cố định", "", "0903 888 999 (Anh Điền)", "310.000đ · Hợp đồng tháng", todayLabel));
+        tlMap.put(R.id.slot_1930_71, new SlotData("BOOKED_SINGLE", "Liên doanh Nhật Việt", "Đặt lẻ", "", "0966 777 888 (Anh Kenji)", "580.000đ · Đã cọc 300k", todayLabel));
+        complexSchedules.put(makeScheduleKey("THANG_LONG", todayKey), tlMap);
 
         // --- 2. CỤM SÂN MAI DỊCH (Lịch khác biệt hoàn toàn, Sân 7-2 hoạt động bình thường) ---
-        Map<Integer, SlotData> mdMap = new HashMap<>();
-        for (int r = 0; r < 7; r++) {
-            for (int c = 0; c < 4; c++) {
-                mdMap.put(gridSlotIds[r][c], new SlotData("AVAILABLE", "", "+", "", "", ""));
-            }
-        }
+        Map<Integer, SlotData> mdMap = createDefaultScheduleMap("MAI_DICH");
         // Mai Dịch: Matches
-        mdMap.put(R.id.slot_0730_5A, new SlotData("BOOKED_SINGLE", "FC Sinh Viên", "Đặt lẻ", "ĐHQG", "0988 234 567 (Anh Nam)", "200.000đ · Đã cọc 100k"));
-        mdMap.put(R.id.slot_1500_5B, new SlotData("BOOKED_SINGLE", "FC Giao Hữu", "Đặt lẻ", "FPoly", "0945 112 233 (Anh Thắng)", "220.000đ · Đã thanh toán"));
-        mdMap.put(R.id.slot_1630_71, new SlotData("BOOKED_FIXED", "FC Văn Phòng", "Cố định", "FPT", "0909 333 444 (Anh Hoàng)", "450.000đ · Hợp đồng cố định"));
-        mdMap.put(R.id.slot_1800_5B, new SlotData("BOOKED_SINGLE", "FC Kiến Trúc", "Đặt lẻ", "Sân 5", "0918 888 777 (Anh Duy)", "310.000đ · Đã thanh toán QR"));
-        mdMap.put(R.id.slot_1800_71, new SlotData("BOOKED_FIXED", "FC Cựu Cầu Thủ", "Cố định", "Sân 7", "0977 665 544 (Anh Bảo)", "490.000đ · Hợp đồng tháng"));
-        mdMap.put(R.id.slot_1930_72, new SlotData("BOOKED_LIVE", "FC Cầu Giấy", "● LIVE · Đang đá", "Sân 7-2", "0972 123 456 (Anh Quân)", "580.000đ · Đã thanh toán"));
-        mdMap.put(R.id.slot_2100_5A, new SlotData("BOOKED_SINGLE", "CLB Đêm Muộn", "Đặt lẻ", "Sân 5-1", "0936 999 888 (Anh Tuấn)", "240.000đ · Đã cọc 100k"));
-        complexSchedules.put("MAI_DICH", mdMap);
+        mdMap.put(R.id.slot_0730_5A, new SlotData("BOOKED_SINGLE", "FC Sinh Viên", "Đặt lẻ", "ĐHQG", "0988 234 567 (Anh Nam)", "200.000đ · Đã cọc 100k", todayLabel));
+        mdMap.put(R.id.slot_1500_5B, new SlotData("BOOKED_SINGLE", "FC Giao Hữu", "Đặt lẻ", "FPoly", "0945 112 233 (Anh Thắng)", "220.000đ · Đã thanh toán", todayLabel));
+        mdMap.put(R.id.slot_1630_71, new SlotData("BOOKED_FIXED", "FC Văn Phòng", "Cố định", "FPT", "0909 333 444 (Anh Hoàng)", "450.000đ · Hợp đồng cố định", todayLabel));
+        mdMap.put(R.id.slot_1800_5B, new SlotData("BOOKED_SINGLE", "FC Kiến Trúc", "Đặt lẻ", "Sân 5", "0918 888 777 (Anh Duy)", "310.000đ · Đã thanh toán QR", todayLabel));
+        mdMap.put(R.id.slot_1800_71, new SlotData("BOOKED_FIXED", "FC Cựu Cầu Thủ", "Cố định", "Sân 7", "0977 665 544 (Anh Bảo)", "490.000đ · Hợp đồng tháng", todayLabel));
+        mdMap.put(R.id.slot_1930_72, new SlotData("BOOKED_LIVE", "FC Cầu Giấy", "● LIVE · Đang đá", "Sân 7-2", "0972 123 456 (Anh Quân)", "580.000đ · Đã thanh toán", todayLabel));
+        mdMap.put(R.id.slot_2100_5A, new SlotData("BOOKED_SINGLE", "CLB Đêm Muộn", "Đặt lẻ", "Sân 5-1", "0936 999 888 (Anh Tuấn)", "240.000đ · Đã cọc 100k", todayLabel));
+        complexSchedules.put(makeScheduleKey("MAI_DICH", todayKey), mdMap);
 
         // --- 3. TẤT CẢ CÁC SÂN (Tổng hợp các trận tiêu biểu của toàn hệ thống) ---
-        Map<Integer, SlotData> allMap = new HashMap<>();
-        for (int r = 0; r < 7; r++) {
-            for (int c = 0; c < 4; c++) {
-                allMap.put(gridSlotIds[r][c], new SlotData("AVAILABLE", "", "+", "", "", ""));
-            }
-        }
-        allMap.put(R.id.slot_0730_71, new SlotData("BOOKED_SINGLE", "FC Sinh Viên", "Đặt lẻ", "MD 5-1", "0988 234 567", "200.000đ"));
-        allMap.put(R.id.slot_1630_5A, new SlotData("BOOKED_SINGLE", "FC Bán Trà", "Đặt lẻ", "TL 5-A", "0912 345 678", "240.000đ"));
-        allMap.put(R.id.slot_1800_5A, new SlotData("BOOKED_LIVE", "Ngân hàng", "● LIVE", "TL 5-A", "0978 111 222", "310.000đ"));
-        allMap.put(R.id.slot_1930_5A, new SlotData("BOOKED_FIXED", "BĐS Khang Điền", "Cố định", "TL 5-A", "0903 888 999", "310.000đ"));
-        allMap.put(R.id.slot_1930_5B, new SlotData("BOOKED_SINGLE", "Nhật Việt", "Đặt lẻ", "TL 7-1", "0966 777 888", "580.000đ"));
-        allMap.put(R.id.slot_1930_72, new SlotData("BOOKED_LIVE", "FC Cầu Giấy", "● LIVE", "MD 7-2", "0972 123 456", "580.000đ"));
-        allMap.put(R.id.slot_2100_71, new SlotData("BOOKED_SINGLE", "Đêm Muộn", "Đặt lẻ", "MD 5-1", "0936 999 888", "240.000đ"));
-        complexSchedules.put("ALL", allMap);
+        Map<Integer, SlotData> allMap = createDefaultScheduleMap("ALL");
+        allMap.put(R.id.slot_0730_71, new SlotData("BOOKED_SINGLE", "FC Sinh Viên", "Đặt lẻ", "MD 5-1", "0988 234 567", "200.000đ", todayLabel));
+        allMap.put(R.id.slot_1630_5A, new SlotData("BOOKED_SINGLE", "FC Bán Trà", "Đặt lẻ", "TL 5-A", "0912 345 678", "240.000đ", todayLabel));
+        allMap.put(R.id.slot_1800_5A, new SlotData("BOOKED_LIVE", "Ngân hàng", "● LIVE", "TL 5-A", "0978 111 222", "310.000đ", todayLabel));
+        allMap.put(R.id.slot_1930_5A, new SlotData("BOOKED_FIXED", "BĐS Khang Điền", "Cố định", "TL 5-A", "0903 888 999", "310.000đ", todayLabel));
+        allMap.put(R.id.slot_1930_5B, new SlotData("BOOKED_SINGLE", "Nhật Việt", "Đặt lẻ", "TL 7-1", "0966 777 888", "580.000đ", todayLabel));
+        allMap.put(R.id.slot_1930_72, new SlotData("BOOKED_LIVE", "FC Cầu Giấy", "● LIVE", "MD 7-2", "0972 123 456", "580.000đ", todayLabel));
+        allMap.put(R.id.slot_2100_71, new SlotData("BOOKED_SINGLE", "Đêm Muộn", "Đặt lẻ", "MD 5-1", "0936 999 888", "240.000đ", todayLabel));
+        complexSchedules.put(makeScheduleKey("ALL", todayKey), allMap);
 
         // --- 4. CỤM SÂN RIVERSIDE (Đang tạm ngưng nâng cấp) ---
-        Map<Integer, SlotData> rsMap = new HashMap<>();
+        Map<Integer, SlotData> rsMap = createDefaultScheduleMap("RIVERSIDE");
+        complexSchedules.put(makeScheduleKey("RIVERSIDE", todayKey), rsMap);
+    }
+
+    private Map<Integer, SlotData> createDefaultScheduleMap(String complexKey) {
+        Map<Integer, SlotData> map = new HashMap<>();
         for (int r = 0; r < 7; r++) {
             for (int c = 0; c < 4; c++) {
-                rsMap.put(gridSlotIds[r][c], new SlotData("MAINTENANCE", "", "Tạm ngưng", "", "", ""));
+                if ("RIVERSIDE".equals(complexKey)) {
+                    map.put(gridSlotIds[r][c], new SlotData("MAINTENANCE", "", "Tạm ngưng", "", "", ""));
+                } else if ("THANG_LONG".equals(complexKey) && c == 3) {
+                    map.put(gridSlotIds[r][c], new SlotData("MAINTENANCE", "", "Bảo trì", "", "", ""));
+                } else {
+                    map.put(gridSlotIds[r][c], new SlotData("AVAILABLE", "", "+", "", "", ""));
+                }
             }
         }
-        complexSchedules.put("RIVERSIDE", rsMap);
+        return map;
+    }
+
+    private Map<Integer, SlotData> getOrCreateScheduleMap(String complexKey, String dateKey) {
+        String fullKey = makeScheduleKey(complexKey, dateKey);
+        Map<Integer, SlotData> map = complexSchedules.get(fullKey);
+        if (map == null) {
+            map = createDefaultScheduleMap(complexKey);
+            complexSchedules.put(fullKey, map);
+        }
+        return map;
+    }
+
+    private String makeScheduleKey(String complexKey, String dateKey) {
+        return complexKey + "_" + dateKey;
+    }
+
+    private String formatDateKey(Calendar cal) {
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH) + 1,
+                cal.get(Calendar.DAY_OF_MONTH));
+    }
+
+    private String formatVietnameseDate(Calendar cal) {
+        String dayOfWeek;
+        switch (cal.get(Calendar.DAY_OF_WEEK)) {
+            case Calendar.SUNDAY:
+                dayOfWeek = "Chủ Nhật";
+                break;
+            case Calendar.MONDAY:
+                dayOfWeek = "Thứ Hai";
+                break;
+            case Calendar.TUESDAY:
+                dayOfWeek = "Thứ Ba";
+                break;
+            case Calendar.WEDNESDAY:
+                dayOfWeek = "Thứ Tư";
+                break;
+            case Calendar.THURSDAY:
+                dayOfWeek = "Thứ Năm";
+                break;
+            case Calendar.FRIDAY:
+                dayOfWeek = "Thứ Sáu";
+                break;
+            default:
+                dayOfWeek = "Thứ Bảy";
+                break;
+        }
+        return String.format(Locale.US, "%s, %02d/%02d/%04d",
+                dayOfWeek,
+                cal.get(Calendar.DAY_OF_MONTH),
+                cal.get(Calendar.MONTH) + 1,
+                cal.get(Calendar.YEAR));
+    }
+
+    private void updateScheduleDateHeader() {
+        if (tvScheduleHeaderDate != null) {
+            tvScheduleHeaderDate.setText(formatVietnameseDate(currentScheduleCalendar));
+        }
     }
 
     private void initViews() {
@@ -170,12 +226,32 @@ public class OwnerScheduleActivity extends AppCompatActivity {
             currentComplexName = passedComplex;
         }
 
+        tvScheduleHeaderDate = findViewById(R.id.tvScheduleHeaderDate);
         tvColPitch1 = findViewById(R.id.tvColPitch1);
         tvColPitch2 = findViewById(R.id.tvColPitch2);
         tvColPitch3 = findViewById(R.id.tvColPitch3);
         tvColPitch4 = findViewById(R.id.tvColPitch4);
 
         updateHeaderSubtitle();
+        updateScheduleDateHeader();
+
+        View layoutDateFilter = findViewById(R.id.layoutScheduleDateFilter);
+        if (layoutDateFilter != null) {
+            layoutDateFilter.setOnClickListener(v -> {
+                DatePickerDialog datePicker = new DatePickerDialog(
+                        OwnerScheduleActivity.this,
+                        (view, year, month, dayOfMonth) -> {
+                            currentScheduleCalendar.set(year, month, dayOfMonth);
+                            updateScheduleDateHeader();
+                            loadScheduleForComplex(currentComplexName);
+                        },
+                        currentScheduleCalendar.get(Calendar.YEAR),
+                        currentScheduleCalendar.get(Calendar.MONTH),
+                        currentScheduleCalendar.get(Calendar.DAY_OF_MONTH)
+                );
+                datePicker.show();
+            });
+        }
 
         TextView tvSub = findViewById(R.id.tvScheduleHeaderSubtitle);
         if (tvSub != null) {
@@ -195,16 +271,11 @@ public class OwnerScheduleActivity extends AppCompatActivity {
             });
         }
 
-        View btnFixed = findViewById(R.id.btnFixedBooking);
-        if (btnFixed != null) {
-            btnFixed.setOnClickListener(v -> showFixedBookingDialog());
-        }
-
         View badgeRoleSchedule = findViewById(R.id.badgeRoleSchedule);
         if (badgeRoleSchedule != null) {
             badgeRoleSchedule.setOnClickListener(v -> {
                 Intent intent = new Intent(OwnerScheduleActivity.this, OwnerProfileActivity.class);
-                startActivity(intent);
+                OwnerBottomNavHelper.startActivityNoAnim(OwnerScheduleActivity.this, intent);
             });
         }
     }
@@ -326,6 +397,8 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     }
 
     private void loadScheduleForComplex(String complexName) {
+        String key = normalizeComplexKey(complexName);
+        Map<Integer, SlotData> map = getOrCreateScheduleMap(key, formatDateKey(currentScheduleCalendar));
         currentComplexName = complexName;
         updateHeaderSubtitle();
 
@@ -543,6 +616,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         TextView tvTeam = dialogView.findViewById(R.id.tvDetailTeamName);
         TextView tvStatus = dialogView.findViewById(R.id.tvDetailStatusBadge);
         TextView tvPitch = dialogView.findViewById(R.id.tvDetailPitchSubtitle);
+        TextView tvDate = dialogView.findViewById(R.id.tvDetailDate);
         TextView tvTime = dialogView.findViewById(R.id.tvDetailTime);
         TextView tvPhone = dialogView.findViewById(R.id.tvDetailPhone);
         TextView tvFee = dialogView.findViewById(R.id.tvDetailFee);
@@ -550,6 +624,9 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         if (tvTeam != null) tvTeam.setText(data.team);
         if (tvStatus != null) tvStatus.setText(data.statusLabel != null ? data.statusLabel : "Đặt sân");
         if (tvPitch != null) tvPitch.setText(pitch + " · " + currentComplexName);
+        if (tvDate != null) {
+            tvDate.setText(data.date != null && !data.date.isEmpty() ? data.date : formatVietnameseDate(currentScheduleCalendar));
+        }
         if (tvTime != null) tvTime.setText(time);
         if (tvPhone != null) tvPhone.setText(data.phone != null && !data.phone.isEmpty() ? data.phone : "0908 123 456");
         if (tvFee != null) tvFee.setText(data.fee != null && !data.fee.isEmpty() ? data.fee : "240.000đ");
@@ -598,6 +675,12 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                             .setTitle("Xác nhận hủy trận: " + data.team)
                             .setMessage("• Đội: " + data.team + "\n• Sân: " + pitch + " (" + time + ")\n• Lý do: " + chosenReason + "\n\nKhung giờ này sẽ được mở lại cho khách khác đặt ngay lập tức.")
                             .setPositiveButton("Hủy trận ngay", (d2, which2) -> {
+                                // 1. Chuyển slot thành AVAILABLE
+                                SlotData availableData = new SlotData("AVAILABLE", "", "+", "", "", "");
+
+                                String key = normalizeComplexKey(currentComplexName);
+                                Map<Integer, SlotData> map = getOrCreateScheduleMap(key, formatDateKey(currentScheduleCalendar));
+                                map.put(slot.getId(), availableData);
                                 String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
                                 if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
                                     complexKey = "all";
@@ -643,11 +726,35 @@ public class OwnerScheduleActivity extends AppCompatActivity {
 
         TextView tvPitch = dialogView.findViewById(R.id.tvSchedulePitch);
         TextView tvTime = dialogView.findViewById(R.id.tvScheduleTime);
+        TextView tvDate = dialogView.findViewById(R.id.tvScheduleDate);
+        View layoutDate = dialogView.findViewById(R.id.layoutScheduleDate);
         EditText edtTeam = dialogView.findViewById(R.id.edtScheduleTeam);
         EditText edtPhone = dialogView.findViewById(R.id.edtSchedulePhone);
         EditText edtFee = dialogView.findViewById(R.id.edtScheduleFee);
 
         final String[] bookingType = {"Đặt lẻ"};
+        final Calendar selectedBookingCal = (Calendar) currentScheduleCalendar.clone();
+
+        if (tvDate != null) {
+            tvDate.setText(formatVietnameseDate(selectedBookingCal));
+        }
+        if (layoutDate != null) {
+            layoutDate.setOnClickListener(v -> {
+                DatePickerDialog datePicker = new DatePickerDialog(
+                        OwnerScheduleActivity.this,
+                        (view, year, month, dayOfMonth) -> {
+                            selectedBookingCal.set(year, month, dayOfMonth);
+                            if (tvDate != null) {
+                                tvDate.setText(formatVietnameseDate(selectedBookingCal));
+                            }
+                        },
+                        selectedBookingCal.get(Calendar.YEAR),
+                        selectedBookingCal.get(Calendar.MONTH),
+                        selectedBookingCal.get(Calendar.DAY_OF_MONTH)
+                );
+                datePicker.show();
+            });
+        }
 
         if (tvPitch != null) {
             tvPitch.setText(defaultPitch);
@@ -720,6 +827,23 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 return;
             }
 
+            String selectedDateLabel = formatVietnameseDate(selectedBookingCal);
+            String selectedDateKey = formatDateKey(selectedBookingCal);
+            String slotType = "Cố định".equals(bookingType[0]) ? "BOOKED_FIXED" : "BOOKED_SINGLE";
+            SlotData newSlot = new SlotData(slotType, team, bookingType[0], pitch, phone, fee, selectedDateLabel);
+
+            String key = normalizeComplexKey(currentComplexName);
+            Map<Integer, SlotData> map = getOrCreateScheduleMap(key, selectedDateKey);
+
+            int rowIdx = findRowIndexForTime(time);
+            int colIdx = findColIndexForPitch(pitch);
+            if ("Sân 11 (Toàn sân)".equals(pitch) && rowIdx >= 0) {
+                for (int c = 0; c < 4; c++) {
+                    int id = gridSlotIds[rowIdx][c];
+                    SlotData existing = map.get(id);
+                    if (existing == null || !"MAINTENANCE".equals(existing.type)) {
+                        map.put(id, newSlot);
+                    }
             String complexKey = currentComplexName.toLowerCase().replaceAll("[^a-zA-Z0-9]", "_");
             if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
                 complexKey = "all";
@@ -775,10 +899,17 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 if (map != null) {
                     map.put(targetSlot.getId(), newSlot);
                 }
-
-                renderSlot(targetSlot, newSlot, pitch, time);
+            } else if (rowIdx >= 0 && colIdx >= 0) {
+                map.put(gridSlotIds[rowIdx][colIdx], newSlot);
+            } else if (targetSlot != null) {
+                map.put(targetSlot.getId(), newSlot);
             }
 
+            currentScheduleCalendar.setTimeInMillis(selectedBookingCal.getTimeInMillis());
+            updateScheduleDateHeader();
+            loadScheduleForComplex(currentComplexName);
+
+            Toast.makeText(this, "Đã tạo lịch sân thành công cho \"" + team + "\" (" + pitch + " · " + selectedDateLabel + " · " + time + ")!", Toast.LENGTH_LONG).show();
             dialog.dismiss();
         });
 
@@ -788,6 +919,27 @@ public class OwnerScheduleActivity extends AppCompatActivity {
             dialog.getWindow().setGravity(Gravity.BOTTOM);
         }
         dialog.show();
+    }
+
+    private int findRowIndexForTime(String time) {
+        if (time == null) return -1;
+        for (int r = 0; r < timeSlots.length; r++) {
+            if (timeSlots[r].equals(time)) {
+                return r;
+            }
+        }
+        return -1;
+    }
+
+    private int findColIndexForPitch(String pitch) {
+        if (pitch == null) return -1;
+        String[] pitches = getPitchNamesForComplex(currentComplexName);
+        for (int c = 0; c < pitches.length; c++) {
+            if (pitches[c].equals(pitch)) {
+                return c;
+            }
+        }
+        return -1;
     }
 
     /**
@@ -934,30 +1086,12 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
-        findViewById(R.id.navScheduleFacilities).setOnClickListener(v -> {
-            startActivity(new Intent(this, OwnerMainActivity.class));
-            finish();
-        });
-        findViewById(R.id.navScheduleTab).setOnClickListener(v -> {
-            // Đang ở tab Lịch sân
-        });
-        findViewById(R.id.navScheduleStaff).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerStaffActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
-        findViewById(R.id.navScheduleFinance).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerFinanceActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
-        findViewById(R.id.navScheduleReviews).setOnClickListener(v -> {
-            Intent intent = new Intent(this, OwnerReviewActivity.class);
-            intent.putExtra("COMPLEX_NAME", currentComplexName);
-            startActivity(intent);
-            finish();
-        });
+        OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_SCHEDULE, () -> currentComplexName);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 }

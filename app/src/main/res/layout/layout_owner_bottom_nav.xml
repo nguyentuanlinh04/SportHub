@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ownerBottomNavRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/owner_nav_bg"
+    android:elevation="8dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <!-- Tab 1: Cơ sở -->
+    <LinearLayout
+        android:id="@+id/navOwnerFacilities"
+        android:layout_width="0dp"
+        android:layout_height="50dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/navIndicatorFacilities"
+            android:layout_width="38dp"
+            android:layout_height="26dp">
+
+            <ImageView
+                android:id="@+id/navIconFacilities"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_nav_facility"
+                app:tint="@color/owner_nav_inactive" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelFacilities"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Cơ sở"
+            android:textColor="@color/owner_nav_inactive"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Tab 2: Lịch sân -->
+    <LinearLayout
+        android:id="@+id/navOwnerSchedule"
+        android:layout_width="0dp"
+        android:layout_height="50dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/navIndicatorSchedule"
+            android:layout_width="38dp"
+            android:layout_height="26dp">
+
+            <ImageView
+                android:id="@+id/navIconSchedule"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_nav_calendar"
+                app:tint="@color/owner_nav_inactive" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelSchedule"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Lịch sân"
+            android:textColor="@color/owner_nav_inactive"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Tab 3: Nhân sự -->
+    <LinearLayout
+        android:id="@+id/navOwnerStaff"
+        android:layout_width="0dp"
+        android:layout_height="50dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/navIndicatorStaff"
+            android:layout_width="38dp"
+            android:layout_height="26dp">
+
+            <ImageView
+                android:id="@+id/navIconStaff"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_nav_staff"
+                app:tint="@color/owner_nav_inactive" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelStaff"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Nhân sự"
+            android:textColor="@color/owner_nav_inactive"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Tab 4: Thu chi -->
+    <LinearLayout
+        android:id="@+id/navOwnerFinance"
+        android:layout_width="0dp"
+        android:layout_height="50dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/navIndicatorFinance"
+            android:layout_width="38dp"
+            android:layout_height="26dp">
+
+            <ImageView
+                android:id="@+id/navIconFinance"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_nav_finance"
+                app:tint="@color/owner_nav_inactive" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelFinance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Thu chi"
+            android:textColor="@color/owner_nav_inactive"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Tab 5: Đánh giá -->
+    <LinearLayout
+        android:id="@+id/navOwnerReviews"
+        android:layout_width="0dp"
+        android:layout_height="50dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/navIndicatorReviews"
+            android:layout_width="38dp"
+            android:layout_height="26dp">
+
+            <ImageView
+                android:id="@+id/navIconReviews"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_nav_review"
+                app:tint="@color/owner_nav_inactive" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/navLabelReviews"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Đánh giá"
+            android:textColor="@color/owner_nav_inactive"
+            android:textSize="10sp" />
+    </LinearLayout>
+</LinearLayout>

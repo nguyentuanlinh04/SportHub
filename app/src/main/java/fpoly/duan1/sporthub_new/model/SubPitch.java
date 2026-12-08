@@ -3,25 +3,31 @@ package fpoly.duan1.sporthub_new.model;
 import java.io.Serializable;
 
 public class SubPitch implements Serializable {
+public class SubPitch {
     private String pitchId;
     private String complexId;
     private String name;
-    private String type;
+    private String type; // Ví dụ: "Sân 5", "Sân 7", "Sân 11"
     private String specs;
     private long pricePerHour;
-    private String status; // "ACTIVE" or "MAINTENANCE"
+    private String status; // "ACTIVE" hoặc "MAINTENANCE"
+    private String maintenanceReason;
 
     public SubPitch() {
+        this.status = "ACTIVE";
+        this.maintenanceReason = "";
     }
 
-    public SubPitch(String pitchId, String complexId, String name, String type, String specs, long pricePerHour, String status) {
+
+    public SubPitch(String pitchId, String complexId, String name, String type, String specs, long pricePerHour, String status, String maintenanceReason) {
         this.pitchId = pitchId;
         this.complexId = complexId;
         this.name = name;
         this.type = type;
         this.specs = specs;
         this.pricePerHour = pricePerHour;
-        this.status = status;
+        this.status = status != null ? status : "ACTIVE";
+        this.maintenanceReason = maintenanceReason != null ? maintenanceReason : "";
     }
 
     public String getPitchId() {
@@ -56,21 +62,40 @@ public class SubPitch implements Serializable {
         this.type = type;
     }
 
+    public String getSpec() {
+        return spec;
+    }
+
+    public void setSpec(String spec) {
+        this.spec = spec;
+    }
+
+    public String getPricePerHour() {
+        return pricePerHour;
+    }
+
+    public void setPricePerHour(String pricePerHour) {
+        this.pricePerHour = pricePerHour;
+    }
+
+    public boolean isMaintenance() {
+        return maintenance;
+    }
+
+    public void setMaintenance(boolean maintenance) {
+        this.maintenance = maintenance;
+    }
+
+    public String getMaintenanceReason() {
+        return maintenanceReason;
+    }
+
+    public void setMaintenanceReason(String maintenanceReason) {
+        this.maintenanceReason = maintenanceReason != null ? maintenanceReason : "";
     public String getSpecs() {
         return specs;
     }
 
-    public void setSpecs(String specs) {
-        this.specs = specs;
-    }
-
-    public long getPricePerHour() {
-        return pricePerHour;
-    }
-
-    public void setPricePerHour(long pricePerHour) {
-        this.pricePerHour = pricePerHour;
-    }
 
     public String getStatus() {
         return status;

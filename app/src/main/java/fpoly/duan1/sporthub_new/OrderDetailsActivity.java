@@ -38,12 +38,13 @@ public class OrderDetailsActivity extends AppCompatActivity {
             btnBack.setOnClickListener(v -> finish());
         }
 
-        String orderCode = getIntent().getStringExtra("EXTRA_ORDER_CODE");
-        if (orderCode == null || orderCode.trim().isEmpty()) {
+        String rawOrderCode = getIntent().getStringExtra("EXTRA_ORDER_CODE");
+        String orderCode = fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.cleanQrCode(rawOrderCode);
+        if (orderCode.isEmpty()) {
             orderCode = "SH-1108-0152";
         }
 
-        final String finalOrderCode = orderCode.trim();
+        final String finalOrderCode = orderCode;
 
         TextView tvOrderDetailsCode = findViewById(R.id.tvOrderDetailsCode);
         TextView tvOrderDetailsSubtitle = findViewById(R.id.tvOrderDetailsSubtitle);

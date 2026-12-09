@@ -101,10 +101,11 @@ public class StaffQrFragment extends Fragment {
                         .setTitle("Nhập mã đặt sân thủ công")
                         .setView(input)
                         .setPositiveButton("Xác nhận", (dialog, which) -> {
-                            String code = input.getText().toString().trim();
+                            String code = fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.cleanQrCode(input.getText().toString().trim());
                             if (!code.isEmpty()) {
                                 Toast.makeText(getContext(), "Đã tìm thấy đơn " + code + ". Đang chuyển tới chi tiết...", Toast.LENGTH_SHORT).show();
                                 Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
+                                intent.putExtra("EXTRA_ORDER_CODE", code);
                                 startActivity(intent);
                             } else {
                                 Toast.makeText(getContext(), "Vui lòng nhập mã hợp lệ", Toast.LENGTH_SHORT).show();
@@ -165,9 +166,10 @@ public class StaffQrFragment extends Fragment {
                 public void barcodeResult(BarcodeResult result) {
                     if (result.getText() != null && isAdded()) {
                         barcodeScannerView.pause();
-                        String code = result.getText().trim();
+                        String code = fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.cleanQrCode(result.getText());
                         Toast.makeText(getContext(), "Đã quét thành công mã QR: " + code, Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
+                        intent.putExtra("EXTRA_ORDER_CODE", code);
                         startActivity(intent);
                     }
                 }

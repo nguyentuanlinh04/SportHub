@@ -152,7 +152,8 @@ public class CheckInScannerActivity extends AppCompatActivity {
                             tvOrderTitle.setText(scannedCode + " · Khách hàng");
                         }
 
-                        // Cập nhật trạng thái "Đang đá" khi check-in bằng QR thành công
+                        // Cập nhật lịch sử quét gần đây & trạng thái "Đang đá" khi check-in bằng QR thành công
+                        StaffDataStore.addRecentScan(scannedCode, "Khách hàng", "Sân con · Check-in thành công", true);
                         fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.updateBookingStatus(scannedCode, "Đang đá", 0, null);
 
                         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {

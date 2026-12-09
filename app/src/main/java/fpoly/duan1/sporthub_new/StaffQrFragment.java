@@ -9,6 +9,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,9 +29,14 @@ import com.journeyapps.barcodescanner.DecoratedBarcodeView;
 
 import java.util.List;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
+import fpoly.duan1.sporthub_new.helper.StaffDataStore;
+import fpoly.duan1.sporthub_new.model.BookingOrder;
+
 public class StaffQrFragment extends Fragment {
 
     private DecoratedBarcodeView barcodeScannerView;
+    private LinearLayout layoutRecentScansContainer;
     private boolean isTorchOn = false;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher =
@@ -50,6 +57,7 @@ public class StaffQrFragment extends Fragment {
         if (barcodeScannerView != null) {
             barcodeScannerView.setStatusText("");
         }
+        layoutRecentScansContainer = view.findViewById(R.id.layout_recent_scans_container);
 
         // Torch toggle
         FrameLayout btnTorch = view.findViewById(R.id.btn_torch_toggle);
@@ -101,8 +109,14 @@ public class StaffQrFragment extends Fragment {
                         .setTitle("Nhập mã đặt sân thủ công")
                         .setView(input)
                         .setPositiveButton("Xác nhận", (dialog, which) -> {
-                            String code = fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.cleanQrCode(input.getText().toString().trim());
+                            String code = FirebaseBookingHelper.cleanQrCode(input.getText().toString().trim());
                             if (!code.isEmpty()) {
+                                BookingOrder order = StaffDataStore.getOrderByCode(code);
+                                String name = order != null ? order.getCustomerName() : "Khách hàng";
+                                String court = order != null ? order.getCourt() + " · Check-in thủ công" : "Sân con · Check-in thủ công";
+                                StaffDataStore.addRecentScan(code, name, court, true);
+                                renderRecentScans();
+
                                 Toast.makeText(getContext(), "Đã tìm thấy đơn " + code + ". Đang chuyển tới chi tiết...", Toast.LENGTH_SHORT).show();
                                 Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
                                 intent.putExtra("EXTRA_ORDER_CODE", code);
@@ -118,35 +132,54 @@ public class StaffQrFragment extends Fragment {
             });
         }
 
-        // Recent items click
-        View item1 = view.findViewById(R.id.card_scan_item_1);
-        if (item1 != null) {
-            item1.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
-                startActivity(intent);
-            });
-        }
-
-        View item2 = view.findViewById(R.id.card_scan_item_2);
-        if (item2 != null) {
-            item2.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
-                startActivity(intent);
-            });
-        }
-
-        View item3 = view.findViewById(R.id.card_scan_item_3);
-        if (item3 != null) {
-            item3.setOnClickListener(v -> {
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Chi tiết mã không hợp lệ")
-                        .setMessage("Mã này được cấp bởi hệ thống Sân bóng Mai Dịch. Vui lòng hướng dẫn khách hàng kiểm tra lại đúng cơ sở đã đặt.")
-                        .setPositiveButton("Đã hiểu", null)
-                        .show();
-            });
-        }
-
+        renderRecentScans();
         return view;
+    }
+
+    private void renderRecentScans() {
+        if (layoutRecentScansContainer == null || getContext() == null) return;
+        layoutRecentScansContainer.removeAllViews();
+
+        List<StaffDataStore.RecentScanItem> recentItems = StaffDataStore.getRecentScans();
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+
+        for (StaffDataStore.RecentScanItem item : recentItems) {
+            View cardView = inflater.inflate(R.layout.item_recent_scan_card, layoutRecentScansContainer, false);
+
+            ImageView ivStatusIcon = cardView.findViewById(R.id.ivRecentStatusIcon);
+            TextView tvTitle = cardView.findViewById(R.id.tvRecentTitle);
+            TextView tvSubTitle = cardView.findViewById(R.id.tvRecentSubtitle);
+            TextView tvTime = cardView.findViewById(R.id.tvRecentTime);
+
+            if (tvTitle != null) {
+                tvTitle.setText(item.orderCode + " · " + item.customerName);
+            }
+            if (tvSubTitle != null) {
+                tvSubTitle.setText(item.details);
+            }
+            if (tvTime != null) {
+                tvTime.setText(item.scanTime);
+            }
+            if (ivStatusIcon != null) {
+                ivStatusIcon.setImageResource(item.isValid ? R.drawable.ic_check_circle : R.drawable.ic_cancel_circle_red);
+            }
+
+            cardView.setOnClickListener(v -> {
+                if (item.isValid) {
+                    Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
+                    intent.putExtra("EXTRA_ORDER_CODE", item.orderCode);
+                    startActivity(intent);
+                } else {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Chi tiết mã không hợp lệ")
+                            .setMessage("Mã này được cấp bởi hệ thống Sân bóng Mai Dịch. Vui lòng hướng dẫn khách hàng kiểm tra lại đúng cơ sở đã đặt.")
+                            .setPositiveButton("Đã hiểu", null)
+                            .show();
+                }
+            });
+
+            layoutRecentScansContainer.addView(cardView);
+        }
     }
 
     private void checkCameraPermission() {
@@ -166,7 +199,14 @@ public class StaffQrFragment extends Fragment {
                 public void barcodeResult(BarcodeResult result) {
                     if (result.getText() != null && isAdded()) {
                         barcodeScannerView.pause();
-                        String code = fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.cleanQrCode(result.getText());
+                        String code = FirebaseBookingHelper.cleanQrCode(result.getText());
+
+                        BookingOrder order = StaffDataStore.getOrderByCode(code);
+                        String name = order != null ? order.getCustomerName() : "Khách hàng";
+                        String court = order != null ? order.getCourt() + " · Check-in thành công" : "Sân con · Check-in thành công";
+                        StaffDataStore.addRecentScan(code, name, court, true);
+                        renderRecentScans();
+
                         Toast.makeText(getContext(), "Đã quét thành công mã QR: " + code, Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(getActivity(), OrderDetailsActivity.class);
                         intent.putExtra("EXTRA_ORDER_CODE", code);
@@ -183,6 +223,7 @@ public class StaffQrFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        renderRecentScans();
         checkCameraPermission();
     }
 

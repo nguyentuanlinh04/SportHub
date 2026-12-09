@@ -72,20 +72,44 @@ public class StaffDataStore {
 
             String date = bk.getDateStr() != null ? bk.getDateStr() : (bk.getDateText() != null ? bk.getDateText() : "Hôm nay");
 
-            long price = 250000;
+            long price = 850000;
             try {
-                if (bk.getTotalPrice() != null) {
+                if (bk.getTotalPrice() != null && !bk.getTotalPrice().isEmpty()) {
                     price = Long.parseLong(bk.getTotalPrice().replaceAll("[^0-9]", ""));
                 }
             } catch (Exception ignored) {}
+
+            long deposit = 0;
+            try {
+                if (bk.getDepositText() != null && !bk.getDepositText().isEmpty()) {
+                    deposit = Long.parseLong(bk.getDepositText().replaceAll("[^0-9]", ""));
+                }
+            } catch (Exception ignored) {}
+
+            long remainingAmount = 0;
+            try {
+                if (bk.getRemainingFee() != null && !bk.getRemainingFee().isEmpty()) {
+                    remainingAmount = Long.parseLong(bk.getRemainingFee().replaceAll("[^0-9]", ""));
+                } else {
+                    remainingAmount = price - deposit;
+                }
+            } catch (Exception ignored) {
+                remainingAmount = price - deposit;
+            }
+            if (remainingAmount < 0) remainingAmount = 0;
+            if (bk.getStatusCode() == 1) remainingAmount = 0;
 
             String status = "Chờ check-in";
             if (bk.getStatusCode() == 1) status = "Hoàn thành";
             else if (bk.getStatusText() != null && !bk.getStatusText().isEmpty()) status = bk.getStatusText();
 
             String paymentStatus = "Đã thanh toán";
-            if (bk.getDepositText() != null && !bk.getDepositText().isEmpty() && !bk.getDepositText().equals("0đ")) {
-                paymentStatus = "Đã cọc " + bk.getDepositText();
+            if (remainingAmount == 0 || bk.getStatusCode() == 1) {
+                paymentStatus = "Đã thanh toán";
+            } else if (deposit > 0) {
+                paymentStatus = "Đã cọc " + String.format(Locale.GERMANY, "%,dđ", deposit);
+            } else {
+                paymentStatus = "Trả sau tiền mặt";
             }
 
             String source = bk.getSource() != null ? bk.getSource() : (orderCode.startsWith("VL") ? "Tạo thủ công · Khách vãng lai" : "Trực tuyến");
@@ -101,13 +125,13 @@ public class StaffDataStore {
                     endTime,
                     date,
                     price,
-                    0,
-                    0,
+                    deposit,
+                    remainingAmount,
                     status,
                     paymentStatus,
                     "Chuyển khoản / Tiền mặt",
                     source,
-                    "",
+                    bk.getAddonsText() != null ? bk.getAddonsText() : "",
                     currentFacility,
                     isManual
             );
@@ -118,12 +142,21 @@ public class StaffDataStore {
         totalOrders = bookingList.size();
         int active = 0;
         int pending = 0;
+        long totalDebtSum = 0;
+        int debtCount = 0;
+
         for (BookingOrder order : bookingList) {
             if ("Đang đá".equalsIgnoreCase(order.getStatus())) active++;
             if ("Chờ check-in".equalsIgnoreCase(order.getStatus()) || "Sắp tới".equalsIgnoreCase(order.getStatus())) pending++;
+            if (!"Hoàn thành".equalsIgnoreCase(order.getStatus()) && order.getRemainingAmount() > 0) {
+                totalDebtSum += order.getRemainingAmount();
+                debtCount++;
+            }
         }
         activeOrders = active;
         pendingCheckIns = pending;
+        extraDebt = totalDebtSum;
+        debtOrdersCount = debtCount;
     }
 
     private static void initDefaultNotifications() {
@@ -435,6 +468,55 @@ public class StaffDataStore {
 
     public static void setIncidentalServiceAdded(long amount) {
         incidentalServiceAdded = amount;
+    }
+
+    public static synchronized void addRecentScan(String code, String name, String details, boolean isValid) {
+        initDefaultRecentScans();
+        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        String timeNow = sdf.format(new Date());
+
+        for (int i = 0; i < recentScanList.size(); i++) {
+            if (recentScanList.get(i).orderCode.equalsIgnoreCase(code)) {
+                recentScanList.remove(i);
+                break;
+            }
+        }
+
+        recentScanList.add(0, new RecentScanItem(code, name, details, timeNow, isValid));
+
+        if (recentScanList.size() > 10) {
+            recentScanList.remove(recentScanList.size() - 1);
+        }
+    }
+
+    public static synchronized List<RecentScanItem> getRecentScans() {
+        initDefaultRecentScans();
+        return new ArrayList<>(recentScanList);
+    }
+
+    public static class RecentScanItem {
+        public String orderCode;
+        public String customerName;
+        public String details;
+        public String scanTime;
+        public boolean isValid;
+
+        public RecentScanItem(String orderCode, String customerName, String details, String scanTime, boolean isValid) {
+            this.orderCode = orderCode;
+            this.customerName = customerName;
+            this.details = details;
+            this.scanTime = scanTime;
+            this.isValid = isValid;
+        }
+    }
+
+    private static final List<RecentScanItem> recentScanList = new ArrayList<>();
+
+    private static void initDefaultRecentScans() {
+        if (!recentScanList.isEmpty()) return;
+        recentScanList.add(new RecentScanItem("SH-1108-0141", "Anh Tuấn", "Sân 1-7 · 17:00 · Check-in thành công", "16:52", true));
+        recentScanList.add(new RecentScanItem("SH-1108-0127", "Chị Hoa", "Sân 5-B · 15:00 · Check-in thành công", "14:57", true));
+        recentScanList.add(new RecentScanItem("Mã không hợp lệ", "Lỗi mã", "Thuộc Sân bóng Mai Dịch", "17:41", false));
     }
 
     // --- Shift Handover Synchronization ---

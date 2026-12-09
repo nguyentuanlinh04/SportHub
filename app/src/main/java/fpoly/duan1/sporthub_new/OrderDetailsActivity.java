@@ -71,9 +71,11 @@ public class OrderDetailsActivity extends AppCompatActivity {
                     String timeSlot = bk.getTimeSlotStr() != null && !bk.getTimeSlotStr().isEmpty() ? bk.getTimeSlotStr() : (bk.getTimeText() != null ? bk.getTimeText() : "18:00 – 20:00");
                     String date = bk.getDateStr() != null && !bk.getDateStr().isEmpty() ? bk.getDateStr() : (bk.getDateText() != null ? bk.getDateText() : "Hôm nay");
 
-                    long pitchPrice = 250000;
+                    long pitchPrice = 850000;
                     try {
-                        if (bk.getTotalPrice() != null) pitchPrice = Long.parseLong(bk.getTotalPrice().replaceAll("[^0-9]", ""));
+                        if (bk.getTotalPrice() != null && !bk.getTotalPrice().isEmpty()) {
+                            pitchPrice = Long.parseLong(bk.getTotalPrice().replaceAll("[^0-9]", ""));
+                        }
                     } catch (Exception ignored) {}
 
                     long addonsTotal = bk.getAddonsTotal();
@@ -81,19 +83,38 @@ public class OrderDetailsActivity extends AppCompatActivity {
 
                     long deposit = 0;
                     try {
-                        if (bk.getDepositText() != null) deposit = Long.parseLong(bk.getDepositText().replaceAll("[^0-9]", ""));
+                        if (bk.getDepositText() != null && !bk.getDepositText().isEmpty()) {
+                            deposit = Long.parseLong(bk.getDepositText().replaceAll("[^0-9]", ""));
+                        }
                     } catch (Exception ignored) {}
 
-                    long remaining = pitchPrice + addonsTotal - deposit;
+                    long remaining = 0;
+                    try {
+                        if (bk.getRemainingFee() != null && !bk.getRemainingFee().isEmpty()) {
+                            remaining = Long.parseLong(bk.getRemainingFee().replaceAll("[^0-9]", ""));
+                        } else {
+                            remaining = pitchPrice + addonsTotal - deposit;
+                        }
+                    } catch (Exception ignored) {
+                        remaining = pitchPrice + addonsTotal - deposit;
+                    }
                     if (remaining < 0) remaining = 0;
+                    if (bk.getStatusCode() == 1) remaining = 0;
 
                     String statusText = bk.getStatusText() != null && !bk.getStatusText().isEmpty() ? bk.getStatusText() : "Chờ check-in";
                     if (bk.getStatusCode() == 1) statusText = "Hoàn thành";
 
+                    String paymentStatusText = "Đã cọc " + String.format(Locale.GERMANY, "%,dđ", deposit);
+                    if (remaining == 0 || bk.getStatusCode() == 1) {
+                        paymentStatusText = "Đã thanh toán";
+                    } else if (deposit == 0) {
+                        paymentStatusText = "Trả sau tiền mặt";
+                    }
+
                     BookingOrder remoteOrder = new BookingOrder(
-                            finalOrderCode, custName, bk.getCustomerPhone() != null ? bk.getCustomerPhone() : "0912 345 678",
+                            finalOrderCode, custName, bk.getCustomerPhone() != null ? bk.getCustomerPhone() : "0987 654 321",
                             court, timeSlot, "18:00", "20:00", date, pitchPrice, deposit, remaining,
-                            statusText, "Đã cọc " + deposit + "đ", "Chuyển khoản", "Trực tuyến", addonsText, StaffDataStore.getCurrentFacility(), false
+                            statusText, paymentStatusText, "Chuyển khoản", "Trực tuyến", addonsText, StaffDataStore.getCurrentFacility(), false
                     );
                     bindOrderDetails(remoteOrder);
                 } else {

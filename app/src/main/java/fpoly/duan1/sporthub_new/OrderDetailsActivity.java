@@ -152,21 +152,6 @@ public class OrderDetailsActivity extends AppCompatActivity {
             });
         }
 
-        LinearLayout btnMethodCash = findViewById(R.id.btnMethodCash);
-        LinearLayout btnMethodTransfer = findViewById(R.id.btnMethodTransfer);
-
-        if (btnMethodCash != null && btnMethodTransfer != null) {
-            btnMethodCash.setOnClickListener(v -> {
-                btnMethodCash.setBackgroundResource(R.drawable.bg_btn_cash_active);
-                btnMethodTransfer.setBackgroundResource(R.drawable.bg_btn_transfer_inactive);
-            });
-
-            btnMethodTransfer.setOnClickListener(v -> {
-                btnMethodTransfer.setBackgroundResource(R.drawable.bg_btn_cash_active);
-                btnMethodCash.setBackgroundResource(R.drawable.bg_btn_transfer_inactive);
-            });
-        }
-
         Button btnConfirmCollected = findViewById(R.id.btnConfirmCollected);
         if (btnConfirmCollected != null) {
             btnConfirmCollected.setOnClickListener(v -> {

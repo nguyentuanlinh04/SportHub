@@ -31,8 +31,23 @@ public class SplashActivity extends AppCompatActivity {
         fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.initDefaultAdminAccount(this);
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            Intent intent = new Intent(SplashActivity.this, LoginActivity.class);
-            startActivity(intent);
+            fpoly.duan1.sporthub_new.model.User currentUser = fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLoggedInUser(this);
+            if (currentUser != null) {
+                String role = currentUser.getRole();
+                Intent intent;
+                if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role) || fpoly.duan1.sporthub_new.model.User.ROLE_ADMIN.equals(role)) {
+                    intent = new Intent(SplashActivity.this, OwnerMainActivity.class);
+                } else if (fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN.equals(role)) {
+                    intent = new Intent(SplashActivity.this, StaffMainActivity.class);
+                } else {
+                    intent = new Intent(SplashActivity.this, MainActivity.class);
+                }
+                intent.putExtra("LOGGED_IN_USER", currentUser);
+                startActivity(intent);
+            } else {
+                Intent intent = new Intent(SplashActivity.this, LoginActivity.class);
+                startActivity(intent);
+            }
             finish();
         }, 3000);
     }

@@ -41,12 +41,19 @@ dependencies {
     implementation(libs.material)
     implementation("com.google.android.gms:play-services-auth:21.3.0")
 
+    // ZXing cho sinh mã QR động
+    implementation("com.google.zxing:core:3.5.3")
+
     // Firebase BoM quản lý đồng bộ phiên bản mới nhất
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-database")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-analytics")
+
+    // ZXing QR Code Scanner
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("com.google.zxing:core:3.5.3")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

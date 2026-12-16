@@ -92,7 +92,15 @@ public class ReviewPitchActivity extends AppCompatActivity {
         btnSkip.setOnClickListener(v -> finish());
 
         btnSubmitReview.setOnClickListener(v -> {
-            fpoly.duan1.sporthub_new.utils.ReviewManager.getInstance().setReviewed(this, "b3", true);
+            String bookingId = getIntent().getStringExtra("booking_id");
+            if (bookingId == null || bookingId.isEmpty()) {
+                bookingId = getIntent().getStringExtra("booking_code");
+            }
+            if (bookingId == null || bookingId.isEmpty()) {
+                bookingId = "b3";
+            }
+            fpoly.duan1.sporthub_new.utils.ReviewManager.getInstance().setReviewed(this, bookingId, true);
+            Toast.makeText(this, "Đã gửi đánh giá thành công! Cảm ơn đóng góp của bạn 🎉", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(ReviewPitchActivity.this, ReviewSuccessActivity.class);
             startActivity(intent);
             finish();

@@ -31,6 +31,20 @@ public class FirebaseBookingHelper {
         void onError(String error);
     }
 
+    public static String cleanQrCode(String rawCode) {
+        if (rawCode == null) return "";
+        String code = rawCode.trim();
+        if (code.contains(":")) {
+            String[] parts = code.split(":");
+            code = parts[parts.length - 1].trim();
+        }
+        if (code.contains("|")) {
+            String[] parts = code.split("\\|");
+            code = parts[0].trim();
+        }
+        return code;
+    }
+
     private static DatabaseReference getBookingsRef() {
         try {
             return FirebaseDatabase.getInstance("https://sporthub-4293d-default-rtdb.asia-southeast1.firebasedatabase.app").getReference("bookings");

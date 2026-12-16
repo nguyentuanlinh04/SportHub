@@ -143,7 +143,7 @@ public class CheckInScannerActivity extends AppCompatActivity {
                 public void barcodeResult(BarcodeResult result) {
                     if (result.getText() != null) {
                         barcodeScannerView.pause();
-                        String scannedCode = result.getText().trim();
+                        String scannedCode = fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.cleanQrCode(result.getText());
                         Toast.makeText(CheckInScannerActivity.this, "Quét mã QR thành công: " + scannedCode + "\nĐang nạp chi tiết vé...", Toast.LENGTH_SHORT).show();
                         if (edtCheckInCode != null) {
                             edtCheckInCode.setText(scannedCode);
@@ -152,14 +152,15 @@ public class CheckInScannerActivity extends AppCompatActivity {
                             tvOrderTitle.setText(scannedCode + " · Khách hàng");
                         }
 
-                        // Cập nhật trạng thái "Đang đá" khi check-in bằng QR thành công
+                        // Cập nhật lịch sử quét gần đây & trạng thái "Đang đá" khi check-in bằng QR thành công
+                        StaffDataStore.addRecentScan(scannedCode, "Khách hàng", "Sân con · Check-in thành công", true);
                         fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper.updateBookingStatus(scannedCode, "Đang đá", 0, null);
 
                         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                             Intent intent = new Intent(CheckInScannerActivity.this, OrderDetailsActivity.class);
                             intent.putExtra("EXTRA_ORDER_CODE", scannedCode);
                             startActivity(intent);
-                        }, 1000); // 1 giây delay
+                        }, 500);
                     }
                 }
 

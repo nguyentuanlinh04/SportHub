@@ -188,8 +188,8 @@ public class OwnerMainActivity extends AppCompatActivity {
                 OwnerImageHelper.loadUriIntoImageView(
                         imgThumb,
                         thumbUri,
-                        R.drawable.ic_football_pitch_thumb,
-                        ImageView.ScaleType.FIT_CENTER
+                        R.drawable.bg_turf_pitch_thumbnail,
+                        ImageView.ScaleType.CENTER_CROP
                 );
             }
 
@@ -255,6 +255,16 @@ public class OwnerMainActivity extends AppCompatActivity {
             }
 
             containerComplexCards.addView(cardView);
+        }
+
+        if (countShown == 0) {
+            TextView tvEmpty = new TextView(this);
+            tvEmpty.setText("Bạn chưa có cụm sân nào trong danh mục này.\nBấm '+ Thêm cụm sân' bên trên để khởi tạo cơ sở đầu tiên!");
+            tvEmpty.setTextColor(Color.parseColor("#6B7280"));
+            tvEmpty.setTextSize(13);
+            tvEmpty.setPadding(0, 48, 0, 48);
+            tvEmpty.setGravity(android.view.Gravity.CENTER);
+            containerComplexCards.addView(tvEmpty);
         }
 
         // Cập nhật số liệu thống kê

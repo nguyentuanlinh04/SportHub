@@ -60,11 +60,11 @@
             android:id="@+id/tvPitchName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cụm sân Thắng Long"
+            android:text="Cụm sân Thăng Long"
             android:textColor="@color/text_title"
             android:textSize="16sp"
             android:textStyle="bold"
-            tools:text="Cụm sân Thắng Long" />
+            tools:text="Cụm sân Thăng Long" />
 
         <!-- Location & Distance -->
         <LinearLayout
@@ -116,50 +116,59 @@
                 tools:text="4,8 (126 đánh giá)" />
         </LinearLayout>
 
-        <!-- Tags Container -->
-        <LinearLayout
-            android:id="@+id/llTagsContainer"
+        <!-- Tags Container wrapped in HorizontalScrollView -->
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-            <!-- Preview tags for layout editor -->
-            <TextView
+            <LinearLayout
+                android:id="@+id/llTagsContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_tag_pill"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="Sân 5"
-                android:textColor="@color/tag_text"
-                android:textSize="11sp"
-                tools:text="Sân 5" />
+                android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_tag_pill"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="Sân 7"
-                android:textColor="@color/tag_text"
-                android:textSize="11sp"
-                tools:text="Sân 7" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_tag_pill"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Sân 5"
+                    android:textColor="@color/tag_text"
+                    android:textSize="11sp"
+                    tools:text="Sân 5" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_tag_pill"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="Đèn LED"
-                android:textColor="@color/tag_text"
-                android:textSize="11sp"
-                tools:text="Đèn LED" />
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_tag_pill"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Sân 7"
+                    android:textColor="@color/tag_text"
+                    android:textSize="11sp"
+                    tools:text="Sân 7" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tag_pill"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Đèn LED"
+                    android:textColor="@color/tag_text"
+                    android:textSize="11sp"
+                    tools:text="Đèn LED" />
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <!-- Sub-pitch info text -->
         <TextView

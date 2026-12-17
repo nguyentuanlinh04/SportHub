@@ -235,7 +235,15 @@ public class ReceiveHandoverConfirmActivity extends AppCompatActivity {
                 }
 
                 StaffDataStore.confirmReceiveHandover(currentCountedCash);
-                Toast.makeText(this, "Đã xác nhận nhận bàn giao! Báo cáo đã gửi Chủ sân.", Toast.LENGTH_LONG).show();
+
+                // Chuyển tài khoản nhân viên ca sau sang trạng thái Đang trong ca
+                android.content.SharedPreferences pref = getSharedPreferences("staff_shift_prefs", MODE_PRIVATE);
+                pref.edit()
+                        .putBoolean("key_is_in_shift", true)
+                        .putLong("key_shift_start_time", System.currentTimeMillis())
+                        .apply();
+
+                Toast.makeText(this, "Đã xác nhận nhận bàn giao và vào ca làm thành công! 🎉", Toast.LENGTH_LONG).show();
                 finish();
             });
         }

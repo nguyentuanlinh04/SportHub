@@ -87,10 +87,10 @@ public class CreateOrderActivity extends AppCompatActivity {
         chip11 = findViewById(R.id.chip_court_11);
         tvTotalPrice = findViewById(R.id.tv_total_price);
 
-        if (chip5a != null) chip5a.setOnClickListener(v -> selectCourt("Sân 5-A", 270000));
-        if (chip5b != null) chip5b.setOnClickListener(v -> selectCourt("Sân 5-B", 270000));
-        if (chip71 != null) chip71.setOnClickListener(v -> selectCourt("Sân 7-1", 350000));
-        if (chip11 != null) chip11.setOnClickListener(v -> selectCourt("Sân 11", 600000));
+        if (chip5a != null) chip5a.setOnClickListener(v -> selectCourt("Sân 5-A"));
+        if (chip5b != null) chip5b.setOnClickListener(v -> selectCourt("Sân 5-B"));
+        if (chip71 != null) chip71.setOnClickListener(v -> selectCourt("Sân 7-1"));
+        if (chip11 != null) chip11.setOnClickListener(v -> selectCourt("Sân 11"));
 
         // Date & Time
         tvBookingDate = findViewById(R.id.tvBookingDate);
@@ -214,9 +214,8 @@ public class CreateOrderActivity extends AppCompatActivity {
         }
     }
 
-    private void selectCourt(String court, int price) {
+    private void selectCourt(String court) {
         selectedCourt = court;
-        selectedPrice = price;
 
         resetChip(chip5a);
         resetChip(chip5b);
@@ -228,8 +227,25 @@ public class CreateOrderActivity extends AppCompatActivity {
         else if ("Sân 7-1".equals(court)) activateChip(chip71);
         else if ("Sân 11".equals(court)) activateChip(chip11);
 
+        updateCalculatedPrice();
+    }
+
+    private void updateCalculatedPrice() {
+        String timeStr = tvBookingTime != null ? tvBookingTime.getText().toString() : "";
+        boolean isPrime = timeStr.contains("Giờ vàng") || timeStr.contains("18:00") || timeStr.contains("19:30");
+
+        int price = 250000;
+        if (selectedCourt != null && selectedCourt.contains("11")) {
+            price = isPrime ? 1200000 : 700000;
+        } else if (selectedCourt != null && selectedCourt.contains("7")) {
+            price = isPrime ? 490000 : 320000;
+        } else {
+            price = isPrime ? 310000 : 250000;
+        }
+        selectedPrice = price;
+
         if (tvTotalPrice != null) {
-            tvTotalPrice.setText(String.format(Locale.GERMANY, "%,dđ", price));
+            tvTotalPrice.setText(String.format(Locale.GERMANY, "%,dđ", (long) selectedPrice));
         }
     }
 
@@ -257,13 +273,22 @@ public class CreateOrderActivity extends AppCompatActivity {
     }
 
     private void showTimeSelector() {
-        String[] timeSlots = {"17:00 – 18:00", "18:00 – 19:00", "19:00 – 20:00", "20:00 – 21:00", "21:00 – 22:00"};
+        String[] timeSlots = {
+                "06:00 - 07:30",
+                "07:30 - 09:00",
+                "15:00 - 16:30",
+                "16:30 - 18:00",
+                "18:00 - 19:30 (Giờ vàng)",
+                "19:30 - 21:00 (Giờ vàng)",
+                "21:00 - 22:30"
+        };
         new AlertDialog.Builder(this)
-                .setTitle("Chọn khung giờ")
+                .setTitle("Chọn khung giờ (Ca 90 phút)")
                 .setItems(timeSlots, (dialog, which) -> {
                     if (tvBookingTime != null) {
                         tvBookingTime.setText(timeSlots[which]);
                     }
+                    updateCalculatedPrice();
                 })
                 .show();
     }

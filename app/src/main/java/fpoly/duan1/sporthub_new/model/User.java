@@ -22,6 +22,7 @@ public class User implements Serializable {
     private String address;
     private String businessName;
     private String taxCode;
+    private String assignedFacility;
     private long createdAt;
 
     // Constructor rỗng bắt buộc cho Firebase Deserialization
@@ -132,6 +133,14 @@ public class User implements Serializable {
 
     public void setTaxCode(String taxCode) {
         this.taxCode = taxCode;
+    }
+
+    public String getAssignedFacility() {
+        return assignedFacility;
+    }
+
+    public void setAssignedFacility(String assignedFacility) {
+        this.assignedFacility = assignedFacility;
     }
 
     public long getCreatedAt() {

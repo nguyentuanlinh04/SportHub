@@ -88,6 +88,7 @@ public class MatchmakingFragment extends Fragment {
     private void setupMatchTeams() {
         matchTeamAdapter = new MatchTeamAdapter(requireContext(), teamList, team -> {
             Intent intent = new Intent(requireContext(), MatchDetailActivity.class);
+            intent.putExtra("match_id", team.getId());
             intent.putExtra("team_name", team.getTeamName());
             intent.putExtra("avatar_text", team.getAvatarText());
             intent.putExtra("captain_distance", "Đội trưởng: " + team.getCaptainName() + " · Cách bạn " + team.getDistance());
@@ -105,11 +106,19 @@ public class MatchmakingFragment extends Fragment {
     }
 
     private void loadMatchData() {
-        teamList.clear();
-        teamList.addAll(MatchRepository.getInstance().getMatches());
-
-        if (matchTeamAdapter != null) {
-            matchTeamAdapter.notifyDataSetChanged();
-        }
+        fpoly.duan1.sporthub_new.helper.FirebaseMatchHelper.getLiveMatches(matches -> {
+            if (isDetached() || getContext() == null) return;
+            teamList.clear();
+            if (matches != null) {
+                for (MatchTeam m : matches) {
+                    if ("APPROVED".equalsIgnoreCase(m.getStatus())) {
+                        teamList.add(m);
+                    }
+                }
+            }
+            if (matchTeamAdapter != null) {
+                matchTeamAdapter.notifyDataSetChanged();
+            }
+        });
     }
 }

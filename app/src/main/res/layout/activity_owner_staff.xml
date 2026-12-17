@@ -26,8 +26,8 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:clickable="true"
-            android:focusable="true"
             android:contentDescription="SportHub Logo"
+            android:focusable="true"
             android:src="@drawable/logo_sporthub" />
 
         <!-- Tiêu đề SportHub & Phụ đề -->
@@ -130,9 +130,9 @@
                     app:backgroundTint="@null" />
             </LinearLayout>
 
-            <!-- STAFF CARD 1: Nguyễn Văn Hùng -->
+            <!-- STAFF CARD 1: Nguyễn Văn Sáng (Ca Sáng 06:00 - 14:00) -->
             <LinearLayout
-                android:id="@+id/cardStaffHung"
+                android:id="@+id/cardStaffSang"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -151,7 +151,7 @@
                         android:layout_height="42dp"
                         android:background="@drawable/bg_avatar_circle_lime"
                         android:gravity="center"
-                        android:text="Hù"
+                        android:text="Sá"
                         android:textColor="#166534"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -166,23 +166,23 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nguyễn Văn Hùng"
+                            android:text="Nguyễn Văn Sáng"
                             android:textColor="@color/owner_text_title"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/tvRoleHung"
+                            android:id="@+id/tvRoleSang"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Quản lý ca tối"
+                            android:text="Quản lý ca sáng (06:00 - 14:00)"
                             android:textColor="@color/owner_text_sub"
                             android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/tvStatusHung"
+                        android:id="@+id/tvStatusSang"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_owner_status_active"
@@ -200,7 +200,6 @@
                     android:layout_marginVertical="12dp"
                     android:background="#F1F5F9" />
 
-                <!-- Thông tin Đăng nhập & Xem doanh thu -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -217,7 +216,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0918 234 567"
+                        android:text="0911 111 111"
                         android:textColor="@color/owner_text_title"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -239,7 +238,7 @@
                         android:textSize="12sp" />
 
                     <TextView
-                        android:id="@+id/btnChangePassHung"
+                        android:id="@+id/btnChangePassSang"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:clickable="true"
@@ -265,7 +264,7 @@
                         android:textSize="12sp" />
 
                     <TextView
-                        android:id="@+id/tvRevenueHung"
+                        android:id="@+id/tvRevenueSang"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Đã ẩn"
@@ -274,7 +273,6 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- 3 Action Buttons -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -282,7 +280,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/btnPermHung"
+                        android:id="@+id/btnPermSang"
                         android:layout_width="0dp"
                         android:layout_height="34dp"
                         android:layout_weight="1"
@@ -296,7 +294,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/btnLockHung"
+                        android:id="@+id/btnLockSang"
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
@@ -311,7 +309,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/btnDeleteHung"
+                        android:id="@+id/btnDeleteSang"
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
@@ -327,9 +325,9 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- STAFF CARD 2: Trần Thị Thu Thảo -->
+            <!-- STAFF CARD 2: Trần Thị Chiều (Ca Chiều 14:00 - 22:00) -->
             <LinearLayout
-                android:id="@+id/cardStaffThao"
+                android:id="@+id/cardStaffChieu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -348,7 +346,7 @@
                         android:layout_height="42dp"
                         android:background="@drawable/bg_avatar_circle_lime"
                         android:gravity="center"
-                        android:text="Th"
+                        android:text="Ch"
                         android:textColor="#166534"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -363,23 +361,23 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Trần Thị Thu Thảo"
+                            android:text="Trần Thị Chiều"
                             android:textColor="@color/owner_text_title"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/tvRoleThao"
+                            android:id="@+id/tvRoleChieu"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Thu ngân, tiếp đón"
+                            android:text="Quản lý ca chiều (14:00 - 22:00)"
                             android:textColor="@color/owner_text_sub"
                             android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/tvStatusThao"
+                        android:id="@+id/tvStatusChieu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_owner_status_active"
@@ -397,7 +395,6 @@
                     android:layout_marginVertical="12dp"
                     android:background="#F1F5F9" />
 
-                <!-- Thông tin Đăng nhập & Xem doanh thu -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -414,7 +411,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0978 654 321"
+                        android:text="0922 222 222"
                         android:textColor="@color/owner_text_title"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -436,7 +433,7 @@
                         android:textSize="12sp" />
 
                     <TextView
-                        android:id="@+id/btnChangePassThao"
+                        android:id="@+id/btnChangePassChieu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:clickable="true"
@@ -462,7 +459,7 @@
                         android:textSize="12sp" />
 
                     <TextView
-                        android:id="@+id/tvRevenueThao"
+                        android:id="@+id/tvRevenueChieu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Đã ẩn"
@@ -471,7 +468,6 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- 3 Action Buttons -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -479,7 +475,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/btnPermThao"
+                        android:id="@+id/btnPermChieu"
                         android:layout_width="0dp"
                         android:layout_height="34dp"
                         android:layout_weight="1"
@@ -493,7 +489,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/btnLockThao"
+                        android:id="@+id/btnLockChieu"
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
@@ -508,7 +504,202 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/btnDeleteThao"
+                        android:id="@+id/btnDeleteChieu"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_staff_revoke_btn"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingHorizontal="16dp"
+                        android:text="Thu hồi"
+                        android:textColor="#DC2626"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- STAFF CARD 3: Lê Hoàng Tối (Ca Tối 22:00 - 06:00) -->
+            <LinearLayout
+                android:id="@+id/cardStaffToi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_owner_white_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_avatar_circle_lime"
+                        android:gravity="center"
+                        android:text="Tối"
+                        android:textColor="#166534"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Lê Hoàng Tối"
+                            android:textColor="@color/owner_text_title"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvRoleToi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Quản lý ca tối (22:00 - 06:00)"
+                            android:textColor="@color/owner_text_sub"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvStatusToi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_owner_status_active"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:text="Hoạt động"
+                        android:textColor="@color/owner_status_active_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="#F1F5F9" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Đăng nhập"
+                        android:textColor="@color/owner_text_sub"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0933 333 333"
+                        android:textColor="@color/owner_text_title"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Mật khẩu"
+                        android:textColor="@color/owner_text_sub"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnChangePassToi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:text="•••••••• (Đổi MK)"
+                        android:textColor="@color/owner_green_btn"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Xem doanh thu"
+                        android:textColor="@color/owner_text_sub"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvRevenueToi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Đã ẩn"
+                        android:textColor="#DC2626"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnPermToi"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_staff_action_btn"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="Phân quyền"
+                        android:textColor="#334155"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnLockToi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_staff_action_btn"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingHorizontal="16dp"
+                        android:text="Khóa"
+                        android:textColor="#334155"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnDeleteToi"
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
@@ -527,7 +718,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- BOTTOM NAVIGATION (Active Tab: Nhân sự) -->
+    <!-- OWNER BOTTOM NAVIGATION BAR -->
     <include layout="@layout/layout_owner_bottom_nav" />
 
 </LinearLayout>

@@ -121,6 +121,33 @@
             android:textSize="15sp"
             tools:text="Minh" />
 
+        <!-- Field: Tên đội bóng -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="6dp"
+            android:text="Tên đội bóng"
+            android:textColor="@color/text_title"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Tên đội bóng" />
+
+        <EditText
+            android:id="@+id/etTeamName"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_card_pitch"
+            android:hint="VD: FC Thăng Long"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:paddingHorizontal="16dp"
+            android:text="FC Thăng Long"
+            android:textColor="@color/text_title"
+            android:textColorHint="#9CA3AF"
+            android:textSize="15sp"
+            tools:text="FC Thăng Long" />
+
         <!-- Field 2: Số điện thoại -->
         <TextView
             android:layout_width="wrap_content"

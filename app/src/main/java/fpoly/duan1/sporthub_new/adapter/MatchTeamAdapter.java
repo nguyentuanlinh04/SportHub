@@ -48,7 +48,8 @@ public class MatchTeamAdapter extends RecyclerView.Adapter<MatchTeamAdapter.Matc
         }
 
         holder.tvTeamName.setText(team.getTeamName());
-        holder.tvCaptainDistance.setText(String.format("Đội trưởng: %s · %s", team.getCaptainName(), team.getDistance()));
+        String phoneStr = team.getContactPhone() != null && !team.getContactPhone().isEmpty() ? (" (" + team.getContactPhone() + ")") : "";
+        holder.tvCaptainDistance.setText(String.format("Đội trưởng: %s%s · %s", team.getCaptainName(), phoneStr, team.getDistance()));
 
         holder.tvLevelBadge.setText(team.getLevelText());
         if (team.getLevelBgRes() != 0) {

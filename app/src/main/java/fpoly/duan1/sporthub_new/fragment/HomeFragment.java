@@ -32,6 +32,7 @@ import fpoly.duan1.sporthub_new.SelectLocationActivity;
 import fpoly.duan1.sporthub_new.adapter.FilterChipAdapter;
 import fpoly.duan1.sporthub_new.adapter.PitchAdapter;
 import fpoly.duan1.sporthub_new.model.FilterChip;
+import fpoly.duan1.sporthub_new.model.FilterOptions;
 import fpoly.duan1.sporthub_new.model.PitchComplex;
 
 public class HomeFragment extends Fragment {
@@ -48,6 +49,8 @@ public class HomeFragment extends Fragment {
     private final List<PitchComplex> fullPitchList = new ArrayList<>();
     private final List<PitchComplex> displayPitchList = new ArrayList<>();
     private final List<FilterChip> filterChips = new ArrayList<>();
+
+    private FilterOptions activeFilterOptions = null;
 
     @Nullable
     @Override
@@ -177,38 +180,46 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupSearchAndFilter() {
-        edtSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+        if (edtSearch != null) {
+            edtSearch.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filterPitchList();
-            }
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    filterPitchList();
+                }
 
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
+                @Override
+                public void afterTextChanged(Editable s) {}
+            });
+        }
 
-        btnFilter.setOnClickListener(v -> {
-            FilterBottomSheetFragment bottomSheet = FilterBottomSheetFragment.newInstance();
-            bottomSheet.show(getChildFragmentManager(), "FilterBottomSheet");
-        });
+        if (btnFilter != null) {
+            btnFilter.setOnClickListener(v -> {
+                FilterBottomSheetFragment bottomSheet = FilterBottomSheetFragment.newInstance();
+                bottomSheet.setOnFilterAppliedListener(options -> {
+                    activeFilterOptions = options;
+                    filterPitchList();
+                });
+                bottomSheet.show(getChildFragmentManager(), "FilterBottomSheet");
+            });
+        }
     }
 
     private void filterPitchList() {
-        String query = edtSearch.getText().toString().trim().toLowerCase();
-        
-        // Tìm chip loại sân được chọn (Sân 5, Sân 7, Sân 11)
-        String selectedPitchType = null;
-        boolean requireLighting = false;
+        String query = edtSearch != null ? edtSearch.getText().toString().trim().toLowerCase() : "";
+
+        // Tìm chip loại sân được chọn từ FilterChipAdapter
+        String chipPitchType = null;
+        boolean chipLighting = false;
 
         for (FilterChip chip : filterChips) {
             if (chip.isSelected()) {
                 if (chip.isSingleChoice()) {
-                    selectedPitchType = chip.getTitle();
+                    chipPitchType = chip.getTitle();
                 } else if ("Có đèn chiếu sáng".equals(chip.getTitle())) {
-                    requireLighting = true;
+                    chipLighting = true;
                 }
             }
         }
@@ -220,19 +231,93 @@ public class HomeFragment extends Fragment {
                     pitch.getName().toLowerCase().contains(query) ||
                     pitch.getDistanceAndAddress().toLowerCase().contains(query);
 
-            boolean matchesPitchType = (selectedPitchType == null) ||
-                    (pitch.getTags() != null && pitch.getTags().contains(selectedPitchType));
+            boolean matchesChipType = (chipPitchType == null) ||
+                    (pitch.getTags() != null && pitch.getTags().contains(chipPitchType));
 
-            boolean matchesLighting = !requireLighting ||
+            boolean matchesChipLighting = !chipLighting ||
                     (pitch.getTags() != null && (pitch.getTags().contains("Đèn LED") || pitch.getTags().contains("Đèn chiếu sáng")));
 
-            if (matchesSearch && matchesPitchType && matchesLighting) {
-                displayPitchList.add(pitch);
+            if (!matchesSearch || !matchesChipType || !matchesChipLighting) {
+                continue;
             }
+
+            // Detailed FilterOptions match from FilterBottomSheetFragment
+            if (activeFilterOptions != null) {
+                // Pitch Size match (Sân 5 / Sân 7 / Sân 11)
+                if (activeFilterOptions.getPitchSize() != null && !activeFilterOptions.getPitchSize().isEmpty()) {
+                    String targetSize = activeFilterOptions.getPitchSize();
+                    boolean hasSize = pitch.getTags() != null && pitch.getTags().contains(targetSize);
+                    if (!hasSize && pitch.getSubPitchInfo() != null && pitch.getSubPitchInfo().contains(targetSize)) {
+                        hasSize = true;
+                    }
+                    if (!hasSize) continue;
+                }
+
+                // Lighting match
+                if (activeFilterOptions.isHasLighting()) {
+                    boolean hasLight = pitch.getTags() != null &&
+                            (pitch.getTags().contains("Đèn LED") || pitch.getTags().contains("Đèn chiếu sáng"));
+                    if (!hasLight) continue;
+                }
+
+                // Radius distance match
+                if (activeFilterOptions.getRadiusKm() > 0) {
+                    double dist = parseDistanceKm(pitch.getDistanceAndAddress());
+                    if (dist > activeFilterOptions.getRadiusKm()) continue;
+                }
+
+                // Price range match
+                if (activeFilterOptions.getPriceRange() != null && !activeFilterOptions.getPriceRange().isEmpty()) {
+                    long price = parsePrice(pitch.getPriceText());
+                    String pRange = activeFilterOptions.getPriceRange();
+                    if ("UNDER_200K".equals(pRange) && price >= 200000) continue;
+                    if ("200K_300K".equals(pRange) && (price < 200000 || price > 300000)) continue;
+                    if ("300K_400K".equals(pRange) && (price < 300000 || price > 400000)) continue;
+                    if ("OVER_400K".equals(pRange) && price <= 400000) continue;
+                }
+
+                // Amenities match
+                if (activeFilterOptions.isHasParking()) {
+                    boolean hasPark = pitch.getTags() != null && pitch.getTags().contains("Bãi đỗ xe");
+                    if (!hasPark) continue;
+                }
+                if (activeFilterOptions.isHasDressingRoom()) {
+                    boolean hasRoom = pitch.getTags() != null && pitch.getTags().contains("Phòng thay đồ");
+                    if (!hasRoom) continue;
+                }
+                if (activeFilterOptions.isHasCanteen()) {
+                    boolean hasCant = pitch.getTags() != null && pitch.getTags().contains("Căn tin");
+                    if (!hasCant) continue;
+                }
+            }
+
+            displayPitchList.add(pitch);
         }
 
         if (pitchAdapter != null) {
             pitchAdapter.notifyDataSetChanged();
         }
+    }
+
+    private double parseDistanceKm(String distStr) {
+        if (distStr == null) return 0.8;
+        try {
+            String clean = distStr.replace(",", ".").replaceAll("[^0-9.]", "");
+            if (!clean.isEmpty()) {
+                return Double.parseDouble(clean);
+            }
+        } catch (Exception ignored) {}
+        return 0.8;
+    }
+
+    private long parsePrice(String priceStr) {
+        if (priceStr == null) return 250000;
+        try {
+            String clean = priceStr.replaceAll("[^0-9]", "");
+            if (!clean.isEmpty()) {
+                return Long.parseLong(clean);
+            }
+        } catch (Exception ignored) {}
+        return 250000;
     }
 }

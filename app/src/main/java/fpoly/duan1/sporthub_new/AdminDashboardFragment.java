@@ -1,4 +1,4 @@
-package fpoly.duan1.sporthub_new.admin;
+package fpoly.duan1.sporthub_new;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,7 +16,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-import fpoly.duan1.sporthub_new.R;
+import fpoly.duan1.sporthub_new.helper.FirebaseBookingHelper;
+import fpoly.duan1.sporthub_new.model.BookingItem;
 
 public class AdminDashboardFragment extends Fragment {
 
@@ -44,6 +45,13 @@ public class AdminDashboardFragment extends Fragment {
         initViews(view);
         setupDateText();
         setupClickListeners();
+        updateRealtimeRevenue();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateRealtimeRevenue();
     }
 
     private void initViews(View view) {
@@ -68,6 +76,31 @@ public class AdminDashboardFragment extends Fragment {
         } catch (Exception e) {
             tvCurrentDate.setText("Chủ nhật, 09/11/2026");
         }
+    }
+
+    private void updateRealtimeRevenue() {
+        FirebaseBookingHelper.getLiveOwnerSchedule("all", bookings -> {
+            if (isDetached() || getContext() == null) return;
+            long baseRevenue = 285650000L;
+            long extraRevenue = 0;
+            if (bookings != null) {
+                for (BookingItem bk : bookings) {
+                    if (bk.getStatusCode() != 2) {
+                        long price = 255000;
+                        try {
+                            if (bk.getTotalPrice() != null) {
+                                price = Long.parseLong(bk.getTotalPrice().replaceAll("[^0-9]", ""));
+                            }
+                        } catch (Exception ignored) {}
+                        extraRevenue += price;
+                    }
+                }
+            }
+            long total = baseRevenue + extraRevenue;
+            if (tvRevenueTotal != null) {
+                tvRevenueTotal.setText(String.format(Locale.GERMANY, "%,dđ", total));
+            }
+        });
     }
 
     private void setupClickListeners() {

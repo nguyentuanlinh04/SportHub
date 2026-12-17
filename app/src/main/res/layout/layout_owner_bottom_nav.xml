@@ -146,7 +146,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Thu chi"
+            android:text="Doanh thu"
             android:textColor="@color/owner_nav_inactive"
             android:textSize="10sp" />
     </LinearLayout>

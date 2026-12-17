@@ -20,7 +20,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private ImageButton btnBack;
     private TextView tvAvatarCircle;
     private View btnChangeAvatar;
-    private EditText etFullName, etPhoneNumber, etLocationAddress, etEmail;
+    private EditText etFullName, etTeamName, etPhoneNumber, etLocationAddress, etEmail;
     private TextView btnSaveProfile, btnCancelProfile;
 
     @Override
@@ -46,6 +46,7 @@ public class EditProfileActivity extends AppCompatActivity {
         btnChangeAvatar = findViewById(R.id.btnChangeAvatar);
 
         etFullName = findViewById(R.id.etFullName);
+        etTeamName = findViewById(R.id.etTeamName);
         etPhoneNumber = findViewById(R.id.etPhoneNumber);
         etLocationAddress = findViewById(R.id.etLocationAddress);
         etEmail = findViewById(R.id.etEmail);
@@ -58,11 +59,13 @@ public class EditProfileActivity extends AppCompatActivity {
         UserProfileManager manager = UserProfileManager.getInstance();
 
         String name = manager.getFullName(this);
+        String teamName = manager.getTeamName(this);
         String phone = manager.getPhoneNumber(this);
         String address = manager.getAddress(this);
         String email = manager.getEmail(this);
 
         etFullName.setText(name);
+        if (etTeamName != null) etTeamName.setText(teamName);
         etPhoneNumber.setText(phone);
         etLocationAddress.setText(address);
         etEmail.setText(email);
@@ -82,6 +85,9 @@ public class EditProfileActivity extends AppCompatActivity {
 
         btnSaveProfile.setOnClickListener(v -> {
             String name = etFullName.getText().toString().trim();
+            String teamName = etTeamName != null ? etTeamName.getText().toString().trim() : "FC Thăng Long";
+            if (teamName.isEmpty()) teamName = "FC Thăng Long";
+
             String phone = etPhoneNumber.getText().toString().trim();
             String address = etLocationAddress.getText().toString().trim();
             String email = etEmail.getText().toString().trim();
@@ -91,7 +97,7 @@ public class EditProfileActivity extends AppCompatActivity {
                 return;
             }
 
-            UserProfileManager.getInstance().updateProfile(this, name, phone, address, email);
+            UserProfileManager.getInstance().updateProfile(this, name, phone, address, email, teamName);
 
             Toast.makeText(this, "Cập nhật thông tin hồ sơ thành công! 🎉", Toast.LENGTH_SHORT).show();
             finish();

@@ -12,6 +12,7 @@
 
     <application
         android:allowBackup="true"
+        android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -247,6 +248,39 @@
             android:name=".CashPaymentActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Admin Flow Activities -->
+        <activity
+            android:name=".AdminMainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".AdminCategoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminBannerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminNotificationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminFeeConfigActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminGrowthReportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminOwnerAuditActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminReportAuditActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminRolePermissionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminUserDetailActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

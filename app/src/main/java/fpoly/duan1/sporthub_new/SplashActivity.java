@@ -35,7 +35,9 @@ public class SplashActivity extends AppCompatActivity {
             if (currentUser != null) {
                 String role = currentUser.getRole();
                 Intent intent;
-                if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role) || fpoly.duan1.sporthub_new.model.User.ROLE_ADMIN.equals(role)) {
+                if (fpoly.duan1.sporthub_new.model.User.ROLE_ADMIN.equals(role)) {
+                    intent = new Intent(SplashActivity.this, AdminMainActivity.class);
+                } else if (fpoly.duan1.sporthub_new.model.User.ROLE_CHU_SAN.equals(role)) {
                     intent = new Intent(SplashActivity.this, OwnerMainActivity.class);
                 } else if (fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN.equals(role)) {
                     intent = new Intent(SplashActivity.this, StaffMainActivity.class);

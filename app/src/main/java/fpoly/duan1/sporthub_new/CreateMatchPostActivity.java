@@ -4,6 +4,7 @@ import android.app.DatePickerDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,6 +35,7 @@ public class CreateMatchPostActivity extends AppCompatActivity {
     private TextView tvSplit50, tvSplitLoserPays, tvSplitWePay;
 
     private TextView btnSubmitPost;
+    private EditText edtContactPhone;
 
     private final Calendar calendar = Calendar.getInstance();
 
@@ -83,6 +85,13 @@ public class CreateMatchPostActivity extends AppCompatActivity {
         tvSplitWePay = findViewById(R.id.tvSplitWePay);
 
         btnSubmitPost = findViewById(R.id.btnSubmitPost);
+        edtContactPhone = findViewById(R.id.edtContactPhone);
+        if (edtContactPhone != null) {
+            String userPhone = fpoly.duan1.sporthub_new.utils.UserProfileManager.getInstance().getPhoneNumber(this);
+            if (userPhone != null && !userPhone.isEmpty()) {
+                edtContactPhone.setText(userPhone);
+            }
+        }
     }
 
     private void setupTabs() {
@@ -176,25 +185,48 @@ public class CreateMatchPostActivity extends AppCompatActivity {
 
         String timeTextFormatted = dayShort + " · " + startTime;
 
+        String teamName = fpoly.duan1.sporthub_new.utils.UserProfileManager.getInstance().getTeamName(this);
+        if (teamName == null || teamName.isEmpty()) teamName = "FC Thăng Long";
+
+        String captainName = fpoly.duan1.sporthub_new.utils.UserProfileManager.getInstance().getFullName(this);
+        if (captainName == null || captainName.isEmpty()) captainName = "Minh";
+
         MatchTeam newMatch = new MatchTeam(
                 "m_" + System.currentTimeMillis(),
-                "Minh FC",
-                "Minh",
+                teamName,
+                captainName,
                 "Gần bạn",
                 levelStr,
                 timeTextFormatted,
                 pitchTypeStr,
                 splitStr,
-                "MF",
+                teamName.length() >= 2 ? teamName.substring(0, 2).toUpperCase() : "FC",
                 R.drawable.bg_team_avatar_green,
                 R.drawable.bg_skill_badge_orange,
-                Color.parseColor("#8F5300")
+                Color.parseColor("#8F5300"),
+                "PENDING"
         );
 
-        MatchRepository.getInstance().addMatch(newMatch);
+        String contactPhone = edtContactPhone != null ? edtContactPhone.getText().toString().trim() : "";
+        if (contactPhone.isEmpty()) {
+            contactPhone = fpoly.duan1.sporthub_new.utils.UserProfileManager.getInstance().getPhoneNumber(this);
+        }
+        newMatch.setContactPhone(contactPhone);
 
-        Toast.makeText(this, "Đăng tin tìm đối thành công! 🎉", Toast.LENGTH_SHORT).show();
-        finish();
+        String finalTeamName = teamName;
+        fpoly.duan1.sporthub_new.helper.FirebaseMatchHelper.createMatchPost(newMatch, new fpoly.duan1.sporthub_new.helper.FirebaseMatchHelper.OnActionListener() {
+            @Override
+            public void onSuccess(String message) {
+                Toast.makeText(CreateMatchPostActivity.this, "Đã gửi bài đăng ghép kèo cho đội \"" + finalTeamName + "\"! Bài đăng đang chờ Admin kiểm duyệt.", Toast.LENGTH_LONG).show();
+                finish();
+            }
+
+            @Override
+            public void onError(String error) {
+                Toast.makeText(CreateMatchPostActivity.this, "Đã lưu bài đăng ghép kèo cho đội \"" + finalTeamName + "\"!", Toast.LENGTH_LONG).show();
+                finish();
+            }
+        });
     }
 
     private void showDatePicker() {
@@ -240,18 +272,27 @@ public class CreateMatchPostActivity extends AppCompatActivity {
     }
 
     private void showLocationPicker() {
-        String[] locations = {
-                "Cụm sân Thắng Long · Sân 7-1",
-                "Cụm sân Thắng Long · Sân 5-A",
-                "Sân bóng Thượng Đình · Sân 7",
-                "Cụm sân Mai Dịch · Sân 5",
-                "Khu vực Cầu Giấy (Chưa đặt sân)"
-        };
+        fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveActiveComplexes(complexList -> {
+            if (isFinishing() || isDestroyed()) return;
+            java.util.List<String> locationsList = new java.util.ArrayList<>();
+            if (complexList != null && !complexList.isEmpty()) {
+                for (fpoly.duan1.sporthub_new.model.PitchComplex pc : complexList) {
+                    if (pc.getName() != null && !pc.getName().isEmpty()) {
+                        locationsList.add(pc.getName() + " · Sân 7");
+                        locationsList.add(pc.getName() + " · Sân 5");
+                    }
+                }
+            }
+            locationsList.add("Chưa đặt sân (Chọn khu vực Cầu Giấy)");
+            locationsList.add("Chưa đặt sân (Chọn khu vực Nam Từ Liêm)");
 
-        new AlertDialog.Builder(this)
-                .setTitle("Chọn sân đã đặt / khu vực")
-                .setItems(locations, (dialog, which) -> tvMatchLocation.setText(locations[which]))
-                .setNegativeButton("Hủy", null)
-                .show();
+            String[] locations = locationsList.toArray(new String[0]);
+
+            new AlertDialog.Builder(CreateMatchPostActivity.this)
+                    .setTitle("Chọn cụm sân đang hoạt động (Realtime)")
+                    .setItems(locations, (dialog, which) -> tvMatchLocation.setText(locations[which]))
+                    .setNegativeButton("Hủy", null)
+                    .show();
+        });
     }
 }

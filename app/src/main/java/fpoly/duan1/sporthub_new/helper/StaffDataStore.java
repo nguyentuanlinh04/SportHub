@@ -31,7 +31,7 @@ public class StaffDataStore {
     private static int debtOrdersCount = 2;
     private static long incidentalServiceAdded = 0;
     private static boolean isCheckedIn = false;
-    private static String currentFacility = "Cụm sân Thăng Long";
+    private static String currentFacility = "Sân Kiều Mai";
 
     private static int orderCodeCounter = 171;
     private static final List<BookingOrder> bookingList = new ArrayList<>();
@@ -224,6 +224,20 @@ public class StaffDataStore {
     }
 
     // --- Profile Management ---
+    public static void syncFromUser(fpoly.duan1.sporthub_new.model.User user) {
+        if (user != null) {
+            if (user.getFullName() != null && !user.getFullName().trim().isEmpty()) {
+                staffName = user.getFullName().trim();
+            }
+            if (user.getPhoneNumber() != null && !user.getPhoneNumber().trim().isEmpty()) {
+                staffPhone = user.getPhoneNumber().trim();
+            }
+            if (user.getAssignedFacility() != null && !user.getAssignedFacility().trim().isEmpty()) {
+                currentFacility = user.getAssignedFacility().trim();
+            }
+        }
+    }
+
     public static String getStaffName() {
         return staffName != null && !staffName.trim().isEmpty() ? staffName : "Minh";
     }
@@ -554,6 +568,7 @@ public class StaffDataStore {
 
     public static void sendShiftHandover() {
         currentHandover.setStatus(ShiftHandoverState.STATUS_SENT);
+        currentHandover.setSenderPhone(getStaffPhone());
         currentHandover.setReceiverActualCash(currentHandover.getCashActual());
         if (currentHandover.getSentTime() == null || currentHandover.getSentTime().isEmpty()) {
             currentHandover.setSentTime("22:08");

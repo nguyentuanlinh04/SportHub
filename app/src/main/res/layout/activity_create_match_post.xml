@@ -94,6 +94,29 @@
                 tools:text="Đội trưởng" />
         </RelativeLayout>
 
+        <!-- Section: SĐT liên hệ -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="6dp"
+            android:text="SĐT liên hệ *"
+            android:textColor="@color/text_title"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/edtContactPhone"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_card_pitch"
+            android:hint="Nhập SĐT để đội bạn gọi chốt kèo"
+            android:inputType="phone"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/text_title"
+            android:textColorHint="#9CA3AF"
+            android:textSize="14sp" />
+
         <!-- Section: Loại sân -->
         <TextView
             android:layout_width="wrap_content"

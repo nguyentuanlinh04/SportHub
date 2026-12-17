@@ -423,9 +423,9 @@ public class FirebaseBookingHelper {
                     for (DataSnapshot child : snapshot.getChildren()) {
                         BookingItem item = parseBookingItem(child);
                         if (item != null && item.getStatusCode() != 2) {
-                            if (complexKey == null || complexKey.isEmpty() || complexKey.contains("ALL") || complexKey.equalsIgnoreCase("all") ||
-                                    (item.getComplexId() != null && item.getComplexId().equalsIgnoreCase(complexKey)) ||
-                                    (item.getPitchName() != null && item.getPitchName().toLowerCase().contains(complexKey.toLowerCase()))) {
+                            if (complexKey == null || complexKey.isEmpty() ||
+                                complexKey.contains("ALL") || complexKey.equalsIgnoreCase("all") ||
+                                isComplexMatching(complexKey, item.getComplexId(), item.getPitchName())) {
                                 list.add(item);
                             }
                         }
@@ -439,6 +439,20 @@ public class FirebaseBookingHelper {
                 if (listener != null) listener.onLoaded(new ArrayList<>());
             }
         });
+    }
+
+    private static boolean isComplexMatching(String key, String complexId, String pitchName) {
+        if (key == null || key.isEmpty() || key.equalsIgnoreCase("all")) return true;
+        String cleanKey = key.toLowerCase().replaceAll("[^a-z0-9]", "");
+        if (complexId != null) {
+            String cleanId = complexId.toLowerCase().replaceAll("[^a-z0-9]", "");
+            if (cleanId.contains(cleanKey) || cleanKey.contains(cleanId)) return true;
+        }
+        if (pitchName != null) {
+            String cleanPitch = pitchName.toLowerCase().replaceAll("[^a-z0-9]", "");
+            if (cleanPitch.contains(cleanKey) || cleanKey.contains(cleanPitch)) return true;
+        }
+        return false;
     }
 
     public static void cancelBooking(String bookingId, String cancelReason, OnActionListener listener) {

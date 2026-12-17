@@ -30,6 +30,9 @@ public class ShiftHandoverState {
     private long receiverActualCash = 1325000;
     private String discrepancyReason = "";
 
+    private String senderPhone = "";
+    private String receiverPhone = "";
+
     public String getStatus() {
         return status;
     }
@@ -189,6 +192,22 @@ public class ShiftHandoverState {
 
     public void setDiscrepancyReason(String discrepancyReason) {
         this.discrepancyReason = discrepancyReason != null ? discrepancyReason.trim() : "";
+    }
+
+    public String getSenderPhone() {
+        return senderPhone;
+    }
+
+    public void setSenderPhone(String senderPhone) {
+        this.senderPhone = senderPhone;
+    }
+
+    public String getReceiverPhone() {
+        return receiverPhone;
+    }
+
+    public void setReceiverPhone(String receiverPhone) {
+        this.receiverPhone = receiverPhone;
     }
 
     public static String formatMoney(long amount) {

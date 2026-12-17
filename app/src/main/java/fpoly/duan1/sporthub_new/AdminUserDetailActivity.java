@@ -1,5 +1,6 @@
-package fpoly.duan1.sporthub_new.admin;
+package fpoly.duan1.sporthub_new;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -10,12 +11,17 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import fpoly.duan1.sporthub_new.R;
+import fpoly.duan1.sporthub_new.helper.FirebaseUserHelper;
+import fpoly.duan1.sporthub_new.model.User;
 
 public class AdminUserDetailActivity extends AppCompatActivity {
 
     private View headerDetailView;
     private View headerLockStepper;
+
+    private TextView tvUserName;
+    private TextView tvUserStatusBadge;
+    private TextView tvUserSubInfo;
 
     private TextView tvLockStepTitle;
     private TextView tvLockStepSubtitle;
@@ -33,10 +39,16 @@ public class AdminUserDetailActivity extends AppCompatActivity {
     private Button btnUserAction1;
     private Button btnUserAction2;
 
-    private ImageView btnBackUserDetail;
+    private View btnBackUserDetail;
     private ImageView btnBackLockStep;
 
     private int currentStep = 0; // 0: View Profile, 1: Lock Duration, 2: Lock Reason, 3: Lock Confirm, 4: Lock Result
+
+    private User targetUser;
+    private String userName = "Quân";
+    private String userPhone = "+84 966 555 777";
+    private String userRole = User.ROLE_KHACH_HANG;
+    private String userStatus = User.STATUS_ACTIVE;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +56,7 @@ public class AdminUserDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_user_detail);
 
         initViews();
+        extractIntentData();
         setupListeners();
         showStep(0);
     }
@@ -51,6 +64,10 @@ public class AdminUserDetailActivity extends AppCompatActivity {
     private void initViews() {
         headerDetailView = findViewById(R.id.headerDetailView);
         headerLockStepper = findViewById(R.id.headerLockStepper);
+
+        tvUserName = findViewById(R.id.tvUserName);
+        tvUserStatusBadge = findViewById(R.id.tvUserStatusBadge);
+        tvUserSubInfo = findViewById(R.id.tvUserSubInfo);
 
         tvLockStepTitle = findViewById(R.id.tvLockStepTitle);
         tvLockStepSubtitle = findViewById(R.id.tvLockStepSubtitle);
@@ -77,6 +94,63 @@ public class AdminUserDetailActivity extends AppCompatActivity {
         btnBackLockStep = findViewById(R.id.btnBackLockStep);
     }
 
+    private void extractIntentData() {
+        Intent intent = getIntent();
+        if (intent != null) {
+            if (intent.hasExtra("AUDIT_USER_DATA")) {
+                targetUser = (User) intent.getSerializableExtra("AUDIT_USER_DATA");
+            }
+
+            String name = intent.getStringExtra("USER_NAME");
+            if (name != null && !name.isEmpty()) userName = name;
+
+            String phone = intent.getStringExtra("USER_PHONE");
+            if (phone != null && !phone.isEmpty()) userPhone = phone;
+
+            String role = intent.getStringExtra("USER_ROLE");
+            if (role != null && !role.isEmpty()) userRole = role;
+
+            String status = intent.getStringExtra("USER_STATUS");
+            if (status != null && !status.isEmpty()) userStatus = status;
+        }
+
+        if (targetUser != null) {
+            if (targetUser.getFullName() != null) userName = targetUser.getFullName();
+            if (targetUser.getPhoneNumber() != null) userPhone = targetUser.getPhoneNumber();
+            if (targetUser.getRole() != null) userRole = targetUser.getRole();
+            if (targetUser.getStatus() != null) userStatus = targetUser.getStatus();
+        }
+
+        bindUserData();
+    }
+
+    private void bindUserData() {
+        if (tvUserName != null) tvUserName.setText(userName);
+        if (tvUserSubInfo != null) tvUserSubInfo.setText(userPhone + " · " + getRoleDisplayName(userRole) + " · Tham gia 03/2026");
+
+        if (tvUserStatusBadge != null) {
+            if (User.STATUS_ACTIVE.equalsIgnoreCase(userStatus)) {
+                tvUserStatusBadge.setText("Hoạt động");
+                tvUserStatusBadge.setTextColor(Color.parseColor("#059669"));
+                tvUserStatusBadge.setBackgroundResource(R.drawable.bg_badge_green);
+            } else if (User.STATUS_PENDING.equalsIgnoreCase(userStatus)) {
+                tvUserStatusBadge.setText("Tạm khóa");
+                tvUserStatusBadge.setTextColor(Color.parseColor("#B45309"));
+                tvUserStatusBadge.setBackgroundResource(R.drawable.bg_btn_duyet);
+            } else {
+                tvUserStatusBadge.setText("Đã khóa");
+                tvUserStatusBadge.setTextColor(Color.parseColor("#DC2626"));
+                tvUserStatusBadge.setBackgroundResource(R.drawable.bg_btn_xuly);
+            }
+        }
+    }
+
+    private String getRoleDisplayName(String role) {
+        if (User.ROLE_CHU_SAN.equalsIgnoreCase(role)) return "Chủ sân";
+        if (User.ROLE_NHAN_VIEN.equalsIgnoreCase(role)) return "Nhân viên";
+        return "Khách hàng";
+    }
+
     private void setupListeners() {
         if (btnBackUserDetail != null) {
             btnBackUserDetail.setOnClickListener(v -> finish());
@@ -87,9 +161,20 @@ public class AdminUserDetailActivity extends AppCompatActivity {
 
         btnUserAction1.setOnClickListener(v -> {
             if (currentStep == 0) {
-                // Mở khóa
-                Toast.makeText(this, "Đã mở khóa tài khoản thành công!", Toast.LENGTH_SHORT).show();
-                finish();
+                // Mở khóa tài khoản
+                String userId = targetUser != null ? targetUser.getUserId() : "user_1";
+                FirebaseUserHelper.updateUserStatus(this, userId, userPhone, User.STATUS_ACTIVE, new FirebaseUserHelper.OnUserActionListener() {
+                    @Override
+                    public void onSuccess(String message) {
+                        Toast.makeText(AdminUserDetailActivity.this, "Đã mở khóa tài khoản \"" + userName + "\" thành công!", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        Toast.makeText(AdminUserDetailActivity.this, "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    }
+                });
             } else if (currentStep == 1) {
                 // Hủy
                 showStep(0);
@@ -107,7 +192,7 @@ public class AdminUserDetailActivity extends AppCompatActivity {
 
         btnUserAction2.setOnClickListener(v -> {
             if (currentStep == 0) {
-                // Click "Khóa vĩnh viễn" -> Bắt đầu quy trình khóa tài khoản BƯỚC 1
+                // Click "Khóa tài khoản" -> Bắt đầu quy trình khóa tài khoản BƯỚC 1
                 showStep(1);
             } else if (currentStep == 1) {
                 // Tiếp tục -> Sang Bước 2
@@ -116,11 +201,23 @@ public class AdminUserDetailActivity extends AppCompatActivity {
                 // Tiếp tục -> Sang Bước 3
                 showStep(3);
             } else if (currentStep == 3) {
-                // Xác nhận khóa -> Sang Màn hình Kết quả (Bước 4)
-                showStep(4);
+                // Xác nhận khóa -> Cập nhật Firebase & Sang Màn hình Kết quả (Bước 4)
+                String userId = targetUser != null ? targetUser.getUserId() : "user_1";
+                FirebaseUserHelper.updateUserStatus(this, userId, userPhone, "LOCKED", new FirebaseUserHelper.OnUserActionListener() {
+                    @Override
+                    public void onSuccess(String message) {
+                        Toast.makeText(AdminUserDetailActivity.this, "Đã khóa tài khoản \"" + userName + "\" thành công!", Toast.LENGTH_SHORT).show();
+                        showStep(4);
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        showStep(4);
+                    }
+                });
             } else if (currentStep == 4) {
-                // Xem tài khoản -> Trở về xem thông tin chi tiết
-                showStep(0);
+                // Trở về xem thông tin chi tiết
+                finish();
             }
         });
     }
@@ -149,7 +246,7 @@ public class AdminUserDetailActivity extends AppCompatActivity {
             btnUserAction1.setBackgroundColor(Color.parseColor("#046A38"));
             btnUserAction1.setTextColor(Color.parseColor("#FFFFFF"));
 
-            btnUserAction2.setText("Khóa vĩnh viễn");
+            btnUserAction2.setText("Khóa tài khoản");
             btnUserAction2.setBackgroundColor(Color.parseColor("#DC2626"));
             btnUserAction2.setTextColor(Color.parseColor("#FFFFFF"));
 
@@ -157,7 +254,7 @@ public class AdminUserDetailActivity extends AppCompatActivity {
             // LOCK STEP 1: CHỌN THỜI HẠN KHÓA
             headerLockStepper.setVisibility(View.VISIBLE);
             tvLockStepTitle.setText("Chọn thời hạn khóa");
-            tvLockStepSubtitle.setText("Thuyết lập thời hạn cho quyết định khóa mới");
+            tvLockStepSubtitle.setText("Thiết lập thời hạn cho quyết định khóa mới");
             tvLockStepNumber.setText("BƯỚC 1/3");
 
             lineLockStep1.setBackgroundColor(colorActive);

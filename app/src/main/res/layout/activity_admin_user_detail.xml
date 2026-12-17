@@ -30,20 +30,24 @@
                 android:paddingBottom="30dp"
                 android:visibility="visible">
 
-                <ImageView
+                <TextView
                     android:id="@+id/btnBackUserDetail"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_alignParentRight="true"
-                    android:background="@drawable/bg_stat_icon_4"
-                    android:padding="6dp"
-                    android:src="@drawable/bg_back_button" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:background="@drawable/bg_btn_option_unselected"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="‹ Quay lại"
+                    android:textColor="#111827"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_toLeftOf="@id/btnBackUserDetail"
+                    android:layout_below="@id/btnBackUserDetail"
+                    android:layout_marginTop="12dp"
                     android:orientation="vertical">
 
                     <RelativeLayout
@@ -1361,7 +1365,7 @@
             android:layout_marginLeft="6dp"
             android:layout_weight="1"
             android:backgroundTint="#DC2626"
-            android:text="Khóa vĩnh viễn"
+            android:text="Khóa tài khoản"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold" />

@@ -43,7 +43,13 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
     public void onBindViewHolder(@NonNull TimeSlotViewHolder holder, int position) {
         TimeSlotItem item = slotList.get(position);
 
-        holder.tvSlotTime.setText(item.getTimeStr());
+        String rawTime = item.getTimeStr() != null ? item.getTimeStr() : "";
+        boolean isPrime = rawTime.contains("(Giờ vàng)");
+        String displayTime = rawTime.replace("(Giờ vàng)", "").trim();
+
+        holder.tvSlotTime.setText(displayTime);
+
+        String displayPrice = isPrime ? (item.getPriceStr() + " · Giờ vàng") : item.getPriceStr();
 
         if (item.getStatus() == TimeSlotItem.STATUS_BOOKED) {
             holder.itemView.setBackgroundResource(R.drawable.bg_time_slot_booked);
@@ -54,14 +60,14 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
         } else if (item.getStatus() == TimeSlotItem.STATUS_SELECTED) {
             holder.itemView.setBackgroundResource(R.drawable.bg_time_slot_selected);
             holder.tvSlotTime.setTextColor(Color.WHITE);
-            holder.tvSlotPrice.setText(item.getPriceStr());
+            holder.tvSlotPrice.setText(displayPrice);
             holder.tvSlotPrice.setTextColor(Color.WHITE);
             holder.itemView.setClickable(true);
         } else { // Available
             holder.itemView.setBackgroundResource(R.drawable.bg_time_slot_available);
             holder.tvSlotTime.setTextColor(ContextCompat.getColor(context, R.color.text_title));
-            holder.tvSlotPrice.setText(item.getPriceStr());
-            holder.tvSlotPrice.setTextColor(ContextCompat.getColor(context, R.color.text_sub));
+            holder.tvSlotPrice.setText(displayPrice);
+            holder.tvSlotPrice.setTextColor(isPrime ? Color.parseColor("#B45309") : ContextCompat.getColor(context, R.color.text_sub));
             holder.itemView.setClickable(true);
         }
 

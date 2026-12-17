@@ -13,6 +13,7 @@ public class UserProfileManager {
     private static final String KEY_PHONE = "user_phone_number";
     private static final String KEY_ADDRESS = "user_address";
     private static final String KEY_EMAIL = "user_email";
+    private static final String KEY_TEAM_NAME = "user_team_name";
 
     private static UserProfileManager instance;
 
@@ -53,12 +54,21 @@ public class UserProfileManager {
         return getPrefs(context).getString(KEY_EMAIL, "khachhang@sporthub.com");
     }
 
+    public String getTeamName(Context context) {
+        return getPrefs(context).getString(KEY_TEAM_NAME, "FC Thăng Long");
+    }
+
     public void updateProfile(Context context, String name, String phone, String address, String email) {
+        updateProfile(context, name, phone, address, email, getTeamName(context));
+    }
+
+    public void updateProfile(Context context, String name, String phone, String address, String email, String teamName) {
         SharedPreferences.Editor editor = getPrefs(context).edit();
         editor.putString(KEY_NAME, name);
         editor.putString(KEY_PHONE, phone);
         editor.putString(KEY_ADDRESS, address);
         editor.putString(KEY_EMAIL, email);
+        editor.putString(KEY_TEAM_NAME, teamName);
         editor.apply();
     }
 }

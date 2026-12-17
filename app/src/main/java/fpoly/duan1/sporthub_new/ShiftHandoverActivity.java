@@ -61,11 +61,30 @@ public class ShiftHandoverActivity extends AppCompatActivity {
         }
         if (btnSelectReceiver != null && tvReceiverName != null) {
             btnSelectReceiver.setOnClickListener(v -> {
-                String[] receivers = {"Lan (minh họa)", "Hoàng (Nhân viên ca sáng)", "Tuấn (Nhân viên ca đêm)"};
-                new AlertDialog.Builder(this)
-                        .setTitle("Chọn người nhận ca")
-                        .setItems(receivers, (dialog, which) -> tvReceiverName.setText(receivers[which]))
-                        .show();
+                fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLiveAllUsers(users -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    java.util.List<String> receiverList = new java.util.ArrayList<>();
+                    if (users != null && !users.isEmpty()) {
+                        for (fpoly.duan1.sporthub_new.model.User u : users) {
+                            if (fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN.equalsIgnoreCase(u.getRole())) {
+                                String name = u.getFullName() != null && !u.getFullName().isEmpty() ? u.getFullName() : "Nhân viên " + u.getPhoneNumber();
+                                if (!receiverList.contains(name)) {
+                                    receiverList.add(name);
+                                }
+                            }
+                        }
+                    }
+                    if (receiverList.isEmpty()) {
+                        receiverList.add("Nguyễn Văn Sáng (Ca sáng)");
+                        receiverList.add("Trần Thị Chiều (Ca chiều)");
+                        receiverList.add("Lê Hoàng Tối (Ca tối)");
+                    }
+                    String[] receivers = receiverList.toArray(new String[0]);
+                    new AlertDialog.Builder(ShiftHandoverActivity.this)
+                            .setTitle("Chọn người nhận ca")
+                            .setItems(receivers, (dialog, which) -> tvReceiverName.setText(receivers[which]))
+                            .show();
+                });
             });
         }
 

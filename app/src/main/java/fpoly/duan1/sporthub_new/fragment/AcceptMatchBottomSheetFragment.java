@@ -18,17 +18,24 @@ import fpoly.duan1.sporthub_new.R;
 
 public class AcceptMatchBottomSheetFragment extends BottomSheetDialogFragment {
 
+    private static final String ARG_MATCH_ID = "arg_match_id";
     private static final String ARG_OPPONENT = "arg_opponent_name";
 
     private TextView tvBottomSheetSubTitle;
     private TextView tvOpponentTeamName;
     private TextView btnConfirmAccept, btnLater;
 
+    private String matchId = "";
     private String opponentName = "FC Cầu Giấy United";
 
     public static AcceptMatchBottomSheetFragment newInstance(String opponentName) {
+        return newInstance("", opponentName);
+    }
+
+    public static AcceptMatchBottomSheetFragment newInstance(String matchId, String opponentName) {
         AcceptMatchBottomSheetFragment fragment = new AcceptMatchBottomSheetFragment();
         Bundle args = new Bundle();
+        args.putString(ARG_MATCH_ID, matchId);
         args.putString(ARG_OPPONENT, opponentName);
         fragment.setArguments(args);
         return fragment;
@@ -45,6 +52,8 @@ public class AcceptMatchBottomSheetFragment extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         if (getArguments() != null) {
+            String id = getArguments().getString(ARG_MATCH_ID);
+            if (id != null) matchId = id;
             String name = getArguments().getString(ARG_OPPONENT);
             if (name != null && !name.isEmpty()) {
                 opponentName = name;
@@ -75,6 +84,9 @@ public class AcceptMatchBottomSheetFragment extends BottomSheetDialogFragment {
 
         btnConfirmAccept.setOnClickListener(v -> {
             dismiss();
+            if (matchId != null && !matchId.isEmpty()) {
+                fpoly.duan1.sporthub_new.helper.FirebaseMatchHelper.updateMatchStatus(matchId, "ACCEPTED", null);
+            }
             Intent intent = new Intent(requireContext(), MatchConfirmedActivity.class);
             intent.putExtra("opponent_name", opponentName);
             startActivity(intent);

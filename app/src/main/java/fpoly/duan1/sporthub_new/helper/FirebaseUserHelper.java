@@ -13,6 +13,7 @@ import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,10 @@ public class FirebaseUserHelper {
     public interface OnUserLoginListener {
         void onSuccess(User user);
         void onError(String error);
+    }
+
+    public interface OnUsersLoadedListener {
+        void onLoaded(List<User> users);
     }
 
     private static DatabaseReference getUsersRef() {
@@ -212,6 +217,14 @@ public class FirebaseUserHelper {
         // Kiểm tra trong bộ nhớ tạm/local trước
         User localUser = getUserFromPreferences(context, cleanPhone);
         if (localUser != null) {
+            if ("0999999999".equals(cleanPhone)) {
+                localUser.setRole(User.ROLE_ADMIN);
+                localUser.setFullName("Quản trị viên Sports Hub");
+            } else if ("0888888888".equals(cleanPhone)) {
+                localUser.setRole(User.ROLE_CHU_SAN);
+            } else if ("0918234567".equals(cleanPhone)) {
+                localUser.setRole(User.ROLE_NHAN_VIEN);
+            }
             listener.onSuccess(localUser);
             return;
         }
@@ -219,7 +232,16 @@ public class FirebaseUserHelper {
         // Tự động tạo tài khoản tương ứng với SĐT để đảm bảo 100% đăng nhập thành công mượt mà
         String role = User.ROLE_KHACH_HANG;
         String name = "Người dùng " + cleanPhone;
-        if (cleanPhone.equals("0918234567")) {
+        if (cleanPhone.equals("0911111111")) {
+            role = User.ROLE_NHAN_VIEN;
+            name = "Nguyễn Văn Sáng (Ca Sáng)";
+        } else if (cleanPhone.equals("0922222222")) {
+            role = User.ROLE_NHAN_VIEN;
+            name = "Trần Thị Chiều (Ca Chiều)";
+        } else if (cleanPhone.equals("0933333333")) {
+            role = User.ROLE_NHAN_VIEN;
+            name = "Lê Hoàng Tối (Ca Tối)";
+        } else if (cleanPhone.equals("0918234567")) {
             role = User.ROLE_NHAN_VIEN;
             name = "Nhân viên Sports Hub";
         } else if (cleanPhone.equals("0888888888") || cleanPhone.startsWith("07") || cleanPhone.equals("0777777777")) {
@@ -231,6 +253,9 @@ public class FirebaseUserHelper {
         }
 
         User newUser = new User("user_" + System.currentTimeMillis(), cleanPhone, name, cleanPass.isEmpty() ? "123456" : cleanPass, role, User.STATUS_ACTIVE, System.currentTimeMillis());
+        if (User.ROLE_NHAN_VIEN.equals(role)) {
+            newUser.setAssignedFacility("Sân Kiều Mai");
+        }
         saveUserToPreferences(context, newUser);
         localUsersMemory.put(cleanPhone, newUser);
 
@@ -244,6 +269,94 @@ public class FirebaseUserHelper {
         }
 
         listener.onSuccess(newUser);
+    }
+
+    public static void getLiveOwnerAccounts(OnUsersLoadedListener listener) {
+        DatabaseReference ref = getUsersRef();
+        if (ref == null) {
+            if (listener != null) listener.onLoaded(new ArrayList<>());
+            return;
+        }
+
+        ref.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<User> list = new ArrayList<>();
+                if (snapshot.exists()) {
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        try {
+                            User u = child.getValue(User.class);
+                            if (u != null && User.ROLE_CHU_SAN.equalsIgnoreCase(u.getRole())) {
+                                list.add(u);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+                if (listener != null) listener.onLoaded(list);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (listener != null) listener.onLoaded(new ArrayList<>());
+            }
+        });
+    }
+
+    public static void getLiveAllUsers(OnUsersLoadedListener listener) {
+        DatabaseReference ref = getUsersRef();
+        if (ref == null) {
+            if (listener != null) listener.onLoaded(new ArrayList<>());
+            return;
+        }
+
+        ref.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<User> list = new ArrayList<>();
+                if (snapshot.exists()) {
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        try {
+                            User u = child.getValue(User.class);
+                            if (u != null) {
+                                list.add(u);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+                if (listener != null) listener.onLoaded(list);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (listener != null) listener.onLoaded(new ArrayList<>());
+            }
+        });
+    }
+
+    public static void updateUserStatus(Context context, String userId, String phone, String newStatus, OnUserActionListener listener) {
+        if (userId == null || userId.isEmpty()) {
+            if (listener != null) listener.onError("Mã người dùng không hợp lệ!");
+            return;
+        }
+
+        DatabaseReference ref = getUsersRef();
+        if (ref != null) {
+            ref.child(userId).child("status").setValue(newStatus);
+        }
+
+        try {
+            FirebaseFirestore.getInstance().collection("users").document(userId).update("status", newStatus);
+        } catch (Exception ignored) {}
+
+        if (phone != null && !phone.isEmpty()) {
+            User localUser = getUserFromPreferences(context, phone);
+            if (localUser != null) {
+                localUser.setStatus(newStatus);
+                saveUserToPreferences(context, localUser);
+            }
+        }
+
+        if (listener != null) listener.onSuccess("Đã cập nhật trạng thái người dùng thành công!");
     }
 
     // Đổi mật khẩu trên Firebase và SharedPreferences

@@ -16,23 +16,34 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import fpoly.duan1.sporthub_new.R;
+import fpoly.duan1.sporthub_new.model.FilterOptions;
 
 public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
 
+    public interface OnFilterAppliedListener {
+        void onFilterApplied(FilterOptions options);
+    }
+
+    private OnFilterAppliedListener filterAppliedListener;
+
     // Radius
     private TextView tvRadius1km, tvRadius3km, tvRadius5km, tvRadius10km;
+    private int selectedRadiusIndex = 2; // Default 5km
 
     // Pitch Size
     private TextView tvSizeSan5, tvSizeSan7, tvSizeSan11;
+    private int selectedSizeIndex = 0; // Default Sân 5
 
     // Turf Quality
     private TextView tvTurfStandard, tvTurfHigh;
+    private int selectedTurfIndex = 1; // Default Cao cấp
 
     // Lighting
     private SwitchCompat switchLighting;
 
     // Price Range
     private TextView tvPriceUnder200, tvPrice200to300, tvPrice300to400, tvPriceOver400;
+    private int selectedPriceIndex = 1; // Default 200k-300k
 
     // Amenities custom views
     private View llParking, llDressingRoom, llCanteen;
@@ -47,6 +58,10 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
 
     public static FilterBottomSheetFragment newInstance() {
         return new FilterBottomSheetFragment();
+    }
+
+    public void setOnFilterAppliedListener(OnFilterAppliedListener listener) {
+        this.filterAppliedListener = listener;
     }
 
     @Nullable
@@ -108,6 +123,7 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void selectRadius(int index) {
+        selectedRadiusIndex = index;
         updateTabOption(tvRadius1km, index == 0);
         updateTabOption(tvRadius3km, index == 1);
         updateTabOption(tvRadius5km, index == 2);
@@ -121,6 +137,7 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void selectSize(int index) {
+        selectedSizeIndex = index;
         updateTabOption(tvSizeSan5, index == 0);
         updateTabOption(tvSizeSan7, index == 1);
         updateTabOption(tvSizeSan11, index == 2);
@@ -132,6 +149,7 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void selectTurf(int index) {
+        selectedTurfIndex = index;
         updateTabOption(tvTurfStandard, index == 0);
         updateTabOption(tvTurfHigh, index == 1);
     }
@@ -144,6 +162,7 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void selectPrice(int index) {
+        selectedPriceIndex = index;
         updateTabOption(tvPriceUnder200, index == 0);
         updateTabOption(tvPrice200to300, index == 1);
         updateTabOption(tvPrice300to400, index == 2);
@@ -178,7 +197,7 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
             selectSize(0);
             selectTurf(1);
             selectPrice(1);
-            switchLighting.setChecked(true);
+            if (switchLighting != null) switchLighting.setChecked(true);
 
             isParkingChecked = false;
             isDressingRoomChecked = false;
@@ -188,10 +207,50 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
             updateAmenityUI(llDressingRoom, ivCheckDressingRoom, false);
             updateAmenityUI(llCanteen, ivCheckCanteen, false);
 
+            if (filterAppliedListener != null) {
+                filterAppliedListener.onFilterApplied(null);
+            }
+
             Toast.makeText(requireContext(), "Đã lập lại mặc định bộ lọc", Toast.LENGTH_SHORT).show();
         });
 
         btnApplyFilter.setOnClickListener(v -> {
+            double radiusKm = 5.0;
+            if (selectedRadiusIndex == 0) radiusKm = 1.0;
+            else if (selectedRadiusIndex == 1) radiusKm = 3.0;
+            else if (selectedRadiusIndex == 2) radiusKm = 5.0;
+            else if (selectedRadiusIndex == 3) radiusKm = 10.0;
+
+            String pitchSize = "Sân 5";
+            if (selectedSizeIndex == 0) pitchSize = "Sân 5";
+            else if (selectedSizeIndex == 1) pitchSize = "Sân 7";
+            else if (selectedSizeIndex == 2) pitchSize = "Sân 11";
+
+            String turf = selectedTurfIndex == 1 ? "Cao cấp" : "Tiêu chuẩn";
+
+            String priceRange = null;
+            if (selectedPriceIndex == 0) priceRange = "UNDER_200K";
+            else if (selectedPriceIndex == 1) priceRange = "200K_300K";
+            else if (selectedPriceIndex == 2) priceRange = "300K_400K";
+            else if (selectedPriceIndex == 3) priceRange = "OVER_400K";
+
+            boolean lighting = switchLighting != null && switchLighting.isChecked();
+
+            FilterOptions options = new FilterOptions(
+                    radiusKm,
+                    pitchSize,
+                    turf,
+                    lighting,
+                    priceRange,
+                    isParkingChecked,
+                    isDressingRoomChecked,
+                    isCanteenChecked
+            );
+
+            if (filterAppliedListener != null) {
+                filterAppliedListener.onFilterApplied(options);
+            }
+
             Toast.makeText(requireContext(), "Đã áp dụng bộ lọc thành công!", Toast.LENGTH_SHORT).show();
             dismiss();
         });

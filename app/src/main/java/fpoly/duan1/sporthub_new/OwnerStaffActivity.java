@@ -41,6 +41,38 @@ public class OwnerStaffActivity extends AppCompatActivity {
         setupBottomNav();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadLiveStaffFromFirebase();
+    }
+
+    private final java.util.Set<String> addedPhoneSet = new java.util.HashSet<>();
+
+    private void loadLiveStaffFromFirebase() {
+        fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.getLiveAllUsers(users -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (users != null && !users.isEmpty()) {
+                for (fpoly.duan1.sporthub_new.model.User u : users) {
+                    if (fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN.equalsIgnoreCase(u.getRole())) {
+                        String phone = u.getPhoneNumber() != null ? u.getPhoneNumber() : "";
+                        if (!phone.equals("0911111111") && !phone.equals("0922222222") && !phone.equals("0933333333")) {
+                            String name = u.getFullName() != null && !u.getFullName().isEmpty() ? u.getFullName() : "Nhân viên";
+                            String facility = u.getAssignedFacility() != null && !u.getAssignedFacility().isEmpty() ? u.getAssignedFacility() : "Toàn hệ thống";
+                            addNewStaffCardIfNotExist(name, phone, facility);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    private void addNewStaffCardIfNotExist(String name, String phone, String role) {
+        if (addedPhoneSet.contains(phone)) return;
+        addedPhoneSet.add(phone);
+        addNewStaffCard(name, phone, role);
+    }
+
     private void initViews() {
         String passedComplex = getIntent().getStringExtra("COMPLEX_NAME");
         if (passedComplex != null && !passedComplex.isEmpty()) {
@@ -107,94 +139,60 @@ public class OwnerStaffActivity extends AppCompatActivity {
             btnAdd.setOnClickListener(v -> showAddStaffDialog());
         }
 
-        // --- NHÂN VIÊN: NGUYỄN VĂN HÙNG ---
-        View btnPermHung = findViewById(R.id.btnPermHung);
-        TextView tvRoleHung = findViewById(R.id.tvRoleHung);
-        TextView tvRevenueHung = findViewById(R.id.tvRevenueHung);
-        if (btnPermHung != null) {
-            btnPermHung.setOnClickListener(v ->
-                    showPermissionDialog("Nguyễn Văn Hùng", tvRoleHung != null ? tvRoleHung.getText().toString() : "Quản lý ca tối", tvRevenueHung)
+        // --- CA SÁNG: NGUYỄN VĂN SÁNG ---
+        setupStaffCardListeners(R.id.btnPermSang, R.id.tvRoleSang, R.id.tvRevenueSang, R.id.btnLockSang, R.id.tvStatusSang, R.id.btnDeleteSang, R.id.cardStaffSang, R.id.btnChangePassSang, "Nguyễn Văn Sáng", "0911 111 111", "Quản lý ca sáng (06:00 - 14:00)");
+
+        // --- CA CHIỀU: TRẦN THỊ CHIỀU ---
+        setupStaffCardListeners(R.id.btnPermChieu, R.id.tvRoleChieu, R.id.tvRevenueChieu, R.id.btnLockChieu, R.id.tvStatusChieu, R.id.btnDeleteChieu, R.id.cardStaffChieu, R.id.btnChangePassChieu, "Trần Thị Chiều", "0922 222 222", "Quản lý ca chiều (14:00 - 22:00)");
+
+        // --- CA TỐI: LÊ HOÀNG TỐI ---
+        setupStaffCardListeners(R.id.btnPermToi, R.id.tvRoleToi, R.id.tvRevenueToi, R.id.btnLockToi, R.id.tvStatusToi, R.id.btnDeleteToi, R.id.cardStaffToi, R.id.btnChangePassToi, "Lê Hoàng Tối", "0933 333 333", "Quản lý ca tối (22:00 - 06:00)");
+    }
+
+    private void setupStaffCardListeners(int btnPermId, int tvRoleId, int tvRevId, int btnLockId, int tvStatusId, int btnDelId, int cardId, int btnPassId, String name, String phone, String defaultRole) {
+        View btnPerm = findViewById(btnPermId);
+        TextView tvRole = findViewById(tvRoleId);
+        TextView tvRevenue = findViewById(tvRevId);
+        if (btnPerm != null) {
+            btnPerm.setOnClickListener(v ->
+                    showPermissionDialog(name, tvRole != null ? tvRole.getText().toString() : defaultRole, tvRevenue)
             );
         }
 
-        TextView btnLockHung = findViewById(R.id.btnLockHung);
-        TextView tvStatusHung = findViewById(R.id.tvStatusHung);
-        if (btnLockHung != null) {
-            btnLockHung.setOnClickListener(v -> {
-                isHungLocked = !isHungLocked;
-                if (isHungLocked) {
-                    if (tvStatusHung != null) {
-                        tvStatusHung.setText("Đã khóa");
-                        tvStatusHung.setBackgroundResource(R.drawable.bg_owner_status_paused);
-                        tvStatusHung.setTextColor(Color.parseColor("#991B1B"));
+        TextView btnLock = findViewById(btnLockId);
+        TextView tvStatus = findViewById(tvStatusId);
+        final boolean[] isLocked = {false};
+        if (btnLock != null) {
+            btnLock.setOnClickListener(v -> {
+                isLocked[0] = !isLocked[0];
+                if (isLocked[0]) {
+                    if (tvStatus != null) {
+                        tvStatus.setText("Đã khóa");
+                        tvStatus.setBackgroundResource(R.drawable.bg_owner_status_paused);
+                        tvStatus.setTextColor(Color.parseColor("#991B1B"));
                     }
-                    btnLockHung.setText("Mở khóa");
-                    Toast.makeText(this, "Đã khóa tài khoản nhân viên Nguyễn Văn Hùng!", Toast.LENGTH_SHORT).show();
+                    btnLock.setText("Mở khóa");
+                    Toast.makeText(this, "Đã khóa tài khoản nhân viên " + name + "!", Toast.LENGTH_SHORT).show();
                 } else {
-                    if (tvStatusHung != null) {
-                        tvStatusHung.setText("Hoạt động");
-                        tvStatusHung.setBackgroundResource(R.drawable.bg_owner_status_active);
-                        tvStatusHung.setTextColor(Color.parseColor("#166534"));
+                    if (tvStatus != null) {
+                        tvStatus.setText("Hoạt động");
+                        tvStatus.setBackgroundResource(R.drawable.bg_owner_status_active);
+                        tvStatus.setTextColor(Color.parseColor("#166534"));
                     }
-                    btnLockHung.setText("Khóa");
-                    Toast.makeText(this, "Đã mở khóa tài khoản nhân viên Nguyễn Văn Hùng!", Toast.LENGTH_SHORT).show();
+                    btnLock.setText("Khóa");
+                    Toast.makeText(this, "Đã mở khóa tài khoản nhân viên " + name + "!", Toast.LENGTH_SHORT).show();
                 }
             });
         }
 
-        View btnDeleteHung = findViewById(R.id.btnDeleteHung);
-        if (btnDeleteHung != null) {
-            btnDeleteHung.setOnClickListener(v -> confirmDeleteStaff("Nguyễn Văn Hùng", findViewById(R.id.cardStaffHung)));
+        View btnDelete = findViewById(btnDelId);
+        if (btnDelete != null) {
+            btnDelete.setOnClickListener(v -> confirmDeleteStaff(name, findViewById(cardId)));
         }
 
-        View btnChangePassHung = findViewById(R.id.btnChangePassHung);
-        if (btnChangePassHung != null) {
-            btnChangePassHung.setOnClickListener(v -> showChangePasswordDialog("Nguyễn Văn Hùng", "0918 234 567"));
-        }
-
-        // --- NHÂN VIÊN: TRẦN THỊ THU THẢO ---
-        View btnPermThao = findViewById(R.id.btnPermThao);
-        TextView tvRoleThao = findViewById(R.id.tvRoleThao);
-        TextView tvRevenueThao = findViewById(R.id.tvRevenueThao);
-        if (btnPermThao != null) {
-            btnPermThao.setOnClickListener(v ->
-                    showPermissionDialog("Trần Thị Thu Thảo", tvRoleThao != null ? tvRoleThao.getText().toString() : "Thu ngân, tiếp đón", tvRevenueThao)
-            );
-        }
-
-        TextView btnLockThao = findViewById(R.id.btnLockThao);
-        TextView tvStatusThao = findViewById(R.id.tvStatusThao);
-        if (btnLockThao != null) {
-            btnLockThao.setOnClickListener(v -> {
-                isThaoLocked = !isThaoLocked;
-                if (isThaoLocked) {
-                    if (tvStatusThao != null) {
-                        tvStatusThao.setText("Đã khóa");
-                        tvStatusThao.setBackgroundResource(R.drawable.bg_owner_status_paused);
-                        tvStatusThao.setTextColor(Color.parseColor("#991B1B"));
-                    }
-                    btnLockThao.setText("Mở khóa");
-                    Toast.makeText(this, "Đã khóa tài khoản nhân viên Trần Thị Thu Thảo!", Toast.LENGTH_SHORT).show();
-                } else {
-                    if (tvStatusThao != null) {
-                        tvStatusThao.setText("Hoạt động");
-                        tvStatusThao.setBackgroundResource(R.drawable.bg_owner_status_active);
-                        tvStatusThao.setTextColor(Color.parseColor("#166534"));
-                    }
-                    btnLockThao.setText("Khóa");
-                    Toast.makeText(this, "Đã mở khóa tài khoản nhân viên Trần Thị Thu Thảo!", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        View btnDeleteThao = findViewById(R.id.btnDeleteThao);
-        if (btnDeleteThao != null) {
-            btnDeleteThao.setOnClickListener(v -> confirmDeleteStaff("Trần Thị Thu Thảo", findViewById(R.id.cardStaffThao)));
-        }
-
-        View btnChangePassThao = findViewById(R.id.btnChangePassThao);
-        if (btnChangePassThao != null) {
-            btnChangePassThao.setOnClickListener(v -> showChangePasswordDialog("Trần Thị Thu Thảo", "0978 654 321"));
+        View btnChangePass = findViewById(btnPassId);
+        if (btnChangePass != null) {
+            btnChangePass.setOnClickListener(v -> showChangePasswordDialog(name, phone));
         }
     }
 
@@ -270,31 +268,33 @@ public class OwnerStaffActivity extends AppCompatActivity {
 
         EditText edtName = dialogView.findViewById(R.id.edtAddStaffName);
         EditText edtPhone = dialogView.findViewById(R.id.edtAddStaffPhone);
+        EditText edtPassword = dialogView.findViewById(R.id.edtAddStaffPassword);
         TextView tvBranch = dialogView.findViewById(R.id.tvAddStaffBranch);
-        TextView tvRole = dialogView.findViewById(R.id.tvAddStaffRole);
 
         if (tvBranch != null) {
+            tvBranch.setText(currentComplexName);
             View layoutBranch = dialogView.findViewById(R.id.layoutAddStaffBranch);
             if (layoutBranch != null) {
                 layoutBranch.setOnClickListener(v -> {
-                    String[] branches = {"Cụm sân Thăng Long", "Cụm sân Mai Dịch", "Cụm sân Riverside", "Toàn hệ thống"};
-                    new AlertDialog.Builder(this)
-                            .setTitle("Chọn nhánh hoạt động")
-                            .setItems(branches, (d, which) -> tvBranch.setText(branches[which]))
-                            .show();
-                });
-            }
-        }
-
-        if (tvRole != null) {
-            View layoutRole = dialogView.findViewById(R.id.layoutAddStaffRole);
-            if (layoutRole != null) {
-                layoutRole.setOnClickListener(v -> {
-                    String[] roles = {"Quản lý ca tối", "Thu ngân, tiếp đón", "Quản lý ca sáng", "Kỹ thuật sân"};
-                    new AlertDialog.Builder(this)
-                            .setTitle("Chọn vai trò")
-                            .setItems(roles, (d, which) -> tvRole.setText(roles[which]))
-                            .show();
+                    fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", complexes -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        java.util.List<String> branchesList = new java.util.ArrayList<>();
+                        if (complexes != null && !complexes.isEmpty()) {
+                            for (fpoly.duan1.sporthub_new.model.OwnerComplex c : complexes) {
+                                if (c.getName() != null && !branchesList.contains(c.getName())) {
+                                    branchesList.add(c.getName());
+                                }
+                            }
+                        }
+                        if (!branchesList.contains("Toàn hệ thống")) {
+                            branchesList.add("Toàn hệ thống");
+                        }
+                        String[] branches = branchesList.toArray(new String[0]);
+                        new AlertDialog.Builder(OwnerStaffActivity.this)
+                                .setTitle("Chọn nhánh hoạt động (Realtime)")
+                                .setItems(branches, (d, which) -> tvBranch.setText(branches[which]))
+                                .show();
+                    });
                 });
             }
         }
@@ -302,15 +302,54 @@ public class OwnerStaffActivity extends AppCompatActivity {
         dialogView.findViewById(R.id.btnCloseAddStaff).setOnClickListener(v -> dialog.dismiss());
         dialogView.findViewById(R.id.btnSubmitAddStaff).setOnClickListener(v -> {
             String name = edtName != null ? edtName.getText().toString().trim() : "";
-            if (name.isEmpty()) name = "Lê Hoàng Nam";
             String phone = edtPhone != null ? edtPhone.getText().toString().trim() : "";
-            if (phone.isEmpty()) phone = "0933 555 789";
-            String roleText = tvRole != null ? tvRole.getText().toString() : "Quản lý ca sáng";
+            String password = edtPassword != null ? edtPassword.getText().toString().trim() : "";
+            String branch = tvBranch != null ? tvBranch.getText().toString().trim() : currentComplexName;
 
-            addNewStaffCard(name, phone, roleText);
+            if (name.isEmpty()) {
+                if (edtName != null) edtName.setError("Vui lòng nhập họ và tên nhân viên");
+                return;
+            }
+            if (phone.isEmpty()) {
+                if (edtPhone != null) edtPhone.setError("Vui lòng nhập số điện thoại đăng nhập");
+                return;
+            }
+            if (password.isEmpty()) {
+                if (edtPassword != null) edtPassword.setError("Vui lòng nhập mật khẩu");
+                return;
+            }
+            if (password.length() < 6) {
+                if (edtPassword != null) edtPassword.setError("Mật khẩu phải có tối thiểu 6 ký tự");
+                return;
+            }
 
-            Toast.makeText(this, "Đã thêm và cấp quyền cho " + name + " thành công!", Toast.LENGTH_SHORT).show();
-            dialog.dismiss();
+            // Tạo tài khoản Nhân Viên chuẩn với Role = ROLE_NHAN_VIEN
+            String userId = "user_staff_" + System.currentTimeMillis();
+            fpoly.duan1.sporthub_new.model.User staffUser = new fpoly.duan1.sporthub_new.model.User(
+                    userId,
+                    phone,
+                    name,
+                    password,
+                    fpoly.duan1.sporthub_new.model.User.ROLE_NHAN_VIEN,
+                    fpoly.duan1.sporthub_new.model.User.STATUS_ACTIVE,
+                    System.currentTimeMillis()
+            );
+            staffUser.setAssignedFacility(branch);
+
+            // Đẩy tài khoản lên Firebase Realtime Database & Firestore
+            fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.registerUser(OwnerStaffActivity.this, staffUser, new fpoly.duan1.sporthub_new.helper.FirebaseUserHelper.OnUserActionListener() {
+                @Override
+                public void onSuccess(String message) {
+                    Toast.makeText(OwnerStaffActivity.this, "Đã gán role Nhân viên & đẩy tài khoản \"" + name + "\" lên Firebase!", Toast.LENGTH_LONG).show();
+                    addNewStaffCard(name, phone, branch);
+                    dialog.dismiss();
+                }
+
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(OwnerStaffActivity.this, "Lỗi tạo tài khoản: " + error, Toast.LENGTH_SHORT).show();
+                }
+            });
         });
 
         if (dialog.getWindow() != null) {

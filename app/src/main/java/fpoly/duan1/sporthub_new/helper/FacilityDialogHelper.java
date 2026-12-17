@@ -32,10 +32,14 @@ public class FacilityDialogHelper {
         }
 
         View btnClose = sheetView.findViewById(R.id.btnClose);
+        MaterialCardView cardKieuMai = sheetView.findViewById(R.id.card_facility_kieu_mai);
         MaterialCardView cardThangLong = sheetView.findViewById(R.id.card_facility_thang_long);
         MaterialCardView cardMaiDich = sheetView.findViewById(R.id.card_facility_mai_dich);
+
+        ImageView ivCheckKieuMai = sheetView.findViewById(R.id.iv_check_kieu_mai);
         ImageView ivCheckThangLong = sheetView.findViewById(R.id.iv_check_thang_long);
         ImageView ivCheckMaiDich = sheetView.findViewById(R.id.iv_check_mai_dich);
+
         MaterialButton btnKeepFacility = sheetView.findViewById(R.id.btnKeepFacility);
 
         final String[] selected = {StaffDataStore.getCurrentFacility()};
@@ -45,35 +49,40 @@ public class FacilityDialogHelper {
         final int strokeUnselected = (int) density;
 
         Runnable updateUI = () -> {
-            boolean isThangLong = "Cụm sân Thăng Long".equals(selected[0]);
-            if (isThangLong) {
-                if (cardThangLong != null) {
-                    cardThangLong.setStrokeColor(Color.parseColor("#0C4A2B"));
-                    cardThangLong.setStrokeWidth(strokeSelected);
-                }
-                if (cardMaiDich != null) {
-                    cardMaiDich.setStrokeColor(Color.parseColor("#E5E7EB"));
-                    cardMaiDich.setStrokeWidth(strokeUnselected);
-                }
-                if (ivCheckThangLong != null) ivCheckThangLong.setImageResource(R.drawable.ic_check_circle_green);
-                if (ivCheckMaiDich != null) ivCheckMaiDich.setImageResource(R.drawable.ic_radio_unselected);
-                if (btnKeepFacility != null) btnKeepFacility.setText("Giữ cụm sân Thăng Long");
-            } else {
-                if (cardThangLong != null) {
-                    cardThangLong.setStrokeColor(Color.parseColor("#E5E7EB"));
-                    cardThangLong.setStrokeWidth(strokeUnselected);
-                }
-                if (cardMaiDich != null) {
-                    cardMaiDich.setStrokeColor(Color.parseColor("#0C4A2B"));
-                    cardMaiDich.setStrokeWidth(strokeSelected);
-                }
-                if (ivCheckThangLong != null) ivCheckThangLong.setImageResource(R.drawable.ic_radio_unselected);
-                if (ivCheckMaiDich != null) ivCheckMaiDich.setImageResource(R.drawable.ic_check_circle_green);
-                if (btnKeepFacility != null) btnKeepFacility.setText("Chuyển sang Sân bóng Mai Dịch");
+            boolean isKieuMai = selected[0] != null && selected[0].contains("Kiều Mai");
+            boolean isThangLong = selected[0] != null && selected[0].contains("Thăng Long");
+
+            if (cardKieuMai != null) {
+                cardKieuMai.setStrokeColor(Color.parseColor(isKieuMai ? "#0C4A2B" : "#E5E7EB"));
+                cardKieuMai.setStrokeWidth(isKieuMai ? strokeSelected : strokeUnselected);
+            }
+            if (cardThangLong != null) {
+                cardThangLong.setStrokeColor(Color.parseColor(isThangLong ? "#0C4A2B" : "#E5E7EB"));
+                cardThangLong.setStrokeWidth(isThangLong ? strokeSelected : strokeUnselected);
+            }
+            if (cardMaiDich != null) {
+                boolean isMaiDich = !isKieuMai && !isThangLong;
+                cardMaiDich.setStrokeColor(Color.parseColor(isMaiDich ? "#0C4A2B" : "#E5E7EB"));
+                cardMaiDich.setStrokeWidth(isMaiDich ? strokeSelected : strokeUnselected);
+            }
+
+            if (ivCheckKieuMai != null) ivCheckKieuMai.setImageResource(isKieuMai ? R.drawable.ic_check_circle_green : R.drawable.ic_radio_unselected);
+            if (ivCheckThangLong != null) ivCheckThangLong.setImageResource(isThangLong ? R.drawable.ic_check_circle_green : R.drawable.ic_radio_unselected);
+            if (ivCheckMaiDich != null) ivCheckMaiDich.setImageResource((!isKieuMai && !isThangLong) ? R.drawable.ic_check_circle_green : R.drawable.ic_radio_unselected);
+
+            if (btnKeepFacility != null) {
+                btnKeepFacility.setText("Giữ " + selected[0]);
             }
         };
 
         updateUI.run();
+
+        if (cardKieuMai != null) {
+            cardKieuMai.setOnClickListener(v -> {
+                selected[0] = "Sân Kiều Mai";
+                updateUI.run();
+            });
+        }
 
         if (cardThangLong != null) {
             cardThangLong.setOnClickListener(v -> {

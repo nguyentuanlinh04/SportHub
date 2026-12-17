@@ -220,20 +220,47 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         }
     }
 
-    private void initViews() {
+    private void selectRandomActiveComplex() {
         String passedComplex = getIntent().getStringExtra("COMPLEX_NAME");
         if (passedComplex != null && !passedComplex.isEmpty()) {
             currentComplexName = passedComplex;
+            updateHeaderSubtitle();
+            loadScheduleForComplex(currentComplexName);
+            return;
         }
 
+        fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", complexes -> {
+            if (isFinishing() || isDestroyed()) return;
+            java.util.List<fpoly.duan1.sporthub_new.model.OwnerComplex> activeList = new java.util.ArrayList<>();
+            if (complexes != null) {
+                for (fpoly.duan1.sporthub_new.model.OwnerComplex c : complexes) {
+                    if ("ACTIVE".equalsIgnoreCase(c.getStatus()) && c.getName() != null && !c.getName().isEmpty()) {
+                        activeList.add(c);
+                    }
+                }
+            }
+
+            if (!activeList.isEmpty()) {
+                int randomIndex = new java.util.Random().nextInt(activeList.size());
+                currentComplexName = activeList.get(randomIndex).getName();
+            } else {
+                currentComplexName = "Cụm Sân Thăng Long";
+            }
+
+            updateHeaderSubtitle();
+            loadScheduleForComplex(currentComplexName);
+        });
+    }
+
+    private void initViews() {
         tvScheduleHeaderDate = findViewById(R.id.tvScheduleHeaderDate);
         tvColPitch1 = findViewById(R.id.tvColPitch1);
         tvColPitch2 = findViewById(R.id.tvColPitch2);
         tvColPitch3 = findViewById(R.id.tvColPitch3);
         tvColPitch4 = findViewById(R.id.tvColPitch4);
 
-        updateHeaderSubtitle();
         updateScheduleDateHeader();
+        selectRandomActiveComplex();
 
         View layoutDateFilter = findViewById(R.id.layoutScheduleDateFilter);
         if (layoutDateFilter != null) {
@@ -296,7 +323,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 if (i < spList.size()) {
                     names[i] = spList.get(i).getName();
                 } else {
-                    names[i] = "Sân " + (i + 1);
+                    names[i] = "";
                 }
             }
             return names;
@@ -307,7 +334,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         } else if (complexName.contains("Tất cả") || complexName.contains("Toàn hệ thống")) {
             return new String[]{"TL 5-A", "TL 7-1", "MD 5-1", "MD 7-2"};
         } else if (complexName.contains("Riverside")) {
-            return new String[]{"RS 5-1", "RS 5-2", "RS 7-1", "RS 7-2"};
+            return new String[]{"", "", "", ""};
         } else {
             return new String[]{"Sân 5-A", "Sân 5-B", "Sân 7-1", "Sân 7-2"};
         }
@@ -316,35 +343,50 @@ public class OwnerScheduleActivity extends AppCompatActivity {
     private void updateHeaderSubtitle() {
         TextView tvSub = findViewById(R.id.tvScheduleHeaderSubtitle);
         if (tvSub != null) {
-            if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
-                tvSub.setText("Tất cả các sân · 9 sân (3 cơ sở) ▾");
-            } else if (currentComplexName.contains("Mai Dịch")) {
-                tvSub.setText("Cụm sân Mai Dịch · 4 sân ▾");
-            } else if (currentComplexName.contains("Riverside")) {
-                tvSub.setText("Cụm sân Riverside · 0 sân (Tạm ngưng) ▾");
+            fpoly.duan1.sporthub_new.model.OwnerComplex complex = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getComplexByName(currentComplexName);
+            if (complex != null) {
+                tvSub.setText(complex.getName() + " · " + complex.getSubPitchesCount() + " sân ▾");
+            } else if (currentComplexName.contains("Tất cả") || currentComplexName.contains("Toàn hệ thống")) {
+                int totalPitches = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getTotalSubPitches();
+                int totalCount = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getTotalCount();
+                tvSub.setText("Tất cả các sân · " + totalPitches + " sân (" + totalCount + " cơ sở) ▾");
             } else {
-                tvSub.setText("Cụm sân Thăng Long · 5 sân ▾");
+                tvSub.setText(currentComplexName + " ▾");
             }
         }
     }
 
     private void showComplexSwitcherDialog() {
-        java.util.List<String> optionsList = fpoly.duan1.sporthub_new.helper.OwnerComplexManager.getInstance().getAllComplexOptionsForSwitcher();
-        String[] options = optionsList.toArray(new String[0]);
-        new AlertDialog.Builder(this)
-                .setTitle("Chọn cụm sân xem lịch")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        currentComplexName = "Tất cả các sân";
-                    } else {
-                        String selected = options[which];
-                        currentComplexName = selected.replace("⚽ ", "").replaceAll(" \\(.*\\)", "").trim();
+        fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", complexes -> {
+            if (isFinishing() || isDestroyed()) return;
+            java.util.List<String> optionsList = new java.util.ArrayList<>();
+            optionsList.add("🌐 Tất cả các sân (Toàn hệ thống)");
+
+            if (complexes != null) {
+                for (fpoly.duan1.sporthub_new.model.OwnerComplex c : complexes) {
+                    if (c.getName() != null && !c.getName().isEmpty()) {
+                        int count = c.getSubPitchesCount();
+                        optionsList.add("⚽ " + c.getName() + " (" + count + " sân)");
                     }
-                    updateHeaderSubtitle();
-                    loadScheduleForComplex(currentComplexName);
-                    Toast.makeText(this, "Đã chuyển sang lịch: " + currentComplexName, Toast.LENGTH_SHORT).show();
-                })
-                .show();
+                }
+            }
+
+            String[] options = optionsList.toArray(new String[0]);
+            new AlertDialog.Builder(OwnerScheduleActivity.this)
+                    .setTitle("Chọn cụm sân xem lịch")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) {
+                            currentComplexName = "Tất cả các sân";
+                        } else {
+                            String selected = options[which];
+                            currentComplexName = selected.replace("⚽ ", "").replaceAll(" \\(.*\\)", "").trim();
+                        }
+                        updateHeaderSubtitle();
+                        loadScheduleForComplex(currentComplexName);
+                        Toast.makeText(OwnerScheduleActivity.this, "Đã chuyển sang lịch: " + currentComplexName, Toast.LENGTH_SHORT).show();
+                    })
+                    .show();
+        });
     }
 
     private final java.util.Calendar scheduleCalendar = java.util.Calendar.getInstance();
@@ -435,7 +477,7 @@ public class OwnerScheduleActivity extends AppCompatActivity {
                 String selectedDateStr = getSelectedDateStr();
                 for (BookingItem bk : bookings) {
                     String bkDate = bk.getDateStr() != null ? bk.getDateStr() : bk.getDateText();
-                    if (bkDate != null && !bkDate.isEmpty() && !bkDate.equalsIgnoreCase(selectedDateStr)) {
+                    if (bkDate != null && !bkDate.isEmpty() && !isDateMatching(bkDate, selectedDateStr)) {
                         continue;
                     }
                     int row = getRowIndexForTime(bk.getTimeSlotStr() != null ? bk.getTimeSlotStr() : bk.getTimeText());
@@ -469,23 +511,49 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         });
     }
 
+    private boolean isDateMatching(String bkDate, String selectedDateStr) {
+        if (bkDate == null || selectedDateStr == null) return false;
+        String d1Num = extractDateDigits(bkDate);
+        String d2Num = extractDateDigits(selectedDateStr);
+        if (!d1Num.isEmpty() && !d2Num.isEmpty()) {
+            return d1Num.equals(d2Num);
+        }
+        String cleanBk = bkDate.replaceAll(".*,\\s*", "").trim();
+        String cleanSelected = selectedDateStr.replaceAll(".*,\\s*", "").trim();
+        return cleanBk.equalsIgnoreCase(cleanSelected) || bkDate.contains(cleanSelected) || selectedDateStr.contains(cleanBk);
+    }
+
+    private String extractDateDigits(String text) {
+        if (text == null) return "";
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2}/\\d{1,2}/\\d{4})").matcher(text);
+        if (m.find()) {
+            return m.group(1);
+        }
+        return text.replaceAll("[^0-9/]", "").trim();
+    }
+
     private int getRowIndexForTime(String timeStr) {
         if (timeStr == null) return 0;
-        if (timeStr.contains("06:00") || timeStr.contains("08:00")) return 0;
-        if (timeStr.contains("07:30")) return 1;
-        if (timeStr.contains("15:00")) return 2;
-        if (timeStr.contains("16:30")) return 3;
-        if (timeStr.contains("18:00")) return 4;
-        if (timeStr.contains("19:30")) return 5;
-        if (timeStr.contains("21:00")) return 6;
+        String clean = timeStr.trim();
+        if (clean.contains("06:00") || clean.contains("08:00")) return 0;
+        if (clean.contains("07:30")) return 1;
+        if (clean.contains("15:00")) return 2;
+        if (clean.contains("16:30")) return 3;
+        if (clean.startsWith("18:00") || (clean.contains("18:00") && !clean.contains("16:30"))) return 4;
+        if (clean.startsWith("19:30") || (clean.contains("19:30") && !clean.contains("18:00"))) return 5;
+        if (clean.startsWith("21:00") || (clean.contains("21:00") && !clean.contains("19:30"))) return 6;
         return 0;
     }
 
     private int getColIndexForSubPitch(String subPitchName, String[] pitchNames) {
-        if (subPitchName == null) return 0;
+        if (subPitchName == null || pitchNames == null) return 0;
+        String cleanSub = subPitchName.toLowerCase().replaceAll("[^a-z0-9]", "");
         for (int i = 0; i < pitchNames.length; i++) {
-            if (subPitchName.equalsIgnoreCase(pitchNames[i]) || subPitchName.toLowerCase().contains(pitchNames[i].toLowerCase())) {
-                return i;
+            if (pitchNames[i] != null && !pitchNames[i].trim().isEmpty()) {
+                String cleanCol = pitchNames[i].toLowerCase().replaceAll("[^a-z0-9]", "");
+                if (cleanSub.equals(cleanCol) || cleanSub.contains(cleanCol) || cleanCol.contains(cleanSub)) {
+                    return i;
+                }
             }
         }
         return 0;
@@ -498,6 +566,14 @@ public class OwnerScheduleActivity extends AppCompatActivity {
         slot.removeAllViews();
         slot.setPadding(0, 0, 0, 0);
 
+        if (pitchName == null || pitchName.trim().isEmpty()) {
+            slot.setBackgroundColor(Color.TRANSPARENT);
+            slot.setOnClickListener(null);
+            slot.setClickable(false);
+            return;
+        }
+
+        slot.setClickable(true);
         if (data == null || "AVAILABLE".equals(data.type)) {
             // Ô TRỐNG (Màu xanh lime) -> Bấm để tạo lịch
             slot.setBackgroundResource(R.drawable.bg_slot_lime_available);

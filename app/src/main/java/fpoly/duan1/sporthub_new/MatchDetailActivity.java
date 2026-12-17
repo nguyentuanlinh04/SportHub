@@ -24,6 +24,7 @@ public class MatchDetailActivity extends AppCompatActivity {
     private TextView tvDetailLocationName, tvDetailLocationAddress, tvDetailNote;
     private TextView btnAcceptMatch;
 
+    private String matchId = "";
     private String teamName = "FC Cầu Giấy United";
 
     @Override
@@ -68,6 +69,11 @@ public class MatchDetailActivity extends AppCompatActivity {
     private void extractIntentData() {
         Intent intent = getIntent();
         if (intent != null) {
+            String id = intent.getStringExtra("match_id");
+            if (id != null && !id.isEmpty()) {
+                matchId = id;
+            }
+
             String name = intent.getStringExtra("team_name");
             if (name != null && !name.isEmpty()) {
                 teamName = name;
@@ -113,7 +119,7 @@ public class MatchDetailActivity extends AppCompatActivity {
     }
 
     private void showAcceptConfirmation() {
-        AcceptMatchBottomSheetFragment fragment = AcceptMatchBottomSheetFragment.newInstance(teamName);
+        AcceptMatchBottomSheetFragment fragment = AcceptMatchBottomSheetFragment.newInstance(matchId, teamName);
         fragment.show(getSupportFragmentManager(), "AcceptMatchBottomSheet");
     }
 }

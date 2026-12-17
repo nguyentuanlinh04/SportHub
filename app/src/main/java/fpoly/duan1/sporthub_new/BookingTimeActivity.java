@@ -225,20 +225,49 @@ public class BookingTimeActivity extends AppCompatActivity {
         loadBookedSlotsForCurrentSelection();
     }
 
+    private boolean isSlotBooked(String timeStr, Set<String> bookedSlots) {
+        if (bookedSlots == null || bookedSlots.isEmpty()) return false;
+        String cleanSlotTime = timeStr.replace(" (Giờ vàng)", "").trim();
+        String startHour = cleanSlotTime.split(" - | – ")[0].trim();
+
+        for (String booked : bookedSlots) {
+            if (booked == null || booked.isEmpty()) continue;
+            String cleanBooked = booked.replace(" (Giờ vàng)", "").trim();
+            if (cleanBooked.contains(cleanSlotTime) || cleanSlotTime.contains(cleanBooked) || cleanBooked.contains(startHour)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void setupTimeSlotsWithBooked(Set<String> bookedSlots) {
         timeSlotList.clear();
-        String[] slots = {"08:00", "15:00", "16:30", "18:00", "19:30", "21:00", "22:30", "23:00"};
-        long[] prices = {200000, 200000, 250000, 250000, 350000, 350000, 350000, 350000};
+        String[] slots = {
+                "06:00 - 07:30",
+                "07:30 - 09:00",
+                "15:00 - 16:30",
+                "16:30 - 18:00",
+                "18:00 - 19:30 (Giờ vàng)",
+                "19:30 - 21:00 (Giờ vàng)",
+                "21:00 - 22:30"
+        };
 
         for (int i = 0; i < slots.length; i++) {
             String timeStr = slots[i];
-            long price = prices[i];
+            boolean isPrime = timeStr.contains("Giờ vàng") || timeStr.contains("18:00") || timeStr.contains("19:30");
+
+            long price;
+            if (selectedSubPitch != null && selectedSubPitch.contains("11")) {
+                price = isPrime ? 1200000L : 700000L;
+            } else if (selectedSubPitch != null && selectedSubPitch.contains("7")) {
+                price = isPrime ? 490000L : 320000L;
+            } else {
+                price = isPrime ? 310000L : 250000L;
+            }
+
             String priceLabel = (price / 1000) + "k";
 
-            int status = TimeSlotItem.STATUS_AVAILABLE;
-            if (bookedSlots != null && (bookedSlots.contains(timeStr) || bookedSlots.contains(timeStr + " - " + timeStr))) {
-                status = TimeSlotItem.STATUS_BOOKED;
-            }
+            int status = isSlotBooked(timeStr, bookedSlots) ? TimeSlotItem.STATUS_BOOKED : TimeSlotItem.STATUS_AVAILABLE;
 
             timeSlotList.add(new TimeSlotItem("s" + (i + 1), timeStr, status == TimeSlotItem.STATUS_BOOKED ? "Đã đặt" : priceLabel, price, status));
         }
@@ -256,9 +285,9 @@ public class BookingTimeActivity extends AppCompatActivity {
 
     private void setupAddons() {
         addonList.clear();
-        addonList.add(new AddonServiceItem("a1", "Áo bib phân đội", "30.000đ / bộ", 30000, 1));
+        addonList.add(new AddonServiceItem("a1", "Áo bib phân đội", "30.000đ / bộ", 30000, 0));
         addonList.add(new AddonServiceItem("a2", "Bóng tiêu chuẩn", "20.000đ / trận", 20000, 0));
-        addonList.add(new AddonServiceItem("a3", "Thùng nước giải khát", "120.000đ / thùng", 120000, 1));
+        addonList.add(new AddonServiceItem("a3", "Thùng nước giải khát", "120.000đ / thùng", 120000, 0));
         addonList.add(new AddonServiceItem("a4", "Trọng tài điều hành", "150.000đ / trận", 150000, 0));
 
         addonAdapter = new AddonServiceAdapter(this, addonList, (item, position) ->

@@ -1,50 +1,41 @@
-# Kế Hoạch Đồng Bộ Ảnh Đại Diện & Ảnh Cơ Sở Giữa Luồng Chủ Sân Và Khách Hàng
+# Kế Hoạch Đồng Bộ Realtime Cụm Sân & Sân Con Lên Luồng Đặt Sân Của Khách Hàng
 
 ## 1. Mục Tiêu & Tổng Quan
 
-1. **Đồng Bộ Nạp/Lưu Ảnh Trên Firebase (`FirebaseComplexHelper.java`)**:
-   - Bổ sung logic đọc `avatarUri` và danh sách `facilityPhotoUris` từ Firebase DataSnapshot trong hàm `parseOwnerComplex`.
-   - Đảm bảo khi Chủ sân tạo/sửa cụm sân, đường dẫn `avatarUri` và danh sách `facilityPhotoUris` được lưu vĩnh viễn trên Firebase Realtime Database & Firestore.
+1. **Hiển Thị Tức Thời Cụm Sân Mới Hoạt Động Lên Trang Chủ Khách Hàng (`HomeFragment.java` & `FirebaseComplexHelper.java`)**:
+   - Khi Chủ sân tạo mới hoặc bật trạng thái **Hoạt động (`ACTIVE`)** cho một cụm sân, cụm sân đó lập tức được đẩy theo thời gian thực (Realtime) lên màn hình Trang chủ của Khách hàng (`HomeFragment` / `rvPitches` / `PitchAdapter`).
 
-2. **Cập Nhật Giao Diện Luồng Chủ Sân (`OwnerComplexDetailActivity` & `ItemOwnerComplexCardAdapter`)**:
-   - **Ảnh đại diện (`avatarUri`)**: Hiển thị làm Banner trên cùng của trang Chi tiết cụm sân (`OwnerComplexDetailActivity`) và làm Avatar hiển thị ở Danh sách cơ sở menu chính (`OwnerMainActivity` / Card cụm sân).
-   - **Ảnh cơ sở (`facilityPhotoUris`)**: Hiển thị trực tiếp dưới dạng danh sách ảnh mô tả/thư viện trong trang Chi tiết cụm sân (`OwnerComplexDetailActivity`).
+2. **Đồng Bộ Danh Sách Sân Con Realtime Lên Màn Hình Đặt Sân (`BookingTimeActivity.java` & `PitchDetailActivity.java`)**:
+   - Khi Chủ sân thêm mới các sân con (Sân 5-A, Sân 5-B, Sân 7-1, Sân 11...), danh sách sân con lập tức hiển thị trên thanh chọn sân con (`rvSubPitches`) trong luồng Khách hàng chọn giờ đặt sân.
+   - Giá thuê của từng sân con (giá giờ thường & giá giờ vàng) tự động tính toán chính xác theo mức giá mà Chủ sân đã thiết lập.
 
-3. **Đồng Bộ Sang Luồng Khách Hàng (`PitchDetailActivity` & `PitchComplexAdapter` / `HomeFragment`)**:
-   - **Trang Chi tiết sân (`PitchDetailActivity`)**:
-     - Nạp `avatarUri` của cụm sân làm Hero Banner trên cùng.
-     - Nạp danh sách `facilityPhotoUris` hiển thị mục Hình ảnh cơ sở và cập nhật số lượng ảnh (`tvPhotoCount`).
-   - **Menu chính Khách hàng (`HomeFragment` / Card sân bóng)**:
-     - Nạp `avatarUri` làm ảnh đại diện sân bóng trên danh sách cơ sở.
+3. **Kết Nối Hoàn Chỉnh Dữ Liệu Đặt Sân & Thanh Toán VietQR Tự Động**:
+   - Khách hàng chọn ngày $\rightarrow$ Chọn sân con thực tế $\rightarrow$ Chọn khung giờ $\rightarrow$ Thanh toán cọc qua mã QR VietQR tự động.
+   - Ngay khi đặt sân thành công:
+     - Khung giờ được đánh dấu **Đã đặt** trên luồng Khách hàng.
+     - Đơn hiển thị trên **Lịch sân Chủ sân** (`OwnerScheduleActivity`) và **Lịch làm việc Nhân viên** (`StaffHomeFragment`).
+     - Số tiền cọc/toàn phần cộng dồn trực tiếp vào **Doanh thu Chủ sân** (`OwnerFinanceActivity`) & **Tổng quan Admin** (`AdminDashboardFragment`).
 
 ---
 
 ## 2. Đề Xuất Thay Đổi Chi Tiết
 
-### [FirebaseComplexHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseComplexHelper.java)
-#### [MODIFY] [FirebaseComplexHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseComplexHelper.java)
-- Cập nhật `parseOwnerComplex`: Đọc `avatarUri` và `facilityPhotoUris` từ DataSnapshot.
-- Cập nhật `getLiveActiveComplexes`: Truyền `avatarUri` và `facilityPhotoUris` sang mô hình `PitchComplex` cho Khách hàng.
-
----
-
-### [PitchComplex.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/model/PitchComplex.java)
-#### [MODIFY] [PitchComplex.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/model/PitchComplex.java)
-- Bổ sung trường `avatarUri` và `facilityPhotoUris` vào model `PitchComplex`.
-
----
-
-### [OwnerComplexDetailActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/OwnerComplexDetailActivity.java)
-#### [MODIFY] [OwnerComplexDetailActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/OwnerComplexDetailActivity.java)
-- Nạp `avatarUri` lên banner `imgDetailBanner`.
-- Nạp danh sách `facilityPhotoUris` lên danh sách hình ảnh cơ sở `containerFacilityPhotos`.
+### [BookingTimeActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/BookingTimeActivity.java)
+#### [MODIFY] [BookingTimeActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/BookingTimeActivity.java)
+- Cập nhật hàm `setupSubPitches()`: Lắng nghe danh sách sân con Realtime từ Firebase theo `complexId` / tên cụm sân.
+- Cập nhật hàm `setupTimeSlotsWithBooked()`: Áp dụng giá thuê thực tế `sp.getPricePerHour()` của từng sân con do Chủ sân cài đặt.
 
 ---
 
 ### [PitchDetailActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/PitchDetailActivity.java)
 #### [MODIFY] [PitchDetailActivity.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/PitchDetailActivity.java)
-- Nạp `avatarUri` lên `imgHeroBannerPitch` / Banner trên cùng.
-- Nạp `facilityPhotoUris` hiển thị phần Hình ảnh cơ sở và đếm số ảnh (`tvPhotoCount`).
+- Truyền chính xác mã `pitch_id` (hoặc tên cụm sân) sang `BookingTimeActivity` để hiển thị đúng toàn bộ danh sách sân con thực tế.
+
+---
+
+### [FirebaseComplexHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseComplexHelper.java)
+#### [MODIFY] [FirebaseComplexHelper.java](file:///C:/DuAn1/SportHub/app/src/main/java/fpoly/duan1/sporthub_new/helper/FirebaseComplexHelper.java)
+- Đảm bảo hàm `getLiveActiveComplexes` phát sóng Realtime tất cả các cụm sân mới tạo sang giao diện Khách hàng.
 
 ---
 
@@ -54,10 +45,10 @@
 - Chạy `gradle_build("app:assembleDebug")` xác nhận dự án biên dịch thành công 100%.
 
 ### Kiểm Thử Thực Tế (Manual Verification)
-1. **Thử nghiệm Tạo Cụm Sân Với Ảnh Từ Thư Viện**:
-   - Vào màn hình Thêm cụm sân $\rightarrow$ Chọn Ảnh đại diện & 3 Ảnh cơ sở từ Thư viện $\rightarrow$ Nhấp "Tạo cụm sân".
-2. **Kiểm thử Luồng Chủ Sân**:
-   - Mở màn hình Chi tiết cụm sân vừa tạo $\rightarrow$ Kiểm tra Banner trên cùng hiển thị đúng Ảnh đại diện, mục Hình ảnh cơ sở hiển thị đủ 3 ảnh đã tải.
-3. **Kiểm thử Luồng Khách Hàng**:
-   - Mở app Khách hàng $\rightarrow$ Kiểm tra Card cụm sân ở trang chủ hiển thị đúng Ảnh đại diện.
-   - Nhấp vào xem Chi tiết sân $\rightarrow$ Banner trên cùng & mục Hình ảnh cơ sở hiển thị chính xác các ảnh vừa tải.
+1. **Chủ Sân Tạo Cụm Sân & Sân Con Mới**:
+   - Chủ sân thêm cụm sân mới (VD: *Sân Cầu Giấy Arena*) với trạng thái **Hoạt động**.
+   - Chủ sân thêm 2 sân con: *Sân 5-VIP* (250k/h) và *Sân 7-VIP* (450k/h).
+2. **Kiểm Tra Luồng Khách Hàng**:
+   - Mở ứng dụng với tài khoản Khách hàng $\rightarrow$ Trang chủ xuất hiện ngay cụm sân *Sân Cầu Giấy Arena*.
+   - Nhấp vào xem chi tiết $\rightarrow$ Chọn **Đặt sân ngay** $\rightarrow$ Thanh chọn sân con xuất hiện *Sân 5-VIP* và *Sân 7-VIP*.
+   - Chọn giờ & thanh toán QR $\rightarrow$ Đơn đặt được lưu thành công lên Firebase.

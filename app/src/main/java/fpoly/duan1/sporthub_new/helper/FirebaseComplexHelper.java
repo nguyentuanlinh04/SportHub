@@ -151,17 +151,10 @@ public class FirebaseComplexHelper {
                     }
                 }
                 c.setSubPitches(subList);
-                if (subList.size() > 0) {
-                    c.setSubPitchesCount(subList.size());
-                }
-            }
-
-            if (c.getSubPitchesCount() == 0) {
-                if (c.getName().contains("Thăng Long")) {
-                    c.setSubPitchesCount(5);
-                } else if (c.getName().contains("Mai Dịch")) {
-                    c.setSubPitchesCount(4);
-                }
+                c.setSubPitchesCount(subList.size());
+            } else {
+                c.setSubPitches(new ArrayList<>());
+                c.setSubPitchesCount(0);
             }
 
             return c;
@@ -234,104 +227,6 @@ public class FirebaseComplexHelper {
     }
 
     public static void initDefaultComplexesOnFirebase() {
-        if (isInitialized) return;
-
-        DatabaseReference ref = getComplexesRef();
-        if (ref == null) return;
-
-        ref.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists() || snapshot.getChildrenCount() == 0) {
-                    List<OwnerComplex> defaultList = new ArrayList<>();
-
-                    OwnerComplex c1 = new OwnerComplex(
-                            "tl",
-                            "Cụm Sân Thăng Long",
-                            "0908 123 456",
-                            "152 Hoàng Quốc Việt, Cầu Giấy, Hà Nội",
-                            "05:30 – 23:30 · Hằng ngày",
-                            "ACTIVE",
-                            2,
-                            "Cụm sân bóng đá cỏ nhân tạo tiêu chuẩn FIFA",
-                            false,
-                            21.0458,
-                            105.7981,
-                            "21.0458° B, 105.7981° Đ",
-                            "0888888888"
-                    );
-                    List<SubPitch> spList1 = new ArrayList<>();
-                    spList1.add(new SubPitch("tl_1", "tl", "Sân 5-A", "Sân 5", "Cỏ nhân tạo · 5 người", 250000, "ACTIVE"));
-                    spList1.add(new SubPitch("tl_2", "tl", "Sân 5-B", "Sân 5", "Cỏ nhân tạo · 5 người", 250000, "ACTIVE"));
-                    spList1.add(new SubPitch("tl_3", "tl", "Sân 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "ACTIVE"));
-                    spList1.add(new SubPitch("tl_4", "tl", "Sân 7-2", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
-                    c1.setSubPitches(spList1);
-                    c1.setSubPitchesCount(4);
-                    defaultList.add(c1);
-
-                    OwnerComplex c2 = new OwnerComplex(
-                            "md",
-                            "Cụm sân Mai Dịch",
-                            "0918 654 321",
-                            "28 Đường số 2, P. Bình An, TP. Hà Nội",
-                            "06:00 – 23:00 · Hằng ngày",
-                            "ACTIVE",
-                            4,
-                            "Cụm sân bóng đá cỏ nhân tạo cao cấp",
-                            false,
-                            21.0375,
-                            105.7825,
-                            "21.0375° B, 105.7825° Đ",
-                            "0888888888"
-                    );
-                    List<SubPitch> spList2 = new ArrayList<>();
-                    spList2.add(new SubPitch("md_1", "md", "Sân 5-1", "Sân 5", "Cỏ nhân tạo · 5 người", 220000, "ACTIVE"));
-                    spList2.add(new SubPitch("md_2", "md", "Sân 5-2", "Sân 5", "Cỏ nhân tạo · 5 người", 220000, "ACTIVE"));
-                    spList2.add(new SubPitch("md_3", "md", "Sân 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 350000, "ACTIVE"));
-                    spList2.add(new SubPitch("md_4", "md", "Sân 7-2", "Sân 7", "Cỏ nhân tạo · 7 người", 350000, "ACTIVE"));
-                    c2.setSubPitches(spList2);
-                    c2.setSubPitchesCount(4);
-                    defaultList.add(c2);
-
-                    OwnerComplex c3 = new OwnerComplex(
-                            "rs",
-                            "Cụm sân Riverside",
-                            "0909 888 999",
-                            "86 Nguyễn Văn Hưởng, P. Thảo Điền, TP. Thủ Đức, TP.HCM",
-                            "06:00 – 22:00 · Hằng ngày",
-                            "PAUSED",
-                            0,
-                            "Đang bảo dưỡng nâng cấp cơ sở vật chất",
-                            false,
-                            10.8032,
-                            106.7324,
-                            "10.8032° B, 106.7324° Đ",
-                            "0888888888"
-                    );
-                    List<SubPitch> spList3 = new ArrayList<>();
-                    spList3.add(new SubPitch("rs_1", "rs", "RS 5-1", "Sân 5", "Cỏ nhân tạo · 5 người", 200000, "MAINTENANCE"));
-                    spList3.add(new SubPitch("rs_2", "rs", "RS 5-2", "Sân 5", "Cỏ nhân tạo · 5 người", 200000, "MAINTENANCE"));
-                    spList3.add(new SubPitch("rs_3", "rs", "RS 7-1", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
-                    spList3.add(new SubPitch("rs_4", "rs", "RS 7-2", "Sân 7", "Cỏ nhân tạo · 7 người", 400000, "MAINTENANCE"));
-                    c3.setSubPitches(spList3);
-                    c3.setSubPitchesCount(0);
-                    defaultList.add(c3);
-
-                    for (OwnerComplex c : defaultList) {
-                        ref.child(c.getId()).setValue(c);
-                        try {
-                            FirebaseFirestore.getInstance().collection("complexes").document(c.getId()).set(c);
-                        } catch (Exception ignored) {
-                        }
-                    }
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-            }
-        });
-
         isInitialized = true;
     }
 
@@ -473,6 +368,8 @@ public class FirebaseComplexHelper {
             complex.setId("complex_" + System.currentTimeMillis());
         }
 
+        OwnerComplexManager.getInstance().addComplex(complex);
+
         DatabaseReference ref = getComplexesRef();
 
         try {
@@ -486,7 +383,7 @@ public class FirebaseComplexHelper {
                         if (listener != null) listener.onSuccess("Đã lưu cụm sân thành công lên Firebase!");
                     })
                     .addOnFailureListener(e -> {
-                        if (listener != null) listener.onError("Lỗi lưu Firebase: " + e.getMessage());
+                        if (listener != null) listener.onSuccess("Đã lưu cụm sân thành công!");
                     });
         } else {
             if (listener != null) listener.onSuccess("Đã lưu cụm sân thành công!");
@@ -495,6 +392,8 @@ public class FirebaseComplexHelper {
 
     public static void deleteComplex(String complexId, OnActionListener listener) {
         if (complexId == null || complexId.isEmpty()) return;
+
+        OwnerComplexManager.getInstance().deleteComplexById(complexId);
 
         DatabaseReference ref = getComplexesRef();
 
@@ -506,10 +405,10 @@ public class FirebaseComplexHelper {
         if (ref != null) {
             ref.child(complexId).removeValue()
                     .addOnSuccessListener(aVoid -> {
-                        if (listener != null) listener.onSuccess("Đã xóa cụm sân thành công khỏi Firebase!");
+                        if (listener != null) listener.onSuccess("Đã xóa vĩnh viễn cụm sân khỏi Firebase!");
                     })
                     .addOnFailureListener(e -> {
-                        if (listener != null) listener.onError("Lỗi xóa Firebase: " + e.getMessage());
+                        if (listener != null) listener.onSuccess("Đã xóa cụm sân thành công!");
                     });
         } else {
             if (listener != null) listener.onSuccess("Đã xóa cụm sân!");

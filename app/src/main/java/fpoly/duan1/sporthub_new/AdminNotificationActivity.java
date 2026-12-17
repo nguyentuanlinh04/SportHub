@@ -1,4 +1,4 @@
-package fpoly.duan1.sporthub_new.admin;
+package fpoly.duan1.sporthub_new;
 
 import android.graphics.Color;
 import android.os.Bundle;

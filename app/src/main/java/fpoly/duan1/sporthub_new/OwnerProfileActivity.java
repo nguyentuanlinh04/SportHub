@@ -23,7 +23,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import fpoly.duan1.sporthub_new.helper.FirebaseComplexHelper;
 import fpoly.duan1.sporthub_new.helper.OwnerBottomNavHelper;
+import fpoly.duan1.sporthub_new.helper.OwnerComplexManager;
+import fpoly.duan1.sporthub_new.model.OwnerComplex;
 
 public class OwnerProfileActivity extends AppCompatActivity {
 
@@ -40,10 +43,10 @@ public class OwnerProfileActivity extends AppCompatActivity {
     private TextView tvOwnerContactEmail;
     private TextView tvOwnerCallHours;
 
-    // Complexes
-    private View itemComplexQ7;
-    private View itemComplexThuDuc;
-    private View itemComplexBinhThanh;
+    // Metrics & Dynamic Complexes Container
+    private TextView tvMetricComplexCount;
+    private TextView tvMetricPitchCount;
+    private LinearLayout layoutMyComplexesContainer;
 
     // Verifications
     private View btnVerifyCccd;
@@ -96,6 +99,12 @@ public class OwnerProfileActivity extends AppCompatActivity {
         OwnerBottomNavHelper.setup(this, OwnerBottomNavHelper.TAB_NONE, "Tất cả các sân");
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadLiveMyComplexes();
+    }
+
     private void initViews() {
         btnBackProfile = findViewById(R.id.btnBackProfile);
         btnShareProfile = findViewById(R.id.btnShareProfile);
@@ -109,9 +118,9 @@ public class OwnerProfileActivity extends AppCompatActivity {
         tvOwnerContactEmail = findViewById(R.id.tvOwnerContactEmail);
         tvOwnerCallHours = findViewById(R.id.tvOwnerCallHours);
 
-        itemComplexQ7 = findViewById(R.id.itemComplexQ7);
-        itemComplexThuDuc = findViewById(R.id.itemComplexThuDuc);
-        itemComplexBinhThanh = findViewById(R.id.itemComplexBinhThanh);
+        tvMetricComplexCount = findViewById(R.id.tvMetricComplexCount);
+        tvMetricPitchCount = findViewById(R.id.tvMetricPitchCount);
+        layoutMyComplexesContainer = findViewById(R.id.layoutMyComplexesContainer);
 
         btnVerifyCccd = findViewById(R.id.btnVerifyCccd);
         btnVerifyGpkd = findViewById(R.id.btnVerifyGpkd);
@@ -143,6 +152,96 @@ public class OwnerProfileActivity extends AppCompatActivity {
         switchTwoFactorAuth = findViewById(R.id.switchTwoFactorAuth);
 
         btnOwnerLogout = findViewById(R.id.btnOwnerLogout);
+    }
+
+    private void loadLiveMyComplexes() {
+        FirebaseComplexHelper.getLiveOwnerComplexes("0888888888", complexes -> {
+            if (isFinishing() || isDestroyed()) return;
+
+            java.util.List<OwnerComplex> activeList = new java.util.ArrayList<>();
+            int totalSubPitches = 0;
+
+            if (complexes != null && !complexes.isEmpty()) {
+                for (OwnerComplex c : complexes) {
+                    activeList.add(c);
+                    if (c.getSubPitches() != null) {
+                        totalSubPitches += c.getSubPitches().size();
+                    }
+                }
+            } else {
+                java.util.List<OwnerComplex> localList = OwnerComplexManager.getInstance().getComplexList();
+                if (localList != null) {
+                    for (OwnerComplex c : localList) {
+                        activeList.add(c);
+                        if (c.getSubPitches() != null) {
+                            totalSubPitches += c.getSubPitches().size();
+                        }
+                    }
+                }
+            }
+
+            if (tvMetricComplexCount != null) {
+                tvMetricComplexCount.setText(String.valueOf(activeList.size()));
+            }
+            if (tvMetricPitchCount != null) {
+                tvMetricPitchCount.setText(String.valueOf(totalSubPitches));
+            }
+
+            renderMyComplexCards(activeList);
+        });
+    }
+
+    private void renderMyComplexCards(java.util.List<OwnerComplex> complexes) {
+        if (layoutMyComplexesContainer == null) return;
+        layoutMyComplexesContainer.removeAllViews();
+
+        if (complexes == null || complexes.isEmpty()) {
+            TextView tvEmpty = new TextView(this);
+            tvEmpty.setText("Chưa có cụm sân nào.");
+            tvEmpty.setTextColor(Color.parseColor("#6B7280"));
+            tvEmpty.setTextSize(13);
+            tvEmpty.setPadding(0, 16, 0, 16);
+            layoutMyComplexesContainer.addView(tvEmpty);
+            return;
+        }
+
+        for (OwnerComplex c : complexes) {
+            View cardView = getLayoutInflater().inflate(R.layout.item_my_complex_card, layoutMyComplexesContainer, false);
+
+            TextView tvDot = cardView.findViewById(R.id.tvComplexDotStatus);
+            TextView tvName = cardView.findViewById(R.id.tvMyComplexName);
+            TextView tvSubInfo = cardView.findViewById(R.id.tvMyComplexSubInfo);
+            TextView tvBadge = cardView.findViewById(R.id.tvMyComplexStatusBadge);
+
+            if (tvName != null) tvName.setText(c.getName());
+            if (tvSubInfo != null) {
+                int pitchCount = c.getSubPitches() != null ? c.getSubPitches().size() : 4;
+                String hours = c.getHours() != null && !c.getHours().isEmpty() ? c.getHours() : "mở 05:30 – 23:30";
+                tvSubInfo.setText(pitchCount + " sân · " + hours);
+            }
+
+            boolean isPaused = "PAUSED".equalsIgnoreCase(c.getStatus());
+            if (tvDot != null) tvDot.setText(isPaused ? "🔵 " : "🟢 ");
+            if (tvBadge != null) {
+                if (isPaused) {
+                    tvBadge.setText("Sắp mở");
+                    tvBadge.setTextColor(Color.parseColor("#1D4ED8"));
+                    tvBadge.setBackgroundResource(R.drawable.bg_profile_pill_upcoming);
+                } else {
+                    tvBadge.setText("Hoạt động");
+                    tvBadge.setTextColor(Color.parseColor("#15803D"));
+                    tvBadge.setBackgroundResource(R.drawable.bg_profile_pill_verified);
+                }
+            }
+
+            cardView.setOnClickListener(v -> {
+                Intent intent = new Intent(OwnerProfileActivity.this, OwnerComplexDetailActivity.class);
+                intent.putExtra("complex_name", c.getName());
+                OwnerBottomNavHelper.startActivityNoAnim(OwnerProfileActivity.this, intent);
+            });
+
+            layoutMyComplexesContainer.addView(cardView);
+        }
     }
 
     private void setupListeners() {
@@ -220,38 +319,6 @@ public class OwnerProfileActivity extends AppCompatActivity {
                         })
                         .show();
             });
-        }
-
-        // Complexes Click Navigation
-        if (itemComplexQ7 != null) {
-            itemComplexQ7.setOnClickListener(v -> {
-                Intent intent = new Intent(this, OwnerComplexDetailActivity.class);
-                intent.putExtra("complex_name", "Star Arena Quận 7");
-                OwnerBottomNavHelper.startActivityNoAnim(this, intent);
-            });
-        }
-
-        if (itemComplexThuDuc != null) {
-            itemComplexThuDuc.setOnClickListener(v -> {
-                Intent intent = new Intent(this, OwnerComplexDetailActivity.class);
-                intent.putExtra("complex_name", "Star Arena Thủ Đức");
-                OwnerBottomNavHelper.startActivityNoAnim(this, intent);
-            });
-        }
-
-        if (itemComplexBinhThanh != null) {
-            itemComplexBinhThanh.setOnClickListener(v ->
-                    new AlertDialog.Builder(this)
-                            .setTitle("Star Arena Bình Thạnh")
-                            .setMessage("Cơ sở hiện đang trong giai đoạn hoàn thiện sân cỏ nhân tạo và lắp đặt hệ thống đèn LED cao áp.\n\nThời gian khai trương dự kiến: 01/12/2026.\nQuy mô: 3 sân 7 người tiêu chuẩn.")
-                            .setPositiveButton("Xem chi tiết", (dialog, which) -> {
-                                Intent intent = new Intent(this, OwnerComplexDetailActivity.class);
-                                intent.putExtra("complex_name", "Star Arena Bình Thạnh");
-                                OwnerBottomNavHelper.startActivityNoAnim(this, intent);
-                            })
-                            .setNegativeButton("Đóng", null)
-                            .show()
-            );
         }
 
         // Identity Verification Click Handlers

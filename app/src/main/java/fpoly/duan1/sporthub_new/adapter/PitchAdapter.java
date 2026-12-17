@@ -66,14 +66,26 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
         holder.tvDistanceAddress.setText(pitch.getDistanceAndAddress());
         holder.tvRating.setText(String.format("%s (%d đánh giá)", pitch.getRating(), pitch.getReviewCount()));
 
-        // Status badge
-        holder.tvStatusBadge.setText(pitch.getStatusText());
-        if (pitch.isAvailable()) {
+        // Status badge & SubPitch info
+        String statusText = pitch.getStatusText();
+        boolean hasSubPitches = pitch.isAvailable() && (statusText != null && !statusText.startsWith("0"));
+
+        if (hasSubPitches) {
+            holder.tvStatusBadge.setText(statusText);
             holder.tvStatusBadge.setBackgroundResource(R.drawable.bg_badge_available);
             holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.badge_available_text));
+            if (holder.tvSubPitchInfo != null) {
+                holder.tvSubPitchInfo.setText(pitch.getSubPitchInfo());
+                holder.tvSubPitchInfo.setTextColor(Color.parseColor("#0B6623"));
+            }
         } else {
+            holder.tvStatusBadge.setText("Chưa có sân con");
             holder.tvStatusBadge.setBackgroundResource(R.drawable.bg_badge_busy);
-            holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.badge_busy_text));
+            holder.tvStatusBadge.setTextColor(Color.parseColor("#4B5563"));
+            if (holder.tvSubPitchInfo != null) {
+                holder.tvSubPitchInfo.setText("0 sân con · Chưa thiết lập");
+                holder.tvSubPitchInfo.setTextColor(Color.parseColor("#6B7280"));
+            }
         }
 
         // Tags
@@ -82,6 +94,7 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
             for (String tag : pitch.getTags()) {
                 TextView tvTag = new TextView(context);
                 tvTag.setText(tag);
+                tvTag.setSingleLine(true);
                 tvTag.setTextSize(11);
                 tvTag.setTextColor(ContextCompat.getColor(context, R.color.tag_text));
                 tvTag.setBackgroundResource(R.drawable.bg_tag_pill);
@@ -96,10 +109,6 @@ public class PitchAdapter extends RecyclerView.Adapter<PitchAdapter.PitchViewHol
 
                 holder.llTagsContainer.addView(tvTag);
             }
-        }
-
-        if (holder.tvSubPitchInfo != null) {
-            holder.tvSubPitchInfo.setText(pitch.getSubPitchInfo() != null && !pitch.getSubPitchInfo().isEmpty() ? pitch.getSubPitchInfo() : "0 sân con");
         }
 
         // Price String format: safely handle priceText

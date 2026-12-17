@@ -31,6 +31,9 @@ public class CheckTransactionActivity extends AppCompatActivity {
     private TextView tvStatusTitle, tvStatusSubTitle;
     private TextView btnViewTicket, btnRecheckStatus;
 
+    private TextView tvPitchSubPitch, tvOrderCodeName, tvFullDateTime;
+    private TextView tvDepositAmount, tvRefCode;
+
     private BookingItem bookingItem;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable timerRunnable;
@@ -49,6 +52,7 @@ public class CheckTransactionActivity extends AppCompatActivity {
 
         initViews();
         extractIntentData();
+        bindBookingData();
         setupListeners();
         startVerificationProcess();
     }
@@ -61,6 +65,12 @@ public class CheckTransactionActivity extends AppCompatActivity {
 
         tvStatusTitle = findViewById(R.id.tvStatusTitle);
         tvStatusSubTitle = findViewById(R.id.tvStatusSubTitle);
+
+        tvPitchSubPitch = findViewById(R.id.tvPitchSubPitch);
+        tvOrderCodeName = findViewById(R.id.tvOrderCodeName);
+        tvFullDateTime = findViewById(R.id.tvFullDateTime);
+        tvDepositAmount = findViewById(R.id.tvDepositAmount);
+        tvRefCode = findViewById(R.id.tvRefCode);
 
         btnViewTicket = findViewById(R.id.btnViewTicket);
         btnRecheckStatus = findViewById(R.id.btnRecheckStatus);
@@ -86,6 +96,35 @@ public class CheckTransactionActivity extends AppCompatActivity {
             bookingItem.setStatusText("Đã cọc 30%");
             bookingItem.setStatusCode(0);
         }
+    }
+
+    private void bindBookingData() {
+        if (bookingItem == null) return;
+
+        String pitchText = (bookingItem.getPitchName() != null ? bookingItem.getPitchName() : "Thắng Long")
+                + (bookingItem.getSubPitchName() != null && !bookingItem.getSubPitchName().isEmpty() ? " · " + bookingItem.getSubPitchName() : "");
+        if (tvPitchSubPitch != null) tvPitchSubPitch.setText(pitchText);
+
+        String nameText = (bookingItem.getCustomerName() != null && !bookingItem.getCustomerName().isEmpty())
+                ? bookingItem.getCustomerName()
+                : "Khách hàng";
+        if (tvOrderCodeName != null) tvOrderCodeName.setText(bookingItem.getId() + " · " + nameText);
+
+        String dateVal = bookingItem.getDateText() != null ? bookingItem.getDateText() : (bookingItem.getDateStr() != null ? bookingItem.getDateStr() : "Thứ 2, 09/11/2026");
+        String timeVal = bookingItem.getTimeText() != null ? bookingItem.getTimeText() : (bookingItem.getTimeSlotStr() != null ? bookingItem.getTimeSlotStr() : "18:00 – 20:00");
+        if (tvFullDateTime != null) tvFullDateTime.setText(dateVal + " · " + timeVal);
+
+        // Số tiền cọc cần kiểm tra
+        String depositVal = "255.000đ";
+        if (bookingItem.getDepositText() != null && !bookingItem.getDepositText().isEmpty()) {
+            depositVal = bookingItem.getDepositText().replace("Đã cọc ", "").replace("Thanh toán ", "").trim();
+        } else if (bookingItem.getTotalPrice() != null) {
+            depositVal = bookingItem.getTotalPrice();
+        }
+        if (tvDepositAmount != null) tvDepositAmount.setText(depositVal);
+
+        // Mã tham chiếu = Mã đơn đặt sân (Đồng bộ 100% với mã đơn)
+        if (tvRefCode != null) tvRefCode.setText(bookingItem.getId());
     }
 
     private void startVerificationProcess() {

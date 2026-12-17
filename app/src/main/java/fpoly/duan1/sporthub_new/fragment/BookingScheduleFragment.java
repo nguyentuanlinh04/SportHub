@@ -185,6 +185,20 @@ public class BookingScheduleFragment extends Fragment {
                 displayList.add(item);
             }
         }
+
+        // Sắp xếp các đơn đặt sân mới nhất lên TRÊN CÙNG (Position 0)
+        java.util.Collections.sort(displayList, (b1, b2) -> {
+            long t1 = b1.getTimestamp();
+            long t2 = b2.getTimestamp();
+            if (t1 != t2) {
+                return Long.compare(t2, t1);
+            }
+            if (b1.getId() != null && b2.getId() != null) {
+                return b2.getId().compareTo(b1.getId());
+            }
+            return 0;
+        });
+
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }

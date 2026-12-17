@@ -66,9 +66,9 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Option 1: Cụm sân Thăng Long (Selected) -->
+    <!-- Option 1: Sân Kiều Mai (Selected) -->
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_facility_thang_long"
+        android:id="@+id/card_facility_kieu_mai"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -79,6 +79,98 @@
         app:cardElevation="0dp"
         app:strokeColor="#0C4A2B"
         app:strokeWidth="1.5dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/bg_turf_pitch_thumbnail" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sân Kiều Mai"
+                    android:textColor="#111827"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Phú Diễn, Bắc Từ Liêm, Hà Nội"
+                    android:textColor="#6B7280"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_employee"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="12 đơn hôm nay"
+                        android:textColor="#065F46"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_badge_employee"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="4 sân"
+                        android:textColor="#065F46"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/iv_check_kieu_mai"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_check_circle_green" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Option 2: Cụm sân Thăng Long -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_facility_thang_long"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#E5E7EB"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -124,13 +216,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge_employee"
+                        android:background="@drawable/bg_squircle_gray_soft"
                         android:paddingStart="8dp"
                         android:paddingTop="3dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
                         android:text="14 đơn hôm nay"
-                        android:textColor="#065F46"
+                        android:textColor="#4B5563"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -138,13 +230,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_badge_employee"
+                        android:background="@drawable/bg_squircle_gray_soft"
                         android:paddingStart="8dp"
                         android:paddingTop="3dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
                         android:text="4 sân"
-                        android:textColor="#065F46"
+                        android:textColor="#4B5563"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -154,11 +246,11 @@
                 android:id="@+id/iv_check_thang_long"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_check_circle_green" />
+                android:src="@drawable/ic_radio_unselected" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Option 2: Sân bóng Mai Dịch (Unselected) -->
+    <!-- Option 3: Sân bóng Mai Dịch -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_facility_mai_dich"
         android:layout_width="match_parent"
@@ -283,7 +375,7 @@
         android:layout_marginTop="20dp"
         android:layout_marginBottom="8dp"
         android:backgroundTint="#0C4A2B"
-        android:text="Giữ cụm sân Thăng Long"
+        android:text="Giữ Sân Kiều Mai"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="15sp"

@@ -1,4 +1,4 @@
-package fpoly.duan1.sporthub_new.admin;
+package fpoly.duan1.sporthub_new;
 
 import android.content.Context;
 import android.content.Intent;
